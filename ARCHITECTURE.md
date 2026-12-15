@@ -1,0 +1,36 @@
+# Architektur und technische Befunde
+
+## Festgelegte Quellen
+
+| Projekt | Ausgangsstand | Verwendung |
+| --- | --- | --- |
+| [Open Field](https://github.com/LaP0573/open-field/tree/0b68742684577bb3079f52a936a1e540cb945b2f) | `0b68742684577bb3079f52a936a1e540cb945b2f` | MIT. OS 1.7.3, freigegebene Base 79 / 0.52, Loader N2. API aus module/build_r6e_card.h. Der Quellstand enthält bereits unveröffentlichte Änderungen für Base 80. Keine Abhängigkeit davon. |
+| [Open XY](https://github.com/etcetc000/open-xy/tree/f10f6bdc397b2766bb02ee68041687fcc478bdd1) | `f10f6bdc397b2766bb02ee68041687fcc478bdd1` | SDK-Werkzeuge unter MIT, geprüfte Blackfin-Toolchain. Nur beim Bauen. |
+| [RUN4 FIELD](https://github.com/ha1dcre/run4-ctl/tree/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field) | `07a2b72c1f53148ff76395505f83646afcf2b0fa` | Primäre Architekturvorlage. Adapter v4 unter MIT, inklusive Eingabe- und USB-Schnittstelle. [Anleitung](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/docs/op1-field/README.md). |
+| [MIDItracks](https://github.com/hasis/field-packs-releases/tree/f8bddf3cd6d9dac6e5c931e2a05f1b1160c3e132/packs/miditracks) | `f8bddf3cd6d9dac6e5c931e2a05f1b1160c3e132` | MIT. Bedienkonzept, Kanalwahl, Notenaufnahme, Ausgabe und Pack-Metadaten von Version 58. Der Hersteller des Packs veröffentlicht in diesem Repository keine Quellen. |
+
+Die Lizenztexte stehen in [licenses](licenses/). Keine RUN4-SDK-Dateien, App-Oberflächen, Fremdpacks, TE-Assets oder Firmware im Produkt. Änderungen erfolgen ausschließlich in dzwerg/MIDI-STUDIO-FIELD.
+
+## Die primäre Vorlage
+
+Der [Eingabehandler](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/controller.cpp#L351-L445) von RUN4 liest bei Tastendruck Shift aus dem Ereignis und einem eigenen Haltezustand. Drop hat ID 11. Die Kombination öffnet eine leere eigene Seite mit `op1f_page_show(card, nullptr, 0)` oder schließt sie mit `op1f_page_close`. Das ist eine normale Open-Field-Karte. Es gibt keine Auswahl eines eingebauten Sequencers.
+
+Die Base bedient die oberste Karte zuerst. Bei `e->mine` gehören die Eingaben deren Seite. Rückgabe 1 übernimmt einen Druck und sichert das zugehörige Loslassen auch nach dem Schließen. `OP1F_SEEN` beobachtet beides und lässt die Taste durch. Die 24 Klaviertasten sind nicht fortlaufend nummeriert. RUN4 übersetzt die Scan-Codes in Indizes 0–23 ab MIDI 53. Die Anschlagstärke kommt aus `record[1]`. Drehwerte liefern 1024 Einheiten pro Rastung, 61–64 sind die vier gedrückten Knöpfe, 54–57 die synthetischen Klicks. Transport liegt auf 33–35. RUN4 übergibt Ereignisse per begrenztem Ringpuffer an den Display-Thread.
+
+Im [Frame-Handler](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/controller.cpp#L446) entscheidet `now->page == &card && !now->disk` über die Sitzung. Eine angenommene Öffnungsanfrage allein genügt nicht. Bei Sichtverlust verwirft RUN4 veraltete Eingaben, beendet gehaltene Noten und Knöpfe und schaltet die App zurück. [display.cpp](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/display.cpp) zeichnet mit den Base-Funktionen auf die 480 × 224 Pixel große RGB565-Fläche. RUN4 bekommt wesentliche Inhalte vom iOS-Host. Dessen Verbindungs-, Seiten- und SysEx-Protokoll entfällt hier vollständig.
+
+## Abgrenzung und Koexistenz
+
+Die Workstation führt alle Seiten, Noten, Speicher- und Zeitdaten selbst. Eigener Einstieg über Shift, gehaltenes Blau und einen roten Klick. Der normale Betrieb lässt Shift + Drop unverändert an RUN4. In der eigenen Seite werden auch sonst unbelegte Eingaben konsumiert. Erst die aktive Seite schließen, dann die andere öffnen. Keine Schreibzugriffe auf Tape, Mixer, Synth-Parameter oder fremde Pack-Ordner.
+
+Der [RUN4-Plattformcode](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/platform.cpp) prüft den USB-Gerätemodus, die Konfiguration und den Platz im Ausgangsring mit 512 Wörtern Reserve. Er übergibt USB-MIDI-1.0-Pakete an den OS-Ausgang. Dieselbe Sendefunktion nutzt Open Field in `module/build_r4c_door.cpp`. Diese Route erfordert einen USB-Host am anderen Ende. Für direkte Verbindungen mit USB-Peripherie ist ein eigener Host-Sendeweg nachzuweisen. Die BLE-SysEx-Antwort der Base ist an den Thread der anfragenden Verbindung gebunden.
+
+Der [RUN4-Eingangsfilter](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/usb_input.cpp) übernimmt ausschließlich seine SysEx-Nachrichten. Das [Profil](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/profile.json) belegt den Parser-Einstieg 0x8fc8e0a8 per Loader-Trampolin. Ein zweiter unbedingter Hook würde kollidieren. Die Lösung muss diesen Konflikt vermeiden und einen eingeschränkten Empfang sichtbar melden. Keine direkten Laufzeit-Patches.
+
+## MIDItracks als Vergleich
+
+Das [Katalogobjekt](https://github.com/LaP0573/open-field/blob/0b68742684577bb3079f52a936a1e540cb945b2f/catalog/packs/miditracks.json) führt zum Release-Repository von hasis. Die geprüfte Datei hat SHA-256 `e2bb285f363875d97de17f8cbe274ff17aee0e2b1513084aec8fd0032e3e53ff`. Der Strukturprüfer zeigt Format 3, Level 7, acht Patch-Einträge, einen Notenbeobachter, eine Tape-Einstellung und 196608 Byte Arbeitsspeicher. Dokumentiert sind Kanal 1–16, Aufnahme eigener und externer Noten sowie die Ausgabewahl. MIDItracks koppelt seine Daten an das Band. Unser Laufwerk, die vier Spuren und die Projektdateien bleiben unabhängig. Kein Import von MIDItracks-Symbolen.
+
+## Prüfbarkeit
+
+Die C++-Musiklogik wird ohne Standardbibliothek gebaut. Ein Host-Test liefert Ereignisse und nimmt die MIDI-Ausgabe entgegen. Erst ein echter OP-1 Field kann den Ablauf vom physischen Taster bis zum MIDI-Empfänger belegen. Ein erfolgreiches Linken genügt dafür nicht.

@@ -1,0 +1,10 @@
+# Arbeitsregeln für MIDI STUDIO FIELD
+
+1. Vor jeder Teilaufgabe den aktuellen Stand von dzwerg/MIDI-STUDIO-FIELD abrufen. Bei abweichendem Stand Änderungen prüfen und die Historie erhalten. Kein Force-Push, keine Branch-Löschung und keine Schreibzugriffe auf Upstreams.
+2. AGENTS.md, LASTENHEFT.md, STATUS.md, TODO.md, CHANGELOG.md und KNOWN_ISSUES.md lesen. Letzte Commits und Prüfergebnisse kontrollieren. Die priorisierte nächste Aufgabe im bestehenden Projekt fortführen.
+3. Das Ziel ist ein autonomes natives Open-Field-Pack. RUN4 FIELD ist die verbindliche Vorlage. Shift + Drop bleibt frei für RUN4. Keine App-Abhängigkeit, kein Tape-Modus, kein Eintrag als OP-1-Sequencer. Keine MUSS-Anforderung entfernen.
+4. Nur belegte Schnittstellen auf dem festgelegten Stand verwenden. Keine Firmwarebestandteile, Disassemblierungen, Gerätedumps, Logs mit Kennungen, fremde Assets, lokale Benutzerpfade, Schlüssel oder Tokens versionieren. Keine Hardwareinstallation durch einen Agenten. Keine kostenpflichtigen Dienste ohne Freigabe.
+5. Echtzeitpfade kurz und begrenzt halten. Keine Dateizugriffe, Ausgabe von Protokollen, Wartezeiten oder Speicherallokationen in Eingabe- und Audiopfaden. Auf der Base nur im eigenen Frame außerhalb des Disk-Modus schreiben. Jede gesendete Note braucht eine garantierte Freigabestrategie.
+6. Pro Teilaufgabe die zugehörigen Quellen lesen, implementieren, kompilieren, automatisiert testen, Fehler beheben und den Blackfin-Build prüfen. Tests niemals abschwächen. Relevante Fehler und Blockaden als Issues im Zielrepository erfassen.
+7. CHANGELOG.md, STATUS.md und TODO.md mit jedem Schritt aktualisieren. Den Commit über seinen eindeutigen Betreff und gegebenenfalls den Vorgänger benennen. Geplant, implementiert, kompiliert, softwareseitig getestet, auf Hardware geprüft und abgenommen separat melden.
+8. Jede logische Änderung mit Dokumentation einzeln committen. Vor dem Push Git-Status kontrollieren und nur beabsichtigte Dateien aufnehmen. Auf GitHub übertragen, Remote-Hash prüfen, fortfahren. Experimentelle Pakete als solche markieren. 1.0 erst nach allen Abnahmen einschließlich realer Hardware.

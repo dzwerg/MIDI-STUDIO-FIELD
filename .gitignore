@@ -1,0 +1,16 @@
+/build/
+/out/
+/.deps/
+/dist/
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.pack
+*.ldr
+*.bin
+*.log
+*.zip
+*.mid
+*.msf
+.env*

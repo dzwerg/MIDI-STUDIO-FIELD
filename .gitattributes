@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pack binary
+*.mid binary
+*.png binary
+*.zip binary
+LASTENHEFT.md -whitespace
