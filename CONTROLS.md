@@ -10,6 +10,8 @@
 | Shift + T | Mute umschalten |
 | Blau halten + T | Solo umschalten |
 | Grau halten + T | Aufnahmebereitschaft umschalten |
+| Ocker halten + T | Pattern-Wiedergabe dieser Spur umschalten |
+| Rot halten + T | Take-Wiedergabe dieser Spur umschalten |
 | Klaviatur | F3 bis E5 ab MIDI 53. Drum-Belegung ab MIDI 36. |
 | Pfeil links / rechts | Oktave um eine Stufe bis ±4 ändern |
 | Mikrofontaste halten | Sustain, CC 64 |
@@ -24,6 +26,12 @@
 **USB** kennzeichnet eine konfigurierte USB-Geräteverbindung. **OFF** bedeutet, dass kein unterstützter Empfänger verbunden ist. Ein Instrument mit USB-Host-Anschluss kann diese Rolle übernehmen. Eine reine USB-Gerätebuchse am Empfänger reicht dafür nicht.
 
 Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nicht. Gerätelautstärke, Netzschalter und vorrangige Systemdialoge verbleiben beim Betriebssystem. Stop kann auch andere Stimmen desselben externen MIDI-Kanals beenden.
+
+## Wiedergabequellen
+
+Der Spurkopf zeigt **OFF**, **SEQ**, **REC** oder **BOTH**. Ab Werk sind beide Quellen an. Für einen isolierten Recorder-Test Ocker halten und T drücken, bis REC angezeigt wird. Aufnahmescharf schalten erfolgt separat mit Grau + T. OFF lässt Live Play und Aufnahme verfügbar. Alle Spuren folgen demselben Transport. Nach dem Einschalten einer Quelle erklingt das nächste fällige Ereignis.
+
+**Löschen** · Sequencer öffnen, Seq gedrückt halten und zweimal Schere drücken, um nur das aktuelle Pattern zu leeren. Im Recorder zweimal Schere leert nur den Take der ausgewählten Spur. Bestätigungszeit 1,8 Sekunden. Während der Aufnahme ist beides gesperrt.
 
 ## Sequencer und Transport
 
@@ -42,7 +50,7 @@ Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nic
 | Lift / Drop | Step kopieren / einsetzen. Mit gehaltenem Seq das ganze Pattern. |
 | Shift + Lift / Drop | Rückgängig / Wiederholen |
 
-**Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt.
+**Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt. Transport Out folgt zunächst Clock Out (AUTO). Rot schaltet explizit ON/OFF. Shift + Rot klicken setzt AUTO. TX START, TX CONT und TX STOP zeigen das letzte an den USB-Treiber übergebene Transportpaket.
 
 ## Recorder · Taste 3
 

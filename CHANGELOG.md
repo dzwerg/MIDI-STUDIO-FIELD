@@ -34,3 +34,10 @@
 
 - Routing-Ansicht und MIDI-Monitor, Ein- und Ausgangswahl, Thru mit Echofilter, Learn, Split und Layer. Experimenteller OS-Notenausgang.
 - Hardwarebericht 0.3.0-a1, geänderte Priorität, neue Wiedergabequellen im Auftrag und separate Machbarkeitsstudien in FUTURE.md.
+
+## 2026-12-16 · 0.3.2-a1
+
+**feat: switch pattern and take playback independently and follow clock for transport by default**
+
+- Ocker + T schaltet SEQ, Rot + T REC. Status je Spur, unabhängiges Löschen von Pattern und Take. Wechsel unter laufendem Transport.
+- AUTO für Transport Out, weiterhin manuelles ON/OFF. Settings zeigt das letzte gesendete Transportkommando. Hardware-Beobachtung in #4.

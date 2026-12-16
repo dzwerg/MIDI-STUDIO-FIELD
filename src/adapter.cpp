@@ -12,7 +12,7 @@ struct Device {
     enum { Capacity=256 };
     Event input[Capacity];
     volatile u32 read, write, lost;
-    volatile u32 active, opening, closing, foreign, shift, mods, hideBlue;
+    volatile u32 active, opening, closing, foreign, shift, mods, hideBlue, usedKnobs;
     volatile u32 tick, fraction, blockSeen;
     u32 closeBy, dropped, pendingFrames, init, visible;
 };
@@ -48,6 +48,13 @@ static int capture(const Op1fInput& e) {
         return 1;
     }
     const bool shift = device.shift || e.shift || e.what == OP1F_DOWN_SHIFT;
+    if (!turn && down && k>=Press && k<Press+4)
+        device.usedKnobs &= ~(1u<<(k-Press));
+    if (mine && !turn && down && k>=T1 && k<=T4) device.usedKnobs|=device.mods;
+    if (mine && !turn && k>=Click && k<Click+4 && (device.usedKnobs&(1u<<(k-Click)))) {
+        if (!down) device.usedKnobs&=~(1u<<(k-Click));
+        return 1;
+    }
     if (!turn && k == Press) {
         if (down) {
             device.hideBlue = 0;
@@ -113,7 +120,7 @@ static void frame(const Op1fFrame& f) {
         if (device.visible || device.closing) {
             studio.leave();
             discard();
-            device.mods = device.shift = 0;
+            device.mods = device.shift = device.usedKnobs = 0;
             device.visible = device.closing = 0;
             device.closeBy = f.ms + 1600;
         }

@@ -41,3 +41,9 @@ Unregelmäßige Intervalle und Velocity nach Aufnahme und Wiedergabe vergleichen
 ## Eigenständiges MIDI
 
 Ohne weitere Controller-Packs die Kanäle 1, 8 und 16 von einem eigenständigen USB-Host senden, remappen und aufzeichnen. Thru, Echo, Split, Learn und Portwechsel mit hängendem Pedal prüfen. OS NOTES am externen USB-Gerät mit dem Field als Host separat testen. Kanal, Note-On und zugehöriges Note-Off protokollieren. Erkennung des Empfängers und Rückweg bleiben Hardwareaufgaben.
+
+## 0.3.2 · Offene gezielte Hardwaretests
+
+1. Unterschiedliche Noten in Pattern und Take auf jeder Spur. T1–4 auf OFF, SEQ, REC, BOTH stellen. Play muss pro Spur genau die gewählten Quellen ausgeben. Im Lauf jede Quelle einzeln ausschalten. Restliche Stimmen müssen weiterklingen.
+2. Vier abweichende Takes auf Kanälen 1–4, alle vier auf REC. Ab Anfang spielen, anschließend nur einen Take löschen. Das Pattern der Spur und die anderen Takes müssen erhalten bleiben. Entsprechend mit dem Pattern verfahren.
+3. USB wählen. Metronom öffnen, Clock Out ON, Transport Out AUTO ON. Play, Stop, Shift + Play, Stop. Erwartet werden FA, FC, FB, FC und 24 F8 pro Viertel während des Laufs. TX-Anzeige und Empfänger vergleichen. Mit Transport Out OFF nur F8, mit Clock Out OFF und Transport Out ON nur FA/FC/FB/FC.

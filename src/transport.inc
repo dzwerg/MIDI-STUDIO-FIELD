@@ -11,12 +11,43 @@
         edit.tone=0;
         message.n=0;
     }
+    void chooseSource(int i,int next) {
+        Track& t=song.tracks[i];
+        if ((t.source&PatternOnly) && !(next&PatternOnly)) lanes[i].release(out);
+        if ((t.source&TakeOnly) && !(next&TakeOnly)) players[i].end(out);
+        t.source=next;
+        Text title;
+        toast(title.start("T").num(i+1).add(" / ").add(sourceName(next)).data);
+    }
+    void eraseCurrent(bool take) {
+        if (recording) { toast("FINISH REC FIRST"); return; }
+        const u8 token=1+active*(Banks+1)+(take?int(Banks):int(track().patterns.selected));
+        if (confirmClear!=token || due(now,confirmUntil)) {
+            confirmClear=token; confirmUntil=now+1800;
+            toast(take?"CUT AGAIN / CLEAR TAKE":"CUT AGAIN / CLEAR PATTERN");
+            toastEnd=confirmUntil;
+            return;
+        }
+        confirmClear=0;
+        if (take) {
+            players[active].end(out);
+            players[active].rewind();
+            track().take.reset();
+            toast("TAKE CLEARED");
+        } else {
+            snapshot();
+            lanes[active].release(out);
+            pattern().init();
+            edit.cursor=edit.tone=0;
+            toast("PATTERN CLEARED");
+        }
+    }
     void playTo(u32 position) {
         for (int i=0;i<Tracks;++i)
-            lanes[i].advance(out,song.tracks[i],audible(i),position,random);
+            lanes[i].advance(out,song.tracks[i],audible(i) && (song.tracks[i].source&PatternOnly),position,random);
         for (int i=0;i<Tracks;++i) {
             Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
-            players[i].play(out,song.tracks[i],audible(i),positionOf(clock),rec);
+            players[i].play(out,song.tracks[i],audible(i) && (song.tracks[i].source&TakeOnly),positionOf(clock),rec);
         }
     }
     void start(bool resume,bool external=false) {
@@ -69,6 +100,15 @@
             if (status==0xfc) stop(true);
         }
     }
+    void applyTransport(bool enabled) {
+        if (running && song.transportOut && !enabled) out.send(0xfc);
+        if (running && !song.transportOut && enabled) out.send(0xfb);
+        song.transportOut=enabled;
+    }
+    void followClock() {
+        song.transportAuto=1;
+        applyTransport(song.clockOut && !song.transportIn);
+    }
     void clockOption(unsigned k,bool enabled) {
         if (k==0) {
             if (running) stop();
@@ -78,9 +118,12 @@
         if (k==1) song.clockOut=!song.slave && enabled;
         if (k==2) {
             song.transportIn=enabled;
-            if (enabled) song.transportOut=0;
+            if (enabled) applyTransport(false);
         }
-        if (k==3) song.transportOut=!song.transportIn && enabled;
+        if (k==3) {
+            song.transportAuto=0;
+            applyTransport(!song.transportIn && enabled);
+        } else if (song.transportAuto) followClock();
     }
     void snapshot() { edit.save(track().patterns,active); }
     void restore(bool redo) {

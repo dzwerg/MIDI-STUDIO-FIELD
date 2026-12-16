@@ -48,12 +48,15 @@ struct Output {
     u16 refs[16][128];
     bool fault, online, field, protect;
     u32 now, sent, last, lastAt;
+    u8 command;
     Echo echo;
     u32 nativeOn[16][4];
     bool ready() const { return field ? fieldReady() : usbReady(); }
     void delivered(u32 word) {
         ++sent;
         last=word; lastAt=now;
+        u8 s=word>>8;
+        if (s==0xfa || s==0xfb || s==0xfc) command=s;
         if (protect && u8(word>>8)<0xf0) echo.remember(word,now);
     }
 

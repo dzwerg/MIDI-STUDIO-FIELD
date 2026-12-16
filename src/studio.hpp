@@ -3,11 +3,16 @@
 #include "routing.hpp"
 namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
+enum Playback { NoSource=0, PatternOnly=1, TakeOnly=2, Together=3 };
+inline const char* sourceName(unsigned source) {
+    static const char* const names[]={"OFF","SEQ","REC","BOTH"};
+    return names[source&3];
+}
 struct Track {
     TrackPatterns patterns;
     Take take;
     Route route;
-    u8 input;
+    u8 input, source;
     u8 channel, mode, velocity, gate;
     i8 transpose, octave;
     u8 mute, solo, arm, enabled;
@@ -17,6 +22,7 @@ struct Track {
         patterns.init();
         route.init();
         enabled = 1;
+        source = Together;
         channel = input = id;
         arm = id == 0;
         gate = 80;
@@ -28,11 +34,11 @@ struct Project {
     Track tracks[Tracks];
     u16 bpm;
     u8 recMode,bars,quant;
-    u8 clockOut,transportOut,slave,transportIn;
+    u8 clockOut,transportOut,slave,transportIn,transportAuto;
     void init() {
         bpm = 120;
         recMode=Overdub; bars=4; quant=0;
-        clockOut=transportOut=slave=transportIn=0;
+        clockOut=transportOut=slave=transportIn=0; transportAuto=1;
         for (int i=0; i<Tracks; ++i) tracks[i].init(i);
     }
 };
@@ -55,7 +61,8 @@ struct Studio {
     i16 bend;
     bool help, running, recording;
     int residue[4];
-    u32 now, toastEnd;
+    u32 now, toastEnd, confirmUntil;
+    u8 confirmClear;
     Text message;
     Track& track() { return song.tracks[active]; }
     void init() { clear(*this); song.init(); random=0xf17e8911u; }
@@ -107,6 +114,8 @@ struct Studio {
         Track& t = song.tracks[i];
         if (shift) { t.mute ^= 1; silence(); }
         else if (mods & 1) { t.solo ^= 1; silence(); }
+        else if (mods & 2) chooseSource(i,t.source^PatternOnly);
+        else if (mods & 8) chooseSource(i,t.source^TakeOnly);
         else if (mods & 4) t.arm ^= 1;
         else { active = i; centre(); edit.cursor=limit(edit.cursor,0,pattern().length-1); edit.tone=0; }
     }
@@ -187,6 +196,7 @@ struct Studio {
             if (k == Press) centre();
             return;
         }
+        if (k!=Cut) confirmClear=0;
         if (k == Help) { help = !help; return; }
         if (k == Stop) { stop(); toast("PANIC"); return; }
         if (help) return;
@@ -201,6 +211,9 @@ struct Studio {
         }
         if ((sound>=0 && sound<=2) || sound==Routing) { enter(sound); return; }
         if (e.shift && (k==Lift || k==Drop)) { restore(k==Drop); return; }
+        if (k==Cut && ((page==Sequencer && edit.holding) || page==Recorder)) {
+            eraseCurrent(page==Recorder); return;
+        }
         if (index >= 0) {
             if (page==Sequencer && (!edit.through || edit.holding) && !keyDown[index])
                 seqNote(index,e.value);
@@ -225,6 +238,7 @@ struct Studio {
         if (page==Settings) {
             if (k>=Click && k<Click+4) {
                 int n=k-Click;
+                if (e.shift && n==3) { followClock(); return; }
                 bool value=n==0?song.slave:n==1?song.clockOut:n==2?song.transportIn:song.transportOut;
                 if (!value && (n==0 || n==2) && !inputAvailable) toast("NO USB RX");
                 else clockOption(n,!value);

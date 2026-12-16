@@ -22,7 +22,7 @@
             }
             if (item.ccOn) box(x+2,y+2,3,3,Red);
             if (item.tie) box(x-3,y+5,9,2,Gold);
-            if (s->running && i==s->lanes[s->active].head) box(x,y+10,26,3,Mint);
+            if (s->running && (t.source&PatternOnly) && i==s->lanes[s->active].head) box(x,y+10,26,3,Mint);
         }
         const Tone* n=s->edit.tone<st.count ? &st.tones[s->edit.tone] : 0;
         b.start("NOTE ").num(n ? s->edit.tone+1 : 0).ch('/').num(st.count)
@@ -48,9 +48,11 @@
         label(187,97,s->out.field?"OS NOTES":!s->out.online?"OFFLINE":s->inputAvailable?"IN + OUT":"OUTPUT ONLY");
         b.start().num(p.bpm).add(" BPM");
         label(187,125,b.data);
-        label(9,154,"SHIFT + TURN  BPM      /      CLICK TO SWITCH",Dim,1);
+        u8 tx=s->out.command;
+        right(468,125,tx==0xfa?"TX START":tx==0xfb?"TX CONT":tx==0xfc?"TX STOP":"TX --",tx?Mint:Dim);
+        label(9,154,"SHIFT + TURN  BPM   /   SHIFT + RED CLICK  TRANSPORT FOLLOWS CLOCK",Dim,1);
         knob(0,"CLOCK IN",0,p.slave?"ON":"OFF");
         knob(1,"CLOCK OUT",0,p.clockOut?"ON":"OFF");
-        knob(2,"START IN",0,p.transportIn?"ON":"OFF");
-        knob(3,"START OUT",0,p.transportOut?"ON":"OFF");
+        knob(2,"TRANSPORT IN",0,p.transportIn?"ON":"OFF");
+        knob(3,"TRANSPORT OUT",0,p.transportAuto ? (p.transportOut?"AUTO ON":"AUTO OFF") : p.transportOut?"ON":"OFF");
     }

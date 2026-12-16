@@ -44,9 +44,10 @@ struct Display {
             box(x,30,113,28,i == s->active ? color(i) : Panel);
             b.start("T").num(i+1).add(" C").num(t.channel+1,2);
             label(x+6,37,b.data,fg);
-            if (t.arm) box(x+95,35,11,5,i == s->active ? Bg : Red);
+            label(x+83,46,sourceName(t.source),fg,1);
+            if (t.arm) box(x+98,34,10,6,i == s->active ? Bg : Red);
             if (t.mute || t.solo || !t.enabled)
-                label(x+93,44,t.mute ? "M" : t.solo ? "S" : "-",fg,1);
+                label(x+83,34,t.mute ? "M" : t.solo ? "S" : "-",fg,1);
         }
     }
     void knob(int i,const char* name,int value,const char* text=0) {
@@ -112,7 +113,7 @@ struct Display {
         label(10,69,"MIDI STUDIO FIELD",Mint);
         label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
         label(10,112,"BLUE + T SOLO   GRAY + T ARM");
-        label(10,132,"HOLD + TURN  ASSIGN CC");
+        label(10,132,"OCHRE + T SEQ    RED + T REC");
         label(10,152,"BLUE + RED TURN  BEND");
         label(10,172,"MIC  SUSTAIN     STOP  PANIC");
         label(10,199,"EXIT  SHIFT + HOLD BLUE + CLICK RED",Gold);
