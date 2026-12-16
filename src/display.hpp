@@ -88,6 +88,7 @@ struct Display {
         }
         label(9,159,"MIC SUSTAIN   /   SHIFT: CH  VEL  TRANSPOSE  TEMPO   /   HELP",Dim,1);
     }
+#include "sequence_view.inc"
     void help() {
         label(10,69,"MIDI STUDIO FIELD",Mint);
         label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
@@ -100,8 +101,11 @@ struct Display {
     void draw(void* canvas, Studio& studio) {
         frame = canvas;
         s = &studio;
-        header(s->help ? "HELP" : "LIVE PLAY");
-        if (s->help) help(); else live();
+        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Settings ? "SETTINGS" : "LIVE PLAY");
+        if (s->help) help();
+        else if (s->page==Sequencer) sequence();
+        else if (s->page==Settings) settings();
+        else live();
         if (s->message.n && !due(s->now,s->toastEnd)) {
             box(8,94,464,38,Bg);
             label(15,106,s->message.data,Gold);

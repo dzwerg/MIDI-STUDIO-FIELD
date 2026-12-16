@@ -24,3 +24,22 @@
 **USB** kennzeichnet eine konfigurierte USB-Geräteverbindung. **OFF** bedeutet, dass kein unterstützter Empfänger verbunden ist. Ein Instrument mit USB-Host-Anschluss kann diese Rolle übernehmen. Eine reine USB-Gerätebuchse am Empfänger reicht dafür nicht.
 
 Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nicht. Gerätelautstärke, Netzschalter und vorrangige Systemdialoge verbleiben beim Betriebssystem. Stop kann auch andere Stimmen desselben externen MIDI-Kanals beenden.
+
+## Sequencer und Transport
+
+**1** öffnet Live Play, **2** oder **Seq** den Sequencer und das **Metronom** die Clock-Einstellungen. Play startet ab Anfang, Shift + Play setzt fort, Stop beendet die Wiedergabe und sendet Panic.
+
+| Sequencer | Funktion |
+| --- | --- |
+| Klaviatur | Note im gewählten Step ein- oder ausschalten. Mehrere Tasten ergeben einen Akkord. |
+| Seq halten + 1–8 | Step innerhalb der aktuellen Achtergruppe direkt wählen und halten |
+| Drehen | Step, Velocity, Länge in Ticks (0 verwendet Gate), Gate in Prozent |
+| Shift + Drehen | Länge 1–64, Auflösung, Swing, Pattern 1–8 |
+| Jeweils drücken und drehen | Microtiming in Prozent, Wahrscheinlichkeit, Wiederholungen, Transposition |
+| Klicken | Eingabe oder Live, Tie, nächste Akkordnote, CC-Bearbeitung |
+| CC-Bearbeitung | Ocker wählt CC, Grau den Wert. Shift + Rot klicken entfernt den CC. |
+| Schere | Step leeren. Shift + Schere dupliziert ins folgende Pattern und ersetzt dessen Inhalt. |
+| Lift / Drop | Step kopieren / einsetzen. Mit gehaltenem Seq das ganze Pattern. |
+| Shift + Lift / Drop | Rückgängig / Wiederholen |
+
+**Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt. Mit installiertem RUN4 FIELD bleibt dessen Eingangsfilter zuständig.

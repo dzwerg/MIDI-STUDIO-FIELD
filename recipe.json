@@ -1,9 +1,9 @@
 {
   "name": "MIDI STUDIO",
-  "version": 1,
+  "version": 2,
   "interface": 1,
   "build": "msf",
-  "sources": ["src/adapter.cpp", "src/runtime.cpp", "card.s"],
+  "sources": ["src/adapter.cpp", "src/runtime.cpp", "src/rx.s", "card.s", "usb_table.s"],
   "card": {
     "level": 6,
     "frame": "msf_frame",
@@ -16,5 +16,7 @@
        "listens": false, "process": "msf_block"}
     ]
   },
+  "works_with": [{"name": "RUN4 FIELD", "interface": 1, "needed": false}],
+  "marks": [{"site": "0x8fc8e0a8", "away": "RUN4 FIELD"}],
   "sum": true
 }

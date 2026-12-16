@@ -164,7 +164,8 @@ static void failures() {
     key(39); step(); assert(studio.keyDown[0] && test::sent.empty());
     key(39,OP1F_UP); step(); assert(!studio.keyDown[0]);
 }
+#include "sequence.inc"
 int main() {
-    lifecycle(); audio(); keyboard(); routing(); failures();
+    lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

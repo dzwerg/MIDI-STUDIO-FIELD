@@ -28,6 +28,7 @@ static void enqueue(const Event& e) {
     } else ++device.lost;
     op1f_unmask(mask);
 }
+#include "receive.inc"
 static void discard() {
     unsigned mask = op1f_mask();
     device.read = device.write;
@@ -98,6 +99,7 @@ static void frame(const Op1fFrame& f) {
         if (f.page == card) op1f_page_close(card);
         return;
     }
+    studio.inputAvailable=rxInstalled();
     const bool online = !f.disk && usbReady();
     if (!online && studio.out.online) {
         studio.out.online = false;
@@ -145,7 +147,7 @@ static void frame(const Op1fFrame& f) {
         device.read = at + 1;
         studio.event(e);
     }
-    studio.now = now;
+    studio.tickTo(now);
     studio.out.flush();
     display.draw(f.canvas,studio);
 }

@@ -1,9 +1,8 @@
 # Nächste Aufgaben
 
-1. **P0 · 0.2** Vier polyphone Spuren, Step-Eingabe, Patterns, Transport und Clock implementieren.
-2. **P0 · Hardware** Erste Abnahme der unabhängigen Seite auf freigegebenem Testgerät. USB-Host, Eingang und BLE verifizieren.
-3. **P1 · 0.3–0.5** Echtzeit-Recorder, Piano-Roll-Editor und wiederherstellbare Projekte.
-4. **P1 · 0.6–0.8** Erweiterte Routen und Learn, Arpeggiator, Akkorde und Standard-MIDI-Dateien.
-5. **P1 · 0.9–1.0** Stabilisierung, Abnahme, Veröffentlichung und Wiederherstellung.
+1. **0.3** Freier Event-Recorder und parallele Wiedergabe.
+2. **0.4–0.5** Piano-Roll-Editor und ausfallsichere Projektdateien.
+3. **0.6–0.8** Routing, Learn, Arpeggiator, Akkorde, SMF.
+4. **0.9–1.0** Stabilisierung, reale Abnahmen und Release. Hardware, Host-Rolle und BLE bleiben offen.
 
 **Abnahme bleibt offen.** Reale Hardwareprüfungen in TESTPLAN.md und sämtliche MUSS-Anforderungen des LASTENHEFT.md bleiben verbindlich.

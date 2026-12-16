@@ -25,3 +25,7 @@ Vier verschieden lange Patterns mit gleichzeitig 16 Noten je Step, Live-Spiel un
 ## Automatisch geprüft ab 0.1
 
 `tests/controller.cpp` ruft die produktiven Funktionen msf_input, msf_frame und msf_block mit kontrollierten Base- und USB-Grenzen auf. Geprüft werden abgelehnte und verzögerte Seitenwechsel, fremde Seite, Shift + Drop, Abmeldung, Verlust von Canvas, Disk und Stufe, 24 Tasten, T1–T4, übereinanderliegende Noten, CC-Rastungen, Sustain, Bend, Kabelverlust, Rückstau, Ringüberlauf und unveränderte Samples außerhalb des Modus. Die Tests verifizieren auch die Koordinaten aller gezeichneten Elemente. Die Testgrenze ersetzt weder den physikalischen USB-Treiber noch die echte Base.
+
+## 0.2
+
+Gleichzeitig 4 × 16 Noten, Länge 1/2/3/4 und 64, Gate, Tie, versetzter Einsatz, Wahrscheinlichkeit, Wiederholungen, Automation, Undo/Redo, Weiterlauf, 24 Clock-Pulse je Viertel, Überlauf der Zeitbasis, Eingangsausfall und gemischte USB-Pakete. Am Gerät zusätzlich mit und ohne RUN4 prüfen.

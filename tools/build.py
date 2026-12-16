@@ -36,13 +36,18 @@ def tool(sdk, script, *args):
 def build(sdk, target, recipe):
     target.mkdir(parents=True, exist_ok=True)
     spec = dict(recipe)
-    spec["sources"] = [((target if src == "card.s" else ROOT) / src).as_posix() for src in spec["sources"]]
+    spec["sources"] = [((target if src in ("card.s", "usb_table.s") else ROOT) / src).as_posix() for src in spec["sources"]]
     config = target / "recipe.json"
     config.write_text(json.dumps(spec), encoding="utf-8")
     tool(sdk, "pack_build.py", "card", "--recipe", config, "--out", target / "card.s")
+    profile = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
+    profile["tables"][0]["file"] = (target / "usb_table.s").as_posix()
+    profile_path = target / "profile.json"
+    profile_path.write_text(json.dumps(profile), encoding="utf-8")
+    tool(sdk, "table_build.py", "--profile", profile_path, "--all")
     result = target / NAME
     tool(sdk, "pack_build.py", "build3", "--recipe", config,
-         "--profile", sdk / "profiles" / "op1f-1.7.3.json",
+         "--profile", profile_path,
          "--build-dir", target / "obj", "--out", result)
     tool(sdk, "pack_build.py", "check", "--pack", result)
     return result.read_bytes()
@@ -60,7 +65,9 @@ def verify(sdk, data, recipe):
     require(not missing, f"Unsatisfied imports on released base: {missing}")
     require(meta["name"] == recipe["name"] and meta["version"] == recipe["version"], "Wrong product")
     require(meta["os_id"] == base_meta["os_id"] and meta["card_place"], "Wrong target")
-    require(meta["entries"] == 0, "Unexpected firmware patch")
+    require(meta["entries"] == 1 and meta["lists"]["marks"] == [(0, 0)]
+            and meta["lists"]["works"] == [("RUN4 FIELD", 1, False)],
+            "Unexpected firmware patch or RUN4 FIELD conflict")
     require(all(a["kind"] not in ("sequencer", "engine", "effect") for a in recipe["card"]["asks"]),
             "Unexpected registration")
     require(not any("note_on" in n or "note_off" in n for n, _ in meta["lists"]["imports"]),

@@ -4,7 +4,7 @@
 
 Ein Controller-Modus für externe MIDI-Instrumente. Die Klaviatur, die vier Encoder, das Display und der Transport gehören während der Sitzung der Workstation. Musikdaten, Uhr, Bedienung und Projekte bleiben auf dem Field. Ein weiteres Gerät dient als MIDI-Instrument oder MIDI-Host. RUN4 auf iOS ist keine Voraussetzung.
 
-**Stand der Entwicklung** · 0.1.0-a1 ist ein experimentelles, nativ kompiliertes Pack. Live Play, vier Kanalzuweisungen, CC, Sustain, Bend und Notenbereinigung sind im Host-Test geprüft. Hardwarefreigabe ausstehend. Den genauen Prüfstand führt [STATUS.md](STATUS.md).
+**Stand der Entwicklung** · 0.2.0-a1 · Experimentelles BF707-Pack mit Live Play, vier polyphonen Spuren, Step-Editor und MIDI-Clock. [Aktuelle Builds](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml) enthalten das Pack und Prüfsummen. Hardwarefreigabe ausstehend. Den genauen Prüfstand führt [STATUS.md](STATUS.md).
 
 ## Einstieg
 

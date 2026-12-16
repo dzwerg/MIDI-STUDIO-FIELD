@@ -1,0 +1,170 @@
+// Member functions of Studio. All state changes run on the frame thread.
+    Pattern& pattern() { return track().patterns.current(); }
+    Step& step() { return pattern().steps[edit.cursor]; }
+    void enter(int target) {
+        help=false;
+        page=target;
+        edit.holding=false;
+        clear(residue);
+        edit.cursor=limit(edit.cursor,0,pattern().length-1);
+        edit.tone=0;
+        message.n=0;
+    }
+    void playTo(u32 position) {
+        for (int i=0;i<Tracks;++i)
+            lanes[i].advance(out,song.tracks[i],audible(i),position,random);
+    }
+    void start(bool resume,bool external=false) {
+        if (running && resume) return;
+        for (int i=0;i<Tracks;++i) lanes[i].release(out);
+        if (!resume) {
+            clock.rewind(now);
+            for (int i=0;i<Tracks;++i) {
+                Lane& l=lanes[i];
+                l.rewind();
+                int offset=song.tracks[i].patterns.current().offset(0);
+                if (offset>0) l.next=offset;
+            }
+        }
+        clock.lastPulse=clock.stamp=now;
+        running=true;
+        if (!external && song.transportOut) out.send(resume ? 0xfb : 0xfa);
+        playTo(clock.position);
+    }
+    void stop(bool external=false) {
+        if (running && !external && song.transportOut) out.send(0xfc);
+        running = recording = false;
+        silence();
+    }
+    void tickTo(u32 ms) {
+        if (int(ms-now)<0) return;
+        now=ms;
+        if (!running) return;
+        if (song.slave) {
+            if (ms-clock.lastPulse>750) { stop(true); toast("CLOCK LOST"); }
+            return;
+        }
+        if (ms-clock.stamp>500) { stop(); toast("TIMER GAP"); return; }
+        u32 previous=clock.position;
+        const u32 end=clock.advance(ms,song.bpm);
+        if (end==previous) return;
+        while (due(end,clock.clockAt)) {
+            if (song.clockOut) out.send(0xf8);
+            clock.clockAt+=Pulse;
+        }
+        playTo(end);
+    }
+    void realtime(u8 status) {
+        if (status==0xf8 && song.slave) {
+            clock.lastPulse=now;
+            if (running) { clock.position+=Pulse; playTo(clock.position); }
+        } else if (song.transportIn) {
+            if (status==0xfa || status==0xfb) start(status==0xfb,true);
+            if (status==0xfc) stop(true);
+        }
+    }
+    void clockOption(unsigned k,bool enabled) {
+        if (k==0) {
+            if (running) stop();
+            song.slave=enabled;
+            if (enabled) song.clockOut=0;
+        }
+        if (k==1) song.clockOut=!song.slave && enabled;
+        if (k==2) {
+            song.transportIn=enabled;
+            if (enabled) song.transportOut=0;
+        }
+        if (k==3) song.transportOut=!song.transportIn && enabled;
+    }
+    void snapshot() { edit.save(track().patterns,active); }
+    void restore(bool redo) {
+        if (!edit.swap(song.tracks,active,redo)) { toast("HISTORY EMPTY"); return; }
+        lanes[active].release(out);
+        toast(redo ? "REDO" : "UNDO");
+    }
+    void chooseBank(int id) {
+        track().patterns.selected=limit(id,0,Banks-1);
+        edit.cursor=limit(edit.cursor,0,pattern().length-1);
+        edit.tone=0;
+        lanes[active].release(out);
+    }
+    void seqNote(int k,int v) {
+        Track& t=track();
+        int pitch=(t.mode==Drums ? 36 : 53)+k+t.octave*12;
+        if (pitch<0 || pitch>127) { toast("OUT OF RANGE"); return; }
+        Step& st=step();
+        int existing=st.find(pitch);
+        if (existing<0 && st.count>=Voices) { toast("STEP FULL"); return; }
+        snapshot();
+        if (existing>=0) { st.erase(existing); edit.tone=0; }
+        else edit.tone=st.put(pitch,t.velocity ? t.velocity : v);
+    }
+    void seqTurn(int enc,int d,bool shift,unsigned mods) {
+        Pattern& p=pattern();
+        if (shift && enc==3) { chooseBank(track().patterns.selected+d); return; }
+        if (!shift && !mods && !enc) {
+            edit.cursor=limit(edit.cursor+d,0,p.length-1);
+            edit.tone=0;
+            return;
+        }
+        if (!shift && (mods & (1u<<enc)) && enc==3) {
+            track().transpose=limit(track().transpose+d,-48,48);
+            return;
+        }
+        Step& st=step();
+        snapshot();
+        if (shift) {
+            if (enc==0) {
+                p.length=limit(p.length+d,1,Steps);
+                if (edit.cursor>=p.length) { edit.cursor=p.length-1; edit.tone=0; }
+            }
+            if (enc==1) p.rate=limit(p.rate+d,0,Rates-1);
+            if (enc==2) p.swing=limit(p.swing+d,0,50);
+        } else if (mods & (1u<<enc)) {
+            if (enc==0) st.micro=limit(st.micro+d,-24,24);
+            if (enc==1) st.chance=limit(st.chance+d,0,100);
+            if (enc==2) st.repeat=limit(st.repeat+d,1,8);
+        } else if (edit.automation && (enc==1 || enc==2)) {
+            st.ccOn=1;
+            if (enc==1) st.cc=limit(st.cc+d,0,119);
+            else st.value=limit(st.value+d,0,127);
+        } else if (enc==3) st.gate=limit(st.gate+d,0,100);
+        else if (st.count && edit.tone<st.count) {
+            Tone& n=st.tones[edit.tone];
+            if (enc==1) n.velocity=limit(n.velocity+d,1,127);
+            if (enc==2) n.length=limit(n.length+d*10,0,65535);
+        }
+    }
+    void seqAction(int k,bool shift) {
+        Step& st=step();
+        if (k==Click) edit.through=!edit.through;
+        if (k==Click+1) { snapshot(); st.tie^=1; }
+        if (k==Click+2 && st.count) edit.tone=(edit.tone+1>=st.count) ? 0 : edit.tone+1;
+        if (k==Click+3) {
+            if (shift) { snapshot(); st.ccOn=0; }
+            else edit.automation=!edit.automation;
+        }
+        if (k==Cut && !shift) {
+            snapshot(); st.init(); edit.tone=0;
+        } else if (k==Cut && shift) {
+            if (track().patterns.selected+1>=Banks) { toast("LAST BANK"); return; }
+            edit.clip=pattern();
+            edit.patternValid=true;
+            chooseBank(track().patterns.selected+1);
+            snapshot();
+            pattern()=edit.clip;
+            edit.cursor=edit.tone=0;
+            toast("DUPLICATED TO NEXT");
+        }
+        if (k==Lift && !shift) {
+            if (edit.holding) { edit.clip=pattern(); edit.patternValid=true; toast("PATTERN COPIED"); }
+            else { edit.stepClip=st; edit.stepValid=true; toast("STEP COPIED"); }
+        }
+        if (k==Drop && !shift) {
+            if (edit.holding && edit.patternValid) {
+                snapshot(); pattern()=edit.clip; edit.cursor=0;
+            } else if (!edit.holding && edit.stepValid) { snapshot(); st=edit.stepClip; }
+            else { toast("CLIP EMPTY"); return; }
+            edit.tone=0;
+        }
+    }

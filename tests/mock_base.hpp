@@ -33,6 +33,12 @@ struct Op1fBlock {
 extern "C" const Op1fCard op1f_card_midi_studio = {7};
 namespace test {
 static Op1fFrame frame;
+static bool rx=true;
+static std::vector<unsigned> stock;
+static void passUsb(unsigned,const void* p,int n) {
+    const unsigned* data=static_cast<const unsigned*>(p);
+    if (n>0 && data) stock.insert(stock.end(),data,data+n/4);
+}
 static bool usb, busy, acceptOpen=true, stage=true;
 static unsigned show, close, locked, drawing;
 static std::vector<unsigned> sent;

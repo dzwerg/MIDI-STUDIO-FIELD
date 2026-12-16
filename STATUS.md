@@ -1,32 +1,32 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.1.0-a1 · experimentell
+Aktuelle Version: 0.2.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 1 · autonomer Live-Controller
+Aktuelle Entwicklungsphase: 2 · Sequencer und Transport
 
-Letzter dokumentierter Commit: feat: own the Field page, play four MIDI channels and verify native packs on every push (auf 3e49248)
+Letzter dokumentierter Commit: feat: sequence four polyphonic tracks and route USB clock alongside RUN4 FIELD (auf 0ee1f6e)
 
-Letzter erfolgreicher Build: 2026-12-16 · zwei identische BF707-Packs, Pack 1, 18 908 Byte, SHA-256 14501dbeaf64f1e90e7d727fa4681d66367a282318b880cb8f732b47cbe27c5d
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 2 · 50 160 Byte · SHA-256 001c37aa240dc3ae0e1590f61a5fdc465c37a65b93dff4aaac1738fa81c2bdcd
 
-Letzter automatisierter Test: Controller-Suite mit g++ 13.3, ASan und UBSan erfolgreich. Base 79 und Importliste geprüft.
+Letzter automatisierter Test: g++ 13.3 ASan/UBSan erfolgreich für Controller, 4 × 16 Stimmen, unabhängige Loops, Step-Bearbeitung, Clock, Zeitüberlauf und USB-Filter.
 
 Letzter tatsächlicher Hardwaretest: keiner
 
 ## Zusammenfassung
 
-Implementiert, kompiliert und softwareseitig geprüft. Die Abnahme auf einem realen Gerät bleibt offen.
+Implementiert, kompiliert und am Host geprüft. GitHub Actions für 0.1 einschließlich Pack-Artefakt erfolgreich.
 
 ## Fertiggestellte Funktionen
 
-Eigener Kartenmodus nach RUN4 FIELD, Eingabe- und Displayübernahme, Stummschaltung, 24 Tasten, vier Spuren, Mute, Solo, Arm, Poly, Mono, Drum, CC, Bend, Sustain und Freigabe. Öffentlicher Build-Workflow und Lizenzprüfung.
+RUN4-artige Seite, Live, 4 × 8 Patterns mit 1–64 Steps und 16 Tönen, Note-Off-Besitz, Step-Editor, 12 Undo-Stufen, Transport, interne und externe Clock.
 
 ## Teilweise implementierte Funktionen
 
-Ausgabe als USB-Gerät. Weitere Ausgänge, Eingang, Synchronisation und die Phasen 2–10 sind offen.
+USB-Geräterolle. Mit RUN4 funktioniert der eigene Eingangs-Hook absichtlich nicht. Audiostille und Jitter am Gerät offen.
 
 ## Softwareseitig getestete Funktionen
 
-Controller-Suite mit g++ 13.3, ASan und UBSan erfolgreich. Base 79 und Importliste geprüft. Nur kontrollierte Eingaben am Host und Prüfungen des Blackfin-Artefakts. Die CI-Ergebnisse des jeweiligen Commits stehen unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+g++ 13.3 ASan/UBSan erfolgreich für Controller, 4 × 16 Stimmen, unabhängige Loops, Step-Bearbeitung, Clock, Zeitüberlauf und USB-Filter. Nur kontrollierte Eingaben am Host und Prüfungen des Blackfin-Artefakts. Die CI-Ergebnisse des jeweiligen Commits stehen unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
@@ -34,11 +34,11 @@ Keine. Kein Gerät verändert. Keine technische oder endgültige Abnahme erteilt
 
 ## Offene Aufgaben
 
-1. **P0 · 0.2** Vier polyphone Spuren, Step-Eingabe, Patterns, Transport und Clock implementieren. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.3** Freier Event-Recorder und parallele Wiedergabe. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
-Auf USB-Verlust kann der Empfänger keine neuen Note-Offs erhalten. Die Software bereinigt belegte Kanäle bei Wiederverbindung. Keine Aussage über bei Testbeginn laufende Bandaufnahmen.
+Bei getrenntem Kabel ist keine garantierte Freigabe am externen Gerät möglich. Kein Zeitnachweis für den physischen MIDI-Port.
 
 ## Technische Blockaden
 
@@ -46,8 +46,8 @@ Die reale Abnahme der Tasten, Stille, USB-Verbindung und Zeitmessung benötigt e
 
 ## Relevante Architekturentscheidungen
 
-Shift + Blau halten + Rot klicken. Keine Kopplung an RUN4, keine Registrierung eines Sequencers, keine Firmware-Patchstelle in Pack 1. Audio-Blockzeit und Darstellung sind getrennt.
+960 Ticks je Viertel. Bedingter Eingangsfilter über Open-Field-Marke für RUN4. Ereignisaufzeichnung folgt separat vom Pattern-Modell.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Den Vier-Spur-Transport mit eigenem Zeitgeber, Pattern-Speicher und begrenzten, einzeln freigegebenen Stimmen implementieren.
+Freien MIDI-Event-Recorder mit echten Abständen, Overdub, Loop, Aufnahmeabschluss und Wiedergabe implementieren.

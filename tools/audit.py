@@ -15,7 +15,7 @@ SECRET = re.compile(
     rb"(?i:https?://[^\s/:]+:[^\s/@]+@|(?:password|token|secret|api_key)\s*[:=]\s*['\"]?[a-z0-9+/_.=-]{12,})|"
     rb"(?i:[A-Z]:[\\/]+Users[\\/]|/(?:home|Users)/[a-z0-9_.-]+/)|"
     rb"\b(?:[a-fA-F0-9]{2}:){5}[a-fA-F0-9]{2}\b")
-ALLOWED = {".cpp", ".hpp", ".s", ".md", ".py", ".yml", ".txt", ".json", ".sh"}
+ALLOWED = {".cpp", ".hpp", ".inc", ".s", ".md", ".py", ".yml", ".txt", ".json", ".sh"}
 SPECIAL = {".gitignore", ".gitattributes", "LICENSE"}
 
 

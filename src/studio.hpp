@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "midi.hpp"
+#include "pattern.hpp"
 namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
-enum PlayMode { Poly, Mono, Drums };
 struct Track {
+    TrackPatterns patterns;
     u8 channel, mode, velocity, gate;
     i8 transpose, octave;
     u8 mute, solo, arm, enabled;
     u8 cc[4], value[4];
     void init(int id) {
         clear(*this);
+        patterns.init();
         enabled = 1;
         channel = id;
         arm = id == 0;
@@ -22,14 +23,21 @@ struct Track {
 struct Project {
     Track tracks[Tracks];
     u16 bpm;
+    u8 clockOut,transportOut,slave,transportIn;
     void init() {
         bpm = 120;
+        clockOut=transportOut=slave=transportIn=0;
         for (int i=0; i<Tracks; ++i) tracks[i].init(i);
     }
 };
 struct Studio {
     Project song;
     Output out;
+    Clock clock;
+    u32 random;
+    Lane lanes[Tracks];
+    PatternEdit edit;
+    bool inputAvailable;
     Voice held[Tracks][Keys];
     u8 keyDown[Keys], active, page;
     u16 sustain, bent;
@@ -39,7 +47,7 @@ struct Studio {
     u32 now, toastEnd;
     Text message;
     Track& track() { return song.tracks[active]; }
-    void init() { clear(*this); song.init(); }
+    void init() { clear(*this); song.init(); random=0xf17e8911u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     bool audible(unsigned index) const {
         const Track& t = song.tracks[index];
@@ -62,22 +70,23 @@ struct Studio {
     }
     void silence() {
         for (int k=0; k<Keys; ++k) releaseKeyboard(k);
+        for (int i=0;i<Tracks;++i) lanes[i].release(out);
         releasePedal();
         centre();
         out.panic();
     }
-    void stop() { running = recording = false; silence(); }
+#include "transport.inc"
     void leave() {
         stop();
         clear(residue);
-        help = false;
+        help = edit.holding = false;
     }
     void select(unsigned i, bool shift, unsigned mods) {
         Track& t = song.tracks[i];
         if (shift) { t.mute ^= 1; silence(); }
         else if (mods & 1) { t.solo ^= 1; silence(); }
         else if (mods & 4) t.arm ^= 1;
-        else { active = i; centre(); }
+        else { active = i; centre(); edit.cursor=limit(edit.cursor,0,pattern().length-1); edit.tone=0; }
     }
     void note(int k, int v) {
         if (v == 0) { releaseKeyboard(k); return; }
@@ -113,7 +122,8 @@ struct Studio {
         }
     }
     void event(const Event& e) {
-        now = e.ms;
+        tickTo(e.ms);
+        if (e.kind==Midi) { realtime(e.key); return; }
         int k = e.key;
         Track& t = track();
         if (e.kind == Turn) {
@@ -121,11 +131,18 @@ struct Studio {
             residue[k] += limit(e.value,-131072,131072);
             const int d = residue[k] / 1024;
             residue[k] -= d*1024;
-            if (d) liveTurn(k,d,e.shift,e.mods);
+            if (!d) return;
+            if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
+            else if (page==Settings) {
+                if (e.shift) song.bpm=limit(song.bpm+d,30,300);
+                else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
+                else clockOption(k,d>0);
+            } else liveTurn(k,d,e.shift,e.mods);
             return;
         }
         int index = pitchIndex(k);
         if (e.kind == Up) {
+            if (k==Seq) edit.holding=false;
             if (index >= 0) note(index,0);
             if (k == Mic) releasePedal();
             if (k == Press) centre();
@@ -134,10 +151,35 @@ struct Studio {
         if (k == Help) { help = !help; return; }
         if (k == Stop) { stop(); toast("PANIC"); return; }
         if (help) return;
-        if (index >= 0) { note(index,e.value); return; }
+        if (k==Play) { start(e.shift); return; }
+        if (k==Seq) { enter(Sequencer); edit.holding=true; return; }
+        if (k==Tempo) { enter(Settings); return; }
+        int sound=soundIndex(k);
+        if (sound>=0 && edit.holding && page==Sequencer) {
+            edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
+            edit.tone=0; return;
+        }
+        if (sound==0 || sound==1) { enter(sound); return; }
+        if (e.shift && (k==Lift || k==Drop)) { restore(k==Drop); return; }
+        if (index >= 0) {
+            if (page==Sequencer && (!edit.through || edit.holding) && !keyDown[index])
+                seqNote(index,e.value);
+            note(index,e.value);
+            return;
+        }
         if (k>=T1 && k<=T4) { select(k-T1,e.shift,e.mods); return; }
         if (k == Mic && audible(active)) { out.cc(t.channel,64,127); sustain |= 1u<<t.channel; }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);
+        if (page==Sequencer) { seqAction(k,e.shift); return; }
+        if (page==Settings) {
+            if (k>=Click && k<Click+4) {
+                int n=k-Click;
+                bool value=n==0?song.slave:n==1?song.clockOut:n==2?song.transportIn:song.transportOut;
+                if (!value && (n==0 || n==2) && !inputAvailable) toast("NO USB RX");
+                else clockOption(n,!value);
+            }
+            return;
+        }
         if (k == Click+1) t.mode = t.mode == Drums ? Poly : t.mode+1;
     }
 };

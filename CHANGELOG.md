@@ -14,3 +14,10 @@
 
 - Native Open-Field-Karte mit exklusiver Eingabe, eigenem Display und reversibler Stummschaltung. Vier Kanäle, Keyboard, CC, Sustain, Bend und Notenverwaltung.
 - Reproduzierbaren BF707-Doppelbuild, dokumentierte Bedienung, Host-Grenztests und automatische Prüfungen im öffentlichen Repository eingerichtet. Keine Geräteabnahme.
+
+## 2026-12-16 · 0.2.0-a1
+
+**feat: sequence four polyphonic tracks and route USB clock alongside RUN4 FIELD**
+
+- Vier Pattern-Laufwerke, polyphone Eingabe, individuelle Längen, Gate, Tie, Swing, Microtiming, Zufall, Wiederholungen und CC. Undo/Redo und Zwischenablage.
+- Master/Slave und getrennte Transport-Schalter, bedingter USB-Parser, Koexistenzregel und Tests. Die reale Abnahme bleibt offen.
