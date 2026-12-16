@@ -1,11 +1,12 @@
     void reseek(int i) {
         TakePlayer& player=players[i];
-        player.end(out); player.rewind();
+        player.end(out);
         Take& t=song.tracks[i].take;
+        player.rewind(t);
         u32 pos=positionOf(clock);
-        if (t.loop && t.duration) player.base=pos-modulo(pos,t.duration);
+        if (t.loop && t.span()) player.base=pos-modulo(pos,t.span());
         // Keep the transport position for Continue. A normal Play rewinds.
-        while (player.next<t.count && t.points[player.next].time<=pos-player.base) ++player.next;
+        while (player.next<t.count && t.points[player.next].time<=player.time(t,pos)) ++player.next;
     }
     void commitRoll(int kind=0) {
         saved.music=true;

@@ -44,6 +44,7 @@
         root.arp=arpeggiates(i);
         u8 pitches[Voices];
         const int n=t.chord.expand(pitches,base,harmonizes(i));
+        if (harmonizes(i) && t.chord.current().velocity) velocity=t.chord.current().velocity;
         for (int j=0;j<n;++j) {
             int pitch=pitches[j]+t.transpose;
             if (pitch<0 || pitch>127) continue;

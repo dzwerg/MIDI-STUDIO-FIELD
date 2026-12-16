@@ -24,7 +24,7 @@ static void freeTake() {
     key(Synth); key(0,OP1F_TURN,-1024); key(2,OP1F_TURN,5120); key(Rec); step(0);
     assert(studio.replacing() && t.count==6 && !studio.recording);
     key(Rec); step(0);
-    assert(studio.song.recMode==Replace && t.count==0);
+    assert(studio.track().recMode==Replace && t.count==0);
     step(85); key(39); step(0); step(121); key(39,OP1F_UP); key(Stop); step(0);
     assert(t.count==2 && t.points[0].time==30000 && t.points[1].time==60000);
 }
@@ -60,7 +60,7 @@ static void externalTake() {
 }
 static void loopTake() {
     start();
-    studio.song.recMode=Loop; studio.song.bars=1;
+    studio.track().recMode=Loop; studio.track().bars=1;
     key(Rec); step(0); step(10); key(39); step(0);
     for (int i=0;i<4;++i) step(490);
     step(40);
@@ -84,7 +84,7 @@ static void reserveOff() {
     assert(!c.write(t,Point{5500,0x90,72,70,0},0));
     c.finish(t,6000);
     assert(t.count==Events && t.points[Events-1].release() && t.points[Events-1].a==73);
-    start(); studio.song.recMode=StepRecord; key(Rec); step(0);
+    start(); studio.track().recMode=StepRecord; key(Rec); step(0);
     key(39); key(40); key(39,OP1F_UP); step(0); assert(!studio.edit.cursor);
     key(40,OP1F_UP); step(0);
     assert(studio.edit.cursor==1 && studio.pattern().steps[0].count==2 && !studio.track().take.count);

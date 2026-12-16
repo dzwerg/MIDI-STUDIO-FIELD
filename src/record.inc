@@ -15,9 +15,9 @@
         for (int i=0;i<Tracks;++i) if (recordMask & (1u<<i)) {
             Take& take=song.tracks[i].take;
             if (!stepRecording) {
-                capture[i].finish(take,positionOf(clock)-players[i].base);
+                capture[i].finish(take,players[i].time(take,positionOf(clock)));
                 players[i].next=0;
-                u32 pos=positionOf(clock)-players[i].base;
+                u32 pos=players[i].time(take,positionOf(clock));
                 while (players[i].next<take.count && take.points[players[i].next].time<=pos)
                     ++players[i].next;
             }
@@ -30,12 +30,12 @@
     void recordButton(bool dub) {
         if (recording) { finishRecord(); return; }
         if (mode==Live) enter(Recorder);
-        stepRecording=mode==Sequencer || song.recMode==StepRecord;
+        stepRecording=mode==Sequencer || track().recMode==StepRecord;
         u32 mask=0;
         for (int i=0;i<Tracks;++i) if (armed(i)) mask|=1u<<i;
         if (!mask) { toast("ARM A TRACK / MIXER"); return; }
-        if (dub && mode!=Sequencer) { song.recMode=Overdub; stepRecording=false; }
-        if (!stepRecording && song.recMode==Replace) {
+        if (dub && mode!=Sequencer) { track().recMode=Overdub; stepRecording=false; }
+        if (!stepRecording && track().recMode==Replace) {
             u8 occupied=0;
             for (int i=0;i<Tracks;++i)
                 if ((mask&(1u<<i)) && song.tracks[i].take.count) occupied|=1u<<i;
@@ -52,11 +52,11 @@
             enter(Sequencer);
             edit.through=false;
         } else {
-            const unsigned length=song.bars*Bar;
-            if (song.recMode==Loop) {
+            const unsigned length=track().bars*Bar;
+            if (track().recMode==Loop) {
                 for (int i=0;i<Tracks;++i) if (mask & (1u<<i)) {
                     const Take& take=song.tracks[i].take;
-                    if (take.count && take.points[take.count-1].time>length) {
+                    if (!take.out && !take.in && take.count && take.points[take.count-1].time>length) {
                         toast("LOOP TOO SHORT"); return;
                     }
                 }
@@ -67,12 +67,17 @@
                 roll.log.save(take,i,now);
                 players[i].end(out);
                 capture[i].begin();
-                if (song.recMode==Replace) { take.reset(); players[i].rewind(); }
-                take.loop=song.recMode==Loop;
-                if (take.loop) {
-                    take.duration=length;
-                    if (running) players[i].base=positionOf(clock)-modulo(positionOf(clock),length);
-                } else players[i].base=0;
+                if (track().recMode==Replace) take.reset();
+                if (track().recMode==Loop) {
+                    if (!take.out && !take.in) take.duration=length;
+                    take.loop=1;
+                }
+                players[i].rewind(take);
+                if (running) {
+                    u32 elapsed=positionOf(clock);
+                    if (take.loop && take.span()) players[i].base=elapsed-modulo(elapsed,take.span());
+                    players[i].next=take.at(players[i].time(take,elapsed));
+                }
             }
             if (!running) start(false);
         }
@@ -84,10 +89,10 @@
         if (!recording || !(recordMask&(1u<<i)) || stepRecording) return;
         Take& take=song.tracks[i].take;
         u32 absolute=tick==~0u?positionOf(clock):tick*PerTick;
-        u32 at=absolute>=players[i].base?absolute-players[i].base:0;
+        u32 at=players[i].time(take,absolute);
         if (at>=LastTime) { finishRecord(); toast("TIME LIMIT"); return; }
         Point point={at,type,a,b,1};
-        if (capture[i].write(take,point,song.quant)) {
+        if (capture[i].write(take,point,song.tracks[i].quant)) {
             if (capture[i].lastIndex<players[i].next) ++players[i].next;
         } else if (capture[i].full) {
             finishRecord();
@@ -108,9 +113,9 @@
     }
     void recTurn(int k,int d) {
         if (recording) { toast("FINISH REC FIRST"); return; }
-        if (k==0) song.recMode=limit(song.recMode+d,0,StepRecord);
-        if (k==1) song.bars=limit(song.bars+d,1,128);
-        if (k==2) song.quant=limit(song.quant+d,0,Rates);
+        if (k==0) track().recMode=limit(track().recMode+d,0,StepRecord);
+        if (k==1) track().bars=limit(track().bars+d,1,128);
+        if (k==2) track().quant=limit(track().quant+d,0,Rates);
         if (k==3) routeInput(track().input+d);
     }
     void advanceStep() {

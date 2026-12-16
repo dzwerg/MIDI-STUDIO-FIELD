@@ -8,7 +8,7 @@
     }
     const char* recordMode() const {
         static const char* const mode[]={"REPLACE","OVERDUB","LOOP","STEP"};
-        return mode[s->song.recMode];
+        return mode[s->track().recMode];
     }
     void liveSetupKnobs() {
         Track& t=s->track();
@@ -40,7 +40,6 @@
     }
     void setupView() {
         Track& t=s->track();
-        Project& p=s->song;
         if (s->page==Live) {
             static const char* const modes[]={"POLY","MONO","DRUM"};
             label(10,73,"KEYBOARD",Mint);
@@ -79,11 +78,11 @@
             right(470,72,t.route.inLink==1?"USB INPUT":t.route.inLink==2?"OS INPUT":"ALL INPUTS",Blue);
             const char* const info[]={"REPLACE ASKS BEFORE ERASING","ADD TO THE CURRENT TAKE",
                                     "RECORD REPEATING BARS","ENTER ONE STEP AT A TIME"};
-            label(10,102,info[p.recMode]);
+            label(10,102,info[s->track().recMode]);
             label(10,141,"CLICK RED   INPUT SOURCE     /     DRUM   BACK",Dim,1);
             knob(0,"MODE",0,recordMode());
-            knob(1,"LOOP BARS",p.bars);
-            knob(2,"QUANTIZE",0,p.quant ? division(p.quant-1) : "FREE");
+            knob(1,"LOOP BARS",s->track().bars);
+            knob(2,"QUANTIZE",0,s->track().quant ? division(s->track().quant-1) : "FREE");
             inputKnob(3);
         } else if (s->page==Editor) {
             PianoRoll& r=s->roll;

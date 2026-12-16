@@ -200,3 +200,11 @@ Auftrag einschließlich §26 übernommen, widersprüchliche Vorgaben für die we
 1, 2, 3, 5 und 6 spielen unmittelbar LIVE, SEQ, REC, ARP und CHORD. 7 kombiniert explizite Spureinstellungen. Moduswechsel geben Noten und HOLD frei. T1–T4 wählen die Spur. Die früheren globalen Schalter haben keine Wirkung.
 
 tests/engines.inc prüft alte Schalterwerte, Moduswechsel, PLAY, HOLD, Quellenbesitz und T1–T4. 96.000 Bedienaktionen mit 1.558 Anschlägen und 320 geprüften STOP- und Speicherpunkten bestanden.
+
+## 1.0.0-a2 · Projekt und Bereichsgrenzen
+
+**feat: persist per-track recording, chord voicings and loop ranges in MSFP 7**
+
+MSFP 7 sichert Aufnahmeart, Taktzahl und Quantisierung je Spur, Umkehrung, Oktave, Transposition und Velocity je Akkord sowie Loop-Positionen je Pattern und Aufnahme. Abspiel- und Aufnahme-Engines verwenden halboffene Bereiche. Der Anschluss an die neuen Ansichten folgt.
+
+tests/ranges.inc prüft Bereichswiedergabe, einmaligen Durchlauf, Aufnahme über die Grenze, Umkehrung, Rücklesen und Ablehnung ungültiger Grenzen. Ältere MSFP-Leser übernehmen die Aufnahmewerte für alle vier Spuren. Der v6-Test prüft die frühere Dateilänge separat.

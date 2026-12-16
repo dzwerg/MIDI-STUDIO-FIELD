@@ -58,7 +58,7 @@
         }
         box(rollX(r.time,first,span),76,1,92,Gold);
         if (s->running) {
-            u32 pos=positionOf(s->clock)-s->players[s->active].base;
+            u32 pos=s->players[s->active].time(t,positionOf(s->clock));
             if (pos>=first && pos<last) box(rollX(pos,first,span),77,2,90,Mint);
         }
         if (shift) {

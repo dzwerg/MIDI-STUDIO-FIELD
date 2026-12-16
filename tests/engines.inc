@@ -105,6 +105,11 @@ static void engineFiles() {
     DiskWorkspace& w=*workspace();
     u32 n=w.encode(studio.song,studio.song.name,0,1);
     assert(n>HeaderSize+2+Tracks*Banks);
+    w.stream.at=HeaderSize; w.stream.reading=true; w.stream.end=n; w.stream.ok=true;
+    w.staged.init(); w.stream.body(w.staged,w.staged.name,6);
+    assert(w.stream.ok); n=w.stream.at;
+    w.data[4]=6; putLE(w.data+8,n); putLE(w.data+20,checksum(w.data,n));
+    assert(w.decode(n,0)==Valid && w.staged.tracks[3].bars==w.staged.tracks[0].bars);
     w.data[n-1]=128;
     putLE(w.data+20,checksum(w.data,n));
     assert(w.decode(n,0)==Damaged);

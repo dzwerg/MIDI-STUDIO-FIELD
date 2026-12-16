@@ -13,7 +13,7 @@ struct TrackOptions {
     Route route;
     ArpConfig arp;
     ChordConfig chord;
-    u8 input, source, bus;
+    u8 input, source, bus, recMode, bars, quant;
     unsigned address() const { return channel+16u*bus; }
     u8 channel, mode, velocity, gate;
     i8 transpose, octave;
@@ -32,6 +32,7 @@ struct Track : TrackOptions {
         channel = input = id;
         arm = id == 0;
         gate = 80;
+        recMode=Overdub; bars=4; quant=0;
         static const u8 defaults[] = {74,71,1,7};
         for (int i=0; i<4; ++i) { cc[i] = defaults[i]; value[i] = i == 2 ? 0 : 64; }
     }
@@ -43,7 +44,6 @@ inline void copyName(char* dest,const char* src) {
 struct ProjectOptions {
     u16 bpm;
     u8 port,sync,engines,manualArm;
-    u8 recMode,bars,quant;
     u8 clockOut,transportOut,slave,transportIn,transportAuto;
 };
 struct Project : ProjectOptions {
@@ -54,7 +54,6 @@ struct Project : ProjectOptions {
         for (int i=0;i<13;++i) name[i]=initial[i];
         port=0; sync=1; engines=NoSource; manualArm=0;
         bpm = 120;
-        recMode=Overdub; bars=4; quant=0;
         clockOut=transportOut=slave=transportIn=0; transportAuto=1;
         for (int i=0; i<Tracks; ++i) tracks[i].init(i);
     }

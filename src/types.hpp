@@ -9,7 +9,7 @@ typedef unsigned int u32;
 static_assert(sizeof(u32) == 4 && sizeof(u16) == 2, "32-bit words required");
 enum { Tracks = 4, Keys = 24, Voices = 16, Steps = 64, Addresses=32 };
 enum Link { UsbDevice, Host1, Host2, OsNotes };
-static const char Version[] = "1.0.0-a1";
+static const char Version[] = "1.0.0-a2";
 inline int limit(int x, int lo, int hi) { return x < lo ? lo : x > hi ? hi : x; }
 inline unsigned minU(unsigned a, unsigned b) { return a < b ? a : b; }
 inline bool due(u32 now, u32 when) { return int(now - when) >= 0; }

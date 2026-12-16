@@ -6,11 +6,11 @@ Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.
 
 Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-**Zuletzt** · 1.0.0-a1 · feat: isolate playback and generators by mode and track. 1, 2, 3, 5 und 6 spielen unmittelbar LIVE, SEQ, REC, ARP und CHORD. 7 kombiniert explizite Spureinstellungen. Moduswechsel geben Noten und HOLD frei. T1–T4 wählen die Spur. Die früheren globalen Schalter haben keine Wirkung.
+**Zuletzt** · 1.0.0-a2 · feat: persist per-track recording, chord voicings and loop ranges in MSFP 7. MSFP 7 sichert Aufnahmeart, Taktzahl und Quantisierung je Spur, Umkehrung, Oktave, Transposition und Velocity je Akkord sowie Loop-Positionen je Pattern und Aufnahme. Abspiel- und Aufnahme-Engines verwenden halboffene Bereiche. Der Anschluss an die neuen Ansichten folgt.
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49933171665) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934097804) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
 
-**Weiter** · Die Übergangsanzeigen in status_view.inc und display.hpp ersetzen. Kontext für 4, Shift + 4 und Shift + 8 abschließen. Gedrückte Drehgesten, Synth/Drum und Lift/Drop als Menütasten entfernen. REC direkt als Piano Roll darstellen.
+**Weiter** · Die neue Ansicht und Eingabe in studio.hpp, navigation.inc und display.hpp anschließen. Pattern.in/out sind Step-Indizes, Take.in/out verwenden die Zeitbasis aus take.hpp. Ein OUT von 0 folgt dem Ende. Shape.pitches enthält die Umkehrung. Erst danach die gemeinsame Piano-Roll-Bedienung und den Dateibrowser abschließen.
 
 ## Fehlversuche und Abhilfe
 

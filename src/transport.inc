@@ -72,9 +72,8 @@
         if (!confirmEdit(token,take?"CUT AGAIN / CLEAR TAKE":"CUT AGAIN / CLEAR PATTERN")) return;
         if (take) {
             players[active].end(out);
-            players[active].rewind();
             roll.log.save(track().take,active,now);
-            track().take.reset(); saved.music=true;
+            track().take.reset(); players[active].rewind(track().take); saved.music=true;
             toast("TAKE CLEARED");
         } else {
             snapshot();
@@ -109,11 +108,8 @@
             hasPosition=true;
             clock.rewind(now);
             for (int i=0;i<Tracks;++i) {
-                players[i].end(out); players[i].rewind();
-                Lane& l=lanes[i];
-                l.rewind();
-                int offset=song.tracks[i].patterns.current().offset(0);
-                if (offset>0) l.next=offset;
+                players[i].end(out); players[i].rewind(song.tracks[i].take);
+                lanes[i].rewind(song.tracks[i].patterns.current());
             }
         }
         clock.lastPulse=clock.stamp=now;
@@ -256,7 +252,7 @@
         snapshot();
         if (shift) {
             if (enc==0) {
-                p.length=limit(p.length+d,1,Steps);
+                p.resize(p.length+d);
                 if (edit.cursor>=p.length) { edit.cursor=p.length-1; edit.tone=0; }
             }
             if (enc==1) p.rate=limit(p.rate+d,0,Rates-1);

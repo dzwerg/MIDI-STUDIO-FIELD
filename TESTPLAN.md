@@ -227,3 +227,7 @@ tests/session.inc simuliert mit 16 festen Startwerten 96000 Bedienaktionen in 48
 ## 1.0.0-a1 · Modus und Spur
 
 tests/engines.inc prüft alte Schalterwerte, Moduswechsel, PLAY, HOLD, Quellenbesitz und T1–T4. 96.000 Bedienaktionen mit 1.558 Anschlägen und 320 geprüften STOP- und Speicherpunkten bestanden. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49933171665) bestanden.
+
+## 1.0.0-a2 · Projekt und Bereichsgrenzen
+
+tests/ranges.inc prüft Bereichswiedergabe, einmaligen Durchlauf, Aufnahme über die Grenze, Umkehrung, Rücklesen und Ablehnung ungültiger Grenzen. Ältere MSFP-Leser übernehmen die Aufnahmewerte für alle vier Spuren. Der v6-Test prüft die frühere Dateilänge separat. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934097804) bestanden.

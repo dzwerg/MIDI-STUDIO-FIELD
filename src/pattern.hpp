@@ -39,10 +39,18 @@ struct Step {
     }
 };
 struct Pattern {
-    u8 length,rate,swing;
+    u8 length,rate,swing,loop,in,out;
+    // Out is exclusive. Zero follows the end when the pattern grows.
+    int first() const { return loop && in<length ? in : 0; }
+    int last() const { return loop && out>in && out<=length ? out : length; }
+    void resize(int n) {
+        length=limit(n,1,Steps);
+        if (in>=length) in=length-1;
+        if (out>=length) out=0;
+    }
     Step steps[Steps];
     void init() {
-        length=16; rate=4; swing=0;
+        length=16; rate=4; swing=in=out=0; loop=1;
         for(int i=0;i<Steps;++i) steps[i].init();
     }
     int offset(int index) const {
@@ -96,8 +104,14 @@ struct Lane {
     Step repeatStep;
     u32 start,next,repeatAt,gap,pedals;
     u8 index,head,repeats;
-    bool first;
-    void rewind(u32 at=0) { start=next=at; first=true; index=0; head=255; repeats=0; }
+    bool first,finished;
+    void rewind(const Pattern& p,u32 at=0) {
+        first=true; finished=false;
+        index=p.first(); head=255; repeats=0;
+        start=at;
+        int offset=p.offset(index);
+        next=at+(offset>0?offset:0);
+    }
     void release(Output& out) {
         for (unsigned i=0;i<128;++i) out.off(playing[i].voice);
         out.lift(pedals);
@@ -133,14 +147,13 @@ struct Lane {
     }
     template<class T> void advance(Output& out,T& track,bool audible,u32 end,u32& random) {
         Pattern& p=track.patterns.current();
-        if(index>=p.length) index=0;
         const u32 width=unit(p.rate);
         // Events can fall on either side of the grid. A late step's repeats
         // never overtake the actual onset of its successor.
         for(int work=0;work<192;++work) {
             const bool roll=repeats && int(repeatAt-next)<0;
             const u32 at=roll ? repeatAt : next;
-            if (!due(end,at)) break;
+            if ((finished && !roll) || !due(end,at)) break;
             if (roll) {
                 expire(out,at);
                 if (audible) trigger(out,track,repeatStep,at,gap,false);
@@ -148,13 +161,13 @@ struct Lane {
                 repeatAt+=gap;
                 continue;
             }
-            if (index>=p.length) index=0;
+            if (index<p.first() || index>=p.last()) index=p.first();
             head=index;
             const Step& st=p.steps[index];
             repeats=0;
             start+=width;
-            if (++index>=p.length) index=0;
-            next=start+p.offset(index);
+            if (++index>=p.last()) { finished=!p.loop; index=p.first(); }
+            next=finished ? start : start+p.offset(index);
             if (due(at,next)) next=at+1;
             random^=random<<13;
             random^=random>>17;
@@ -171,7 +184,7 @@ struct Lane {
                 gap=quotient(next-at,num);
                 if (!gap) gap=1;
                 // Tie on the next step bridges even short gates.
-                const bool bridge=p.steps[index].tie && num==1;
+                const bool bridge=!finished && p.steps[index].tie && num==1;
                 trigger(out,track,st,at,num>1 ? gap : width,st.tie);
                 if (bridge) for (int n=0;n<128;++n) if (playing[n].voice.dest && due(next,playing[n].until))
                     playing[n].until=next;
@@ -184,6 +197,7 @@ struct Lane {
             first=false;
         }
         expire(out,end);
+        if (finished && due(end,next)) out.lift(pedals);
     }
 };
 struct Clock {

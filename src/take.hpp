@@ -24,10 +24,21 @@ struct Point {
 static_assert(sizeof(Point)==8,"fixed event size");
 struct Take {
     Point points[Events];
-    u32 duration;
+    u32 duration,in,out;
     u16 count;
     u8 loop;
-    void reset() { duration=count=loop=0; }
+    void reset() { duration=in=out=count=loop=0; }
+    u32 first() const { return loop ? in : 0; }
+    u32 last() const { return loop && out ? out : duration; }
+    u32 span() const { return last()>first()?last()-first():0; }
+    unsigned at(u32 time) const {
+        unsigned low=0,high=count;
+        while (low<high) {
+            unsigned mid=(low+high)>>1;
+            if (points[mid].time<time) low=mid+1; else high=mid;
+        }
+        return low;
+    }
     unsigned insert(const Point& e) {
         if (count>=Events) return Events;
         int n=count++;
@@ -59,7 +70,8 @@ struct Capture {
         if (isEnd || (lift && pedal)) --reserve;
         if (take.count+1+reserve>Events) { full=true; return false; }
         if (isStart || isEnd) e.time=snapped(e.time,quant);
-        u32 limitTime=take.loop ? take.duration : u32(LastTime);
+        u32 limitTime=take.loop ? take.last() : u32(LastTime);
+        if (e.time<take.first()) e.time=take.first();
         if (isEnd && e.time<=last[e.a]) e.time=last[e.a]+1;
         e.time=minU(e.time,limitTime-(isStart ? 1u : 0u));
         e.fresh=1;
@@ -92,9 +104,9 @@ struct Capture {
         for(int p=0;p<128;++p) {
             unsigned remaining=open[p];
             open[p]=0;
-            while (remaining--) if (!write(take,Point{0,0x90,u8(p),velocity[p],0},0)) break;
+            while (remaining--) if (!write(take,Point{take.first(),0x90,u8(p),velocity[p],0},0)) break;
         }
-        if (heldPedal) write(take,Point{0,0xb0,64,127,0},0);
+        if (heldPedal) write(take,Point{take.first(),0xb0,64,127,0},0);
     }
 };
 struct TakePlayer {
@@ -102,7 +114,10 @@ struct TakePlayer {
     u16 held[128];
     u32 pedals,bends;
     unsigned next,base;
-    void rewind() { next=base=0; }
+    void rewind(const Take& t) { base=0; next=t.at(t.first()); }
+    u32 time(const Take& t,u32 position) const {
+        return t.first()+(position>=base ? position-base : 0);
+    }
     void end(Output& out) {
         for (int n=0;n<128;++n) { out.off(voices[n]); held[n]=0; }
         out.lift(pedals);
@@ -133,20 +148,22 @@ struct TakePlayer {
     template<class T> void play(Output& out,T& t,bool audible,u32 position,Capture* capture) {
         Take& take=t.take;
         for(int wraps=0;wraps<3;++wraps) {
-            if (base>position) { rewind(); end(out); }
-            const u32 elapsed=position-base;
-            while (next<take.count && take.points[next].time<=elapsed) {
+            if (base>position) { rewind(take); end(out); }
+            const u32 elapsed=time(take,position);
+            while (next<take.count && take.points[next].time<=elapsed &&
+                   (!take.loop || take.points[next].time<take.last() ||
+                    (take.points[next].time==take.last() && take.points[next].release()))) {
                 Point e=take.points[next++];
                 if (!e.fresh && audible) emit(out,e,t.address(),t.transpose,t.mode==Mono);
             }
             // An edited/imported take may finish with sustain down or bend set.
             if (!take.loop && !capture && next==take.count && elapsed>=take.duration && (pedals || bends))
                 end(out);
-            if (!take.loop || !take.duration || elapsed<take.duration) return;
+            if (!take.loop || !take.span() || elapsed<take.last()) return;
             end(out);
-            if (capture) capture->finish(take,take.duration,true);
-            base+=take.duration;
-            next=0;
+            if (capture) capture->finish(take,take.last(),true);
+            base+=take.span();
+            next=take.at(take.first());
         }
     }
 };

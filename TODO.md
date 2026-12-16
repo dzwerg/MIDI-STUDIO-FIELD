@@ -5,8 +5,8 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 ## Software
 
 1. **P0** · Hauptansichten, Encoder, EDIT, SETUP, Mixer und Hilfe umstellen.
-2. **P0** · Gemeinsame Piano Roll direkt auf Pattern und Aufnahme, Werkzeuge und Loop-Grenzen.
-3. **P0** · Namensbrowser, Typfilter, Speicherung, Projektmigration und MIDI-Austausch.
+2. **P0** · Gemeinsame Piano Roll direkt auf Pattern und Aufnahme, Werkzeuge und Loop-Tasten an die Engines anschließen.
+3. **P0** · Namensbrowser, Typfilter, Speicherung und MIDI-Austausch.
 4. **P0** · DJ mit Gruppen, Tastenbesitz, Loop und Fortsetzung.
 5. **P1** · Anleitung, Gesamtregression, CI, reproduzierbares Pack und geprüfter Download.
 

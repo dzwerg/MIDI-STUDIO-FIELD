@@ -16,7 +16,23 @@ struct ArpConfig {
 };
 struct Shape {
     i8 offset[Voices];
-    u8 count,reference;
+    u8 count,reference,velocity;
+    i8 inversion,octave,transpose;
+    // Rotate the bass or top voice through octaves, retaining learned order.
+    int pitches(int* result,int root) const {
+        for (int j=0;j<count;++j) result[j]=root+offset[j]+octave*12+transpose;
+        for (int i=0;i<(inversion<0?-inversion:inversion);++i) {
+            int pick=0;
+            for (int j=1;j<count;++j)
+                if (inversion>0 ? result[j]<result[pick] : result[j]>result[pick]) pick=j;
+            int edge=result[pick];
+            for (int j=0;j<count;++j)
+                if (inversion>0 ? result[j]>edge : result[j]<edge) edge=result[j];
+            if (inversion>0) result[pick]+=12*(1+(edge-result[pick])/12);
+            else result[pick]-=12*(1+(result[pick]-edge)/12);
+        }
+        return count;
+    }
     bool contains(int x) const {
         for(int i=0;i<count;++i) if (offset[i]==x) return true;
         return false;
@@ -30,6 +46,7 @@ struct Shape {
         if (!n || n>=count) return;
         for (int i=n+1;i<count;++i) offset[i-1]=offset[i];
         offset[--count]=0;
+        inversion=limit(inversion,1-count,count-1);
     }
     void init() { clear(*this); count=1; reference=60; }
 };
@@ -37,6 +54,7 @@ struct ChordConfig {
     Shape shapes[Banks];
     u8 enabled,selected;
     Shape& current() { return shapes[selected]; }
+    const Shape& current() const { return shapes[selected]; }
     void init() {
         enabled=selected=0;
         const i8 presets[Banks][3]={{4,7,0},{3,7,0},{4,7,10},{4,7,11},
@@ -49,11 +67,10 @@ struct ChordConfig {
     }
     int expand(u8* notes,int root,bool generate) const {
         int n=0;
-        const Shape& s=shapes[selected];
-        for (int j=0;j<(generate?s.count:1);++j) {
-            int pitch=root+s.offset[j];
-            if (pitch>=0 && pitch<=127) notes[n++]=pitch;
-        }
+        int values[Voices]={root};
+        const int size=generate?current().pitches(values,root):1;
+        for (int j=0;j<size;++j)
+            if (values[j]>=0 && values[j]<=127) notes[n++]=values[j];
         return n;
     }
 };

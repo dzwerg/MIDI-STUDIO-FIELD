@@ -56,7 +56,7 @@ static void fourTrackLoad() {
     studio.song.bpm=300;
     studio.clockOption(1,true);
     studio.song.manualArm=1;
-    studio.song.recMode=Loop; studio.song.bars=1;
+    studio.track().recMode=Loop; studio.track().bars=1;
     for (int i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];
         t.arm=1;

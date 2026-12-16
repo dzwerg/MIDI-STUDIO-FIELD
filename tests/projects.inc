@@ -10,7 +10,7 @@ static void fileOpRun(int op,int slot=0) {
 static void populate(Project& p) {
     p.init();
     copyName(p.name,"STUDIO TEST ");
-    p.bpm=147; p.recMode=Loop; p.bars=32; p.quant=2; p.clockOut=p.transportOut=1;
+    p.bpm=147; p.tracks[0].recMode=Loop; p.tracks[0].bars=32; p.tracks[0].quant=2; p.clockOut=p.transportOut=1;
     for (int i=0;i<Tracks;++i) {
         Track& t=p.tracks[i];
         t.source=i;
@@ -38,7 +38,7 @@ static void populate(Project& p) {
     }
 }
 static void verifySong(const Project& p) {
-    assert(p.bpm==147 && p.recMode==Loop && p.transportAuto && p.clockOut && p.transportOut);
+    assert(p.bpm==147 && p.tracks[0].recMode==Loop && p.transportAuto && p.clockOut && p.transportOut);
     for (int i=0;i<Tracks;++i) {
         const Track& t=p.tracks[i];
         assert(t.source==i && t.channel==15-i && t.transpose==-12+i && t.octave==i-2);

@@ -23,15 +23,17 @@ struct MidiRender {
         return true;
     }
     u32 nextLane() const {
-        u32 tick=lane.next;
+        // The last step of a one-shot pattern can still owe releases.
+        u32 tick=lane.finished && !lane.pedals ? ~0u : lane.next;
         if (lane.repeats) tick=minU(tick,lane.repeatAt);
         for (const TimedVoice& v:lane.playing)
             if (v.voice.dest) tick=minU(tick,v.until);
-        return tick*PerTick;
+        return tick==~0u?tick:tick*PerTick;
     }
     u32 nextTake(const Take& t) const {
-        if (player.next<t.count) return player.base+t.points[player.next].time;
-        if (t.loop || player.pedals || player.bends) return player.base+t.duration;
+        if (player.next<t.count && (!t.loop || t.points[player.next].time<t.last()))
+            return player.base+t.points[player.next].time-t.first();
+        if (t.loop || player.pedals || player.bends) return player.base+t.span();
         return ~0u;
     }
     SmfResult render(Project& song,Project& mix,int mode,unsigned bars) {
@@ -65,9 +67,8 @@ struct MidiRender {
                 clear(lane); clear(player); clear(sink);
                 Port& port=sink.bus(t.address());
                 port.online=true;
-                lane.rewind();
-                int offset=t.patterns.current().offset(0);
-                if (offset>0) lane.next=offset;
+                lane.rewind(t.patterns.current());
+                player.rewind(t.take);
                 u32 random=0xf17e8911u+unsigned(i);
                 for (int hops=0;hops<100000;++hops) {
                     u32 seq=sequence?nextLane():~0u;

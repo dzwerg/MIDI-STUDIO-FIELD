@@ -2,7 +2,7 @@
 #pragma once
 #include "smf_write.hpp"
 namespace msf {
-enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=6 };
+enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=7 };
 inline u32 getLE(const u8* b) {
     return u32(b[0])|(u32(b[1])<<8)|(u32(b[2])<<16)|(u32(b[3])<<24);
 }
@@ -73,9 +73,9 @@ struct ProjectStream {
             }
         }
     }
-    void take(Take& t) {
+    void take(Take& t,unsigned version) {
         byte(t.loop,1); wide(t.duration,LastTime); half(t.count,Events);
-        if (!ok || (t.loop && (t.duration<Bar || t.duration>128u*Bar || modulo(t.duration,Bar)))) {
+        if (!ok || (t.loop && (!t.duration || (version<7 && (t.duration<Bar || t.duration>128u*Bar || modulo(t.duration,Bar)))))) {
             ok=false; return;
         }
         clear(open);
@@ -98,7 +98,7 @@ struct ProjectStream {
         }
         for (int p=0;p<128;++p) if (open[p]) ok=false;
     }
-    void track(Track& t) {
+    void track(Track& t,unsigned version) {
         byte(t.channel,15); byte(t.input,Disabled); byte(t.source,Together);
         byte(t.mode,Drums); byte(t.velocity); byte(t.gate,100,1);
         sign(t.transpose,-48,48); sign(t.octave,-4,4);
@@ -114,7 +114,7 @@ struct ProjectStream {
         }
         byte(t.patterns.selected,Banks-1);
         for (int j=0;j<Banks && ok;++j) pattern(t.patterns.banks[j]);
-        if (ok) take(t.take);
+        if (ok) take(t.take,version);
     }
     void harmony(Track& t) {
         ArpConfig& a=t.arp;
@@ -132,18 +132,29 @@ struct ProjectStream {
             }
         }
     }
+    void patternOptions(Pattern& p) {
+        byte(p.loop,1); byte(p.in,p.length-1); byte(p.out,p.length);
+        if (p.out && p.out<=p.in) ok=false;
+    }
+    void voicing(Shape& shape) {
+        sign(shape.inversion,1-shape.count,shape.count-1);
+        sign(shape.octave,-4,4); byte(shape.velocity); sign(shape.transpose,-48,48);
+    }
+    void recorder(Track& t) {
+        byte(t.recMode,StepRecord); byte(t.bars,128,1); byte(t.quant,Rates);
+    }
     void body(Project& p,const char* name,unsigned version) {
         for (int i=0;i<12;++i) {
             char c=char(number(reading?0:u8(name[i]),1,32,126));
             if (reading) p.name[i]=c;
         }
         if (reading) p.name[12]=0;
-        half(p.bpm,300,30); byte(p.port,1); byte(p.recMode,StepRecord);
-        byte(p.bars,128,1); byte(p.quant,Rates); byte(p.clockOut,1); byte(p.transportOut,1);
+        half(p.bpm,300,30); byte(p.port,1); recorder(p.tracks[0]);
+        byte(p.clockOut,1); byte(p.transportOut,1);
         byte(p.slave,1); byte(p.transportIn,1); byte(p.transportAuto,1);
         if ((p.slave && p.clockOut) || (p.transportIn && p.transportOut) ||
             (p.transportAuto && (p.transportOut!=(p.clockOut && !p.transportIn)))) ok=false;
-        for (int i=0;i<Tracks && ok;++i) track(p.tracks[i]);
+        for (int i=0;i<Tracks && ok;++i) track(p.tracks[i],version);
         if (version>=2) {
             byte(p.sync,3,1);
             for (int i=0;i<Tracks;++i) byte(p.tracks[i].bus,1);
@@ -161,6 +172,24 @@ struct ProjectStream {
         // restores the note labels shown when a chord was learned.
         if (version>=6) for (Track& t:p.tracks)
             for (Shape& shape:t.chord.shapes) byte(shape.reference,127);
+        if (version>=7) {
+            for (Track& t:p.tracks) {
+                if (&t!=p.tracks) recorder(t);
+                for (Pattern& pattern:t.patterns.banks) patternOptions(pattern);
+                for (Shape& shape:t.chord.shapes) voicing(shape);
+                Take& take=t.take;
+                wide(take.in,take.duration); wide(take.out,take.duration);
+                if ((take.in || take.out) && take.in>=(take.out?take.out:take.duration)) ok=false;
+            }
+        } else if (reading) {
+            for (Track& t:p.tracks) {
+                t.recMode=p.tracks[0].recMode;
+                t.bars=p.tracks[0].bars;
+                t.quant=p.tracks[0].quant;
+                // Keep the old combined playback mask only in PERFORMANCE.
+                t.source&=p.engines;
+            }
+        }
     }
 };
 enum FileState { Missing, Valid, Damaged, Future, UnknownFile, IoError };

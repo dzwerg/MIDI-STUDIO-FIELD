@@ -68,7 +68,7 @@ static void interfaceTests() {
     tap(20); turn(1,NewSong); tap(Click+3); expectControls();
     assert(studio.files.confirm && test::textIs("DRUM CANCEL"));
     tap(Drum); tap(47); step(0);
-    studio.song.recMode=Replace;
+    studio.track().recMode=Replace;
     t.take.insert(Point{0,0x90,60,127,0}); t.take.insert(Point{Beat,0x80,60,64,0}); t.take.duration=Beat;
     tap(Rec); expectControls(); assert(studio.replacing()); tap(Drum); step(0);
     assert(!studio.running && !studio.recording && test::sent.empty());

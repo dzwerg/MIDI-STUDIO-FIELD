@@ -45,7 +45,7 @@ static void setupTests() {
     assert(studio.replacing() && !studio.recording && studio.track().take.count==2);
     tap(T2); step(0); assert(!studio.replacing());
     tap(T4); tap(Rec); step(0); shifted(Rec); step(0);
-    assert(studio.song.recMode==Overdub && studio.recording && studio.track().take.count==2);
+    assert(studio.track().recMode==Overdub && studio.recording && studio.track().take.count==2);
     tap(Stop); step(0);
     std::puts("PASS setup: Live, step pages, notes, arp, track following, replace protection and cancel");
 }

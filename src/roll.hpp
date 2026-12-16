@@ -4,7 +4,7 @@
 namespace msf {
 enum EditKind { MoveTime, ChangeLength, ChangeValue, Transpose, Quantize };
 inline void copyTake(Take& dst,const Take& src) {
-    dst.duration=src.duration; dst.loop=src.loop; dst.count=src.count;
+    dst.duration=src.duration; dst.in=src.in; dst.out=src.out; dst.loop=src.loop; dst.count=src.count;
     for (int i=0;i<src.count;++i) dst.points[i]=src.points[i];
 }
 struct TakeLog {
@@ -212,7 +212,7 @@ struct PianoRoll {
         return true;
     }
     bool erase(const Take& t) {
-        work.reset(); work.duration=t.duration; work.loop=t.loop;
+        work.reset(); work.duration=t.duration; work.in=t.in; work.out=t.out; work.loop=t.loop;
         for (int i=0;i<t.count;++i) if (!included(t,i))
             work.points[work.count++]=t.points[i];
         return work.count<t.count;
