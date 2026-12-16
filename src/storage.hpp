@@ -41,6 +41,9 @@ struct ProjectSlot {
             return;
         }
         g.state=w.decode(n,slot);
+        // A damaged fallback can still be replaced by SAVE or DELETE.
+        // Include all bytes, even the stored checksum, in the confirmation.
+        if (g.state==Damaged) g.crc=checksum(w.data,n,false);
         if (g.good()) {
             g.serial=getLE(w.data+12); g.crc=getLE(w.data+20);
             copyName(g.title,w.staged.name);

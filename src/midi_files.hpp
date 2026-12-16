@@ -29,23 +29,36 @@ struct MidiDesk {
         int n=op1f_list(&op1f_card_midi_studio,0,list,ListRoom);
         available=n>=0; target.start(); count=0;
         if (!available) return;
+        // The export namespace extends beyond the visible browser entries.
+        u32 taken[32];
+        clear(taken);
         int pos=0;
-        for (int i=0;i<n && pos<ListRoom && count<MaxNames;++i) {
+        for (int i=0;i<n && pos<ListRoom;++i) {
             const char* name=list+pos;
             int len=0;
             while (pos+len<ListRoom && name[len]) ++len;
             if (pos+len>=ListRoom) break;
             pos+=len+1;
             if (len>39 || !midiName(name,len)) continue;
+            if (len==13 && sameName(name+9,".mid")) {
+                int id=0;
+                bool match=true;
+                for (int j=0;j<6;++j) if (lower(name[j])!="studio"[j]) match=false;
+                for (int j=6;j<9;++j) {
+                    if (name[j]<'0' || name[j]>'9') { match=false; break; }
+                    id=id*10+name[j]-'0';
+                }
+                if (match) taken[id>>5]|=1u<<(id&31);
+            }
+            if (count>=MaxNames) continue;
             for (int k=0;k<=len;++k) names[count][k]=name[k];
             ++count;
         }
         if (index>=count) index=count?count-1:0;
         for (int i=1;i<=999;++i) {
+            if (taken[i>>5] & (1u<<(i&31))) continue;
             target.start("studio").num(i,3).add(".mid");
-            bool used=false;
-            for (int j=0;j<count;++j) if (sameName(names[j],target.data)) { used=true; break; }
-            if (!used) return;
+            return;
         }
         target.start();
     }

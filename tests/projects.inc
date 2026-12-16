@@ -135,6 +135,15 @@ static void projectTests() {
     // Simulated cold boot retains only the on-disk files.
     start(); fileOpRun(LoadSong); verifySong(studio.song);
     assert(test::textIs("RECOVERED COPY") && studio.files.info.winner==0);
+    unsigned before=test::writes;
+    turn(1,SaveSong-studio.files.op); step(0);
+    tap(Click+3); step(0); assert(studio.files.confirm);
+    test::files["msf01b.msf"][20]^=1;
+    tap(Click+3); step(0);
+    assert(test::textIs("SLOT CHANGED / RETRY") && test::writes==before);
+    tap(Click+3); step(0); assert(studio.files.confirm);
+    test::memoryReady=false; tap(Click+3); step(0); test::memoryReady=true;
+    assert(!studio.files.confirm && test::writes==before);
     studio.song.bpm=59; fileOpRun(SaveSong); assert(studio.files.info.winner==1);
     test::files["msf01b.msf"][4]=Format+1;
     start(); tap(20); step(0); assert(test::textIs("NEW FORMAT"));

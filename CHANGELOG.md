@@ -96,3 +96,10 @@
 
 - CONTINUE nach externer Clock holt keine alten Pulse nach. Bei Clock-Ausfall endet ein lokal gestarteter Transport mit STOP.
 - Bei Überlauf während Panic wird ein verworfenes STOP vor den Kanal-Resets nachgereicht. Regressionstests in tests/playback.inc.
+
+## 2026-12-16 · 0.9.2-a1
+
+**fix: recheck damaged project copies and reserve hidden MIDI filenames**
+
+- SAVE und DELETE vergleichen beschädigte Generationen einschließlich CRC-Feld vor dem Schreiben erneut. Fehlender Dateispeicher hebt die Bestätigung auf.
+- Die Exportnamensuche berücksichtigt die gesamte gelieferte Dateiliste. Der Browser zeigt weiterhin bis zu 128 Namen. Bestehende Dateien bleiben durch die letzte Leseprüfung geschützt.

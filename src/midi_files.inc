@@ -14,10 +14,10 @@
     }
     void fileAction(int k) {
         MidiDesk& m=midiFiles;
-        if (k!=Click+3) m.confirm=false;
+        if (k!=Click+3 || running || recording) m.confirm=false;
         if (running || recording) { toast("STOP FIRST"); return; }
         DiskWorkspace* mem=workspace();
-        if (!mem) { toast("FILE MEMORY NOT READY"); return; }
+        if (!mem) { m.confirm=false; toast("FILE MEMORY NOT READY"); return; }
         DiskWorkspace& w=*mem;
         if (k==Click) { m.scan(w); return; }
         if (k!=Click+3) return;

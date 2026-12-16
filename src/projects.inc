@@ -41,7 +41,7 @@
         if (k!=Click+3) return;
         if (running || recording) { f.confirm=false; toast("STOP FIRST"); return; }
         DiskWorkspace* mem=workspace();
-        if (!mem) { toast("FILE MEMORY NOT READY"); return; }
+        if (!mem) { f.confirm=false; toast("FILE MEMORY NOT READY"); return; }
         DiskWorkspace& w=*mem;
         if (f.refresh) { f.refreshAt=0; f.preview(now,false); }
         ProjectSlot& info=f.info;

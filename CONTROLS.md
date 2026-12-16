@@ -101,7 +101,7 @@ Transport stoppen. Blau wählt einen der 16 Speicherplätze, Ocker die Aktion, G
 | COPY | Aktuelles RAM-Projekt in einen freien Slot kopieren |
 | DELETE | Beide zugehörigen Dateien entfernen. Der RAM-Inhalt bleibt bestehen. |
 
-Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatische Speicherung. SAVE VERIFIED erscheint nach erfolgreichem Rücklesen. RECOVERED bedeutet, dass eine der beiden Kopien defekt ist. Den Ordner `midistudio` komplett sichern. Beim Rückspielen beide Dateien unter ihren ursprünglichen Namen beibehalten.
+Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatische Speicherung. SAVE VERIFIED erscheint nach erfolgreichem Rücklesen. RECOVERED bedeutet, dass eine der beiden Kopien defekt ist. Bei SLOT CHANGED / RETRY zuerst den Slot erneut prüfen und die Aktion neu bestätigen. Den Ordner `midistudio` komplett sichern. Beim Rückspielen beide Dateien unter ihren ursprünglichen Namen beibehalten.
 
 ## Arpeggiator · Taste 5
 

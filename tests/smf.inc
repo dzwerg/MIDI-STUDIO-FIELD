@@ -124,6 +124,12 @@ static void smfTests() {
     test::files["studio004.mid"]={0,1};
     tap(Click+3); tap(Click+3); step(0);
     assert(test::textIs("NAME IN USE") && test::files["studio004.mid"].size()==2);
+    for (int i=0;i<130;++i) test::files["a"+std::to_string(i)+".mid"]={1};
+    test::files["Studio005.MID"]={1,2};
+    tap(Click); step(0);
+    assert(studio.midiFiles.count==128 && sameName(studio.midiFiles.target.data,"studio006.mid"));
+    tap(Click+3); tap(Click+3); step(0);
+    assert(test::files["studio006.mid"].size()>60 && test::files["Studio005.MID"].size()==2);
     tap(Drop); step(0); assert(test::textIs("PROJECTS"));
     independentMidi(w);
     std::puts("PASS SMF: format 0/1, VLQ, running status, PPQ/SMPTE, tempo map, limits, import, render, export");
