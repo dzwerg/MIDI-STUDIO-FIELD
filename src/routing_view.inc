@@ -1,6 +1,6 @@
     void inputKnob(int i) {
         u8 ch=s->track().input;
-        knob(i,"INPUT CH",ch+1,!s->inputReady()?"LOCAL":ch==Omni?"OMNI":ch==Disabled?"OFF":0);
+        knob(i,s->inputReady()?"INPUT CH":"IN CH / OFFLINE",ch+1,ch==Omni?"OMNI":ch==Disabled?"OFF":0);
     }
     void midiLine(int y,const char* name,u32 word,u32 count,u32 stamp) {
         const u8 status=word>>8;

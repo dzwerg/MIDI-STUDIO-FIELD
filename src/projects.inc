@@ -66,7 +66,7 @@
         f.confirm=false;
         if (f.op==NewSong) {
             w.staged.init();
-            if (installProject(w.staged)) { f.active=Slots; toast("NEW CONTROLLER"); }
+            if (installProject(w.staged)) { f.active=Slots; enter(Live); toast("NEW CONTROLLER"); }
             return;
         }
         if (f.op==LoadSong || f.op==PreviousSong || f.op==RecoverSong) {

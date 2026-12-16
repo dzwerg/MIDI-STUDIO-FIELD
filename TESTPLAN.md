@@ -44,6 +44,8 @@ Ohne weitere Controller-Packs die Kanäle 1, 8 und 16 von einem eigenständigen 
 
 ## 0.3.2 · Offene gezielte Hardwaretests
 
+Ab 0.10.0 entspricht die frühere Quelle REC dem Eintrag TAKE. Für die folgenden Wiedergabetests zusätzlich die erforderlichen globalen Quellen SEQ und TAKES einschalten.
+
 1. Unterschiedliche Noten in Pattern und Take auf jeder Spur. T1–4 auf OFF, SEQ, REC, BOTH stellen. Play muss pro Spur genau die gewählten Quellen ausgeben. Im Lauf jede Quelle einzeln ausschalten. Restliche Stimmen müssen weiterklingen.
 2. Vier abweichende Takes auf Kanälen 1–4, alle vier auf REC. Ab Anfang spielen, anschließend nur einen Take löschen. Das Pattern der Spur und die anderen Takes müssen erhalten bleiben. Entsprechend mit dem Pattern verfahren.
 3. USB wählen. Metronom öffnen, Clock Out ON, Transport Out AUTO ON. Play, Stop, Shift + Play, Stop. Erwartet werden FA, FC, FB, FC und 24 F8 pro Viertel während des Laufs. TX-Anzeige und Empfänger vergleichen. Mit Transport Out OFF nur F8, mit Clock Out OFF und Transport Out ON nur FA/FC/FB/FC.
@@ -78,7 +80,7 @@ Vier Kanäle mit unterschiedlichen Motiven spielen. Zwei Spuren mit gehaltenen N
 
 ## Abnahmematrix für Lastenheft §23
 
-Die Nummern folgen der Reihenfolge im Lastenheft. Die Nachweise in Spalte zwei betreffen Software und Build. Für 0.9.3-a1 sind alle Gerätefelder offen. Der frühere Teilbericht bleibt oben erhalten.
+Die Nummern folgen der Reihenfolge im Lastenheft. Die Nachweise in Spalte zwei betreffen Software und Build. Für 0.10.0 sind alle Gerätefelder offen. Der frühere Teilbericht bleibt oben erhalten.
 
 | Nr. und Kriterium | Nachweis | Ausstehende Abnahme |
 |---|---|---|
@@ -157,3 +159,50 @@ Hardware offen. Legenden und Lesbarkeit auf dem echten Display beurteilen. Alle 
 Kurzanleitung, acht Kapitel, Belegung Shift + STOP, lokale Markdown-Verweise und Tabellen geprüft. [Actions für 78eb708](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49849434242) mit Sanitizern und Doppelbuild bestanden. Keine lokale Neuausführung für reine Dokumentationsänderungen.
 
 Anleitung mit den angezeigten Drehfunktionen und Shortcuts abgeglichen. Der Bedienversuch ohne Anleitung bleibt am Gerät offen. Die letzte Version mit einer tatsächlichen Rückmeldung ist 0.3.0-a1.
+
+## 0.10.0 · F · Softwareprüfung und Testpaket
+
+Alle 15 Softwarefälle aus §21, die Host-Suite einschließlich panelSession, die Layoutprüfungen und der unabhängige Mido-Rundlauf bestanden. BF707-Doppelbuild identisch, CRC und Produktprüfung bestanden. [Actions für 91f1a86](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49850608420) erfolgreich.
+
+### UI-Pflichtenheft §21 · Automatisierte Regression
+
+Alle 15 Fälle wurden im lokalen Hostmodell mit aktiven Assertions bestanden. Die Testnamen verweisen auf Funktionen unter tests/. Für den Sanitizer-Lauf und den BF707-Abgleich siehe [STATUS.md](STATUS.md).
+
+| Nr. | Prüffall | Nachweis und erwartetes Ergebnis |
+|---|---|---|
+| 1 | SEQ im Lauf aus | globalSwitch beendet alle vier Pattern-Spuren und Ratchets. |
+| 2 | Live-Taste halten | pendingSteps und panelSession erhalten die eigene Stimme auch bei gemeinsam belegtem Ton. |
+| 3 | Take spielt weiter | globalSwitch und panelSession prüfen die verbliebenen Noten. |
+| 4 | Arp läuft weiter | independentArp prüft den nächsten Puls, panelSession die Kombination mit CHORD. |
+| 5 | REC bei SEQ OFF | controllerDefault nimmt auf T3 auf, ohne ein Pattern zu starten. |
+| 6 | Take bei SEQ OFF | controllerDefault überprüft die MIDI-Bytes und die Zeit zwischen Note-On und Note-Off. |
+| 7 | Live ohne Transport | controllerDefault, keyboard und routing prüfen die direkte Ausgabe. |
+| 8 | Keine Ausgabe durch Navigation | panelSession friert die Framezeit ein und verlangt eine leere Ausgabeliste. |
+| 9 | Schalter bei Navigation erhalten | navigationTests, interfaceTests und globalSwitch prüfen Status, Hilfe, Setups und Seiten. |
+| 10 | Gleichzeitig aktive Quellen | panelSession kombiniert T1 Pattern, T2 Take, T3 CHORD und ARP sowie T4 Live. |
+| 11 | Keine hängenden Noten | fourTrackLoad vergleicht 262208 Anschläge und Freigaben. panelSession prüft STOP getrennt von Shift + STOP. |
+| 12 | Keine unerwünschten CC | pendingSteps und playbackBackpressure prüfen Automation, blockierten USB-Ausgang, Sustain und Bend. |
+| 13 | Unabhängige Clock | transportTests, globalSwitch und switchClockWhilePlaying prüfen 24 PPQN, Transportfilter und Quellenwechsel. |
+| 14 | Einstellungen wiederherstellen | engineFiles, panelSession, toolTests und protectionTests prüfen Speichern, erneutes Öffnen, Warnungen und Sicherungskopien. |
+| 15 | Sicher schließen | lifecycle, audio, failures und independentArp prüfen Sichtverlust, Stille im Modell, Freigaben und Rückkehr. |
+
+### UI-Pflichtenheft §22 · Bedienversuch auf dem OP-1 Field
+
+**Alle zwölf Fälle sind offen.** Zuerst die Aufgaben ohne Anleitung vorlegen. Die Spalte mit dem erwarteten Ergebnis dient der beobachtenden Person. Pro Aufgabe benötigte Handgriffe, Rückfragen, Fehlbedienungen und Ist-Ergebnis festhalten. Keine Seriennummern oder persönlichen Daten übernehmen.
+
+| Nr. | Aufgabe | Beobachtung am Gerät |
+|---|---|---|
+| 1 | Studio öffnen | Shift und Blau halten, Rot klicken. Genau eine eigene Seite, kein hörbarer interner Ton. |
+| 2 | Extern spielen | T1, Kanal 1, beide Wiedergabequellen aus. Tasten und vier CC am Empfänger prüfen. |
+| 3 | Kanal ändern | Auf LIVE mit Shift + Blau wechseln. Eine zuvor gehaltene Taste am ursprünglichen Kanal beenden. |
+| 4 | SEQ ganz ausschalten | Bei vier laufenden Patterns mit CC und Ratchets SEQ einmal drücken. Live, Take und Arp bleiben hörbar. |
+| 5 | Recorder allein benutzen | SEQ OFF belassen. T3 wählen und REC starten. Kein Pattern-Paket am Empfänger. |
+| 6 | Step setzen | 2 öffnen, Step mit Blau auswählen, Note hinzufügen und entfernen. Öffnen bleibt stumm. |
+| 7 | Take aufnehmen | Im neuen Projekt REC, spielen, STOP. TAKES ON und Ereignisse auf der gewählten Spur. |
+| 8 | Take hören | PLAY. Anschläge, Zeitabstände und Enden mit der Aufnahme vergleichen. |
+| 9 | ARP aktivieren | 5, Blau klicken, Akkord greifen. Ohne SEQ eine Folge hören, mit STOP beenden. |
+| 10 | Akkord lernen | 6, Rot, Grundton und weitere Töne, Rot. Form versetzt spielen. Abbruch mit Drum separat prüfen. |
+| 11 | Speichern | STOP, 8, freier Slot, SAVE, Rot. Nach SAVE VERIFIED erneut laden. Überschreiben abbrechen und Inhalt kontrollieren. |
+| 12 | Zum OP-1 zurück | Bei gehaltenen Noten und Pedal die Öffnungsgeste wiederholen. Keine hängenden Töne, vorherige Seite und Parameter wieder nutzbar. |
+
+**Zusatzmessung für STOP** · Im normalen Betrieb am USB-Empfänger Note-Offs und erforderliche Freigaben erwarten. Bei aktiviertem Transportausgang während PLAY genau ein FC. Kein pauschales CC 120 oder 123. Dann Shift + STOP drücken. Auf benutzten USB-Kanälen CC 120 und 123 sowie die Bend-Rückstellung erfassen. Beim Test andere Klangerzeuger auf diesen Kanälen berücksichtigen.

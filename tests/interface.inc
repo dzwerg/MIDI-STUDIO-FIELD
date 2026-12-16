@@ -71,6 +71,18 @@ static void interfaceTests() {
     t.take.insert(Point{0,0x90,60,127,0}); t.take.insert(Point{Beat,0x80,60,64,0}); t.take.duration=Beat;
     tap(Rec); expectControls(); assert(studio.replacing()); tap(Drum); step(0);
     assert(!studio.running && !studio.recording && test::sent.empty());
+    // NEW must land directly on LIVE, even after using a non-default gate.
+    tap(20); turn(1,NewSong); tap(Click+3); step(0);
+    assert(studio.files.confirm);
+    tap(Click+3); step(0);
+    assert(studio.page==Live && test::textIs("CONTROLLER") && !studio.song.engines && !studio.dirty());
+    test::rx=false; tap(19); turn(0,15); step(0);
+    assert(test::textIs("IN CH / OFFLINE") && test::textIs("16"));
+    test::rx=true;
+    // A group shortcut in CC view must never select and cut hidden notes.
+    tap(16); tap(39); tap(Click+1); shifted(Click+3); step(0);
+    assert(studio.roll.automation && !studio.roll.selected && test::textIs("CHORD / SWITCH TO NOTES"));
+    tap(Cut); step(0); assert(studio.track().take.count==2);
     test::checkLayout=false;
     test::visibleText.clear();
     test::files.clear();

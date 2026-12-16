@@ -99,7 +99,7 @@ Das Ändern der CC-Nummer oder des Wertes aktiviert die Automation. TIE bindet d
 | Klicken | Setup | Automatische Spurwahl | ARM umschalten | Take umschalten |
 | Im Setup drehen | Aufnahmemodus | Loop-Länge 1–128 Takte | FREE oder Quantisierung | Eingangskanal / OMNI / OFF |
 
-Im Setup wechselt ein roter Klick zwischen ALL, USB und OS als Eingangsquelle. Die Eingangsfilter betreffen externe Daten. Für mehrere Aufnahmespuren mit T1–T4 die Zeile wählen und Grau klicken. Die erste manuelle Änderung übernimmt die aktuelle ARM-Auswahl. Ocker klicken schaltet wieder auf automatische Auswahl.
+Im Setup wechselt ein roter Klick zwischen ALL, USB und OS als Eingangsquelle. Die Eingangsfilter betreffen externe Daten. Für mehrere Aufnahmespuren mit T1–T4 die Zeile wählen und Grau klicken. Die erste manuelle Änderung übernimmt die aktuelle ARM-Auswahl. Beispiel für zwei Spuren mit nur einer Geste nach der Wahl von T1 – Grau halten und T2 drücken, damit T1 und T2 aufnahmebereit sind. Ocker klicken schaltet wieder auf automatische Auswahl.
 
 - **OVERDUB** ergänzt den Take. Shift + REC wählt direkt Overdub und startet die Aufnahme.
 - **REPLACE** ersetzt die aufnahmebereiten Takes. Bei vorhandenen Ereignissen zeigt das Display die betroffenen Spuren. Innerhalb von 3,5 Sekunden erneut REC drücken oder mit Drum abbrechen.
@@ -122,7 +122,7 @@ Beende die Aufnahme, wähle die Spur und drücke **4**. Die Piano Roll zeigt den
 
 Die Pfeile scrollen um eine halbe Ansicht. Mit Shift + Blau oder Ocker lässt sich der Cursor frei positionieren. Ein Druck auf eine Klaviertaste fügt dort eine Note ein. Bei leerem Cursor bestimmen Grau und Rot Tonhöhe und Velocity. Klicke Rot, um den Eintrag zu setzen. In **CC EDIT** stehen Grau und Rot für CC-Nummer und Wert. Hier fügt nur Rot einen neuen Eintrag ein. Die normale Ereignisfolge enthält auch Program Change, Druck und Bend.
 
-**Synth** öffnet EDIT TOOLS. Blau dreht durch die zehn Werkzeuge, ein roter Klick führt das ausgewählte aus. MARK markiert einen Eintrag, CHORD die Töne mit gleichem Start, ALL setzt oder löst die Gesamtauswahl. QUANTIZE richtet die Starts am Raster aus. COPY, CUT und PASTE kopieren, schneiden aus und fügen ab dem Cursor ein. CC VIEW oder NOTES wechselt die Ansicht. UNDO und REDO wechseln den Bearbeitungsstand.
+**Synth** öffnet EDIT TOOLS. Blau dreht durch die zehn Werkzeuge, ein roter Klick führt das ausgewählte aus. MARK markiert einen Eintrag, CHORD in der Notenansicht die Töne mit gleichem Start, ALL setzt oder löst die Gesamtauswahl. QUANTIZE richtet die Starts am Raster aus. COPY, CUT und PASTE kopieren, schneiden aus und fügen ab dem Cursor ein. CC VIEW oder NOTES wechselt die Ansicht. UNDO und REDO wechseln den Bearbeitungsstand.
 
 Im Werkzeugmenü transponiert Ocker, Grau ändert das Raster und Rot den Zoom von 4 bis 64 Rastereinheiten. Blau klicken wechselt die Ansicht, Ocker und Grau klicken für Undo und Redo. Drum führt zurück.
 
@@ -164,7 +164,7 @@ T1–T4 wählen die Spur. **Lift und Drop** wechseln die vier Seiten. Synth wech
 | KEYS | Lokale Tasten an/aus | Layer an/aus | Erste Taste | Letzte Taste |
 | PORTS | USB oder OS NOTES | Port A/B der Spur | Clock und Transport nach A, B oder A+B | Klick setzt Zähler zurück |
 
-**Eingang und Ausgang.** Auf CHANNEL lernt ein blauer Klick den nächsten eingehenden Kanal. Ocker klicken wechselt die Eingangsquelle ALL, USB oder OS. Grau klicken schaltet Thru, Rot klicken die gesamte Spurausgabe. Bei THRU ON gehen passende eingehende Meldungen über den eingestellten Ausgangskanal weiter. Zur Aufnahme externer Daten genügt ein passender Eingangsfilter und ARM. Thru ist anfangs aus.
+**Eingang und Ausgang.** Auf CHANNEL lernt ein blauer Klick den nächsten eingehenden Kanal. Ocker klicken wechselt die Eingangsquelle ALL, USB oder OS. Grau klicken schaltet Thru, Rot klicken die gesamte Spurausgabe. IN CH / OFFLINE zeigt bei fehlendem Eingang den eingestellten Filter. Bei THRU ON gehen passende eingehende Meldungen über den eingestellten Ausgangskanal weiter. Zur Aufnahme externer Daten genügt ein passender Eingangsfilter und ARM. Thru ist anfangs aus.
 
 **Beispiel für Kanalumsetzung.** T2 wählen, Eingang 1 und Ausgang 9 einstellen. Am externen Instrument den Rückweg deaktivieren. Grau klicken, um Thru einzuschalten. Eingehende Noten von Kanal 1 spielen jetzt auf Kanal 9. Ein auf 48 ms begrenzter Echofilter kann identische Rückmeldungen verwerfen. Vermeide geschlossene MIDI-Schleifen.
 
@@ -198,7 +198,7 @@ Drehen oder klicken schaltet von links nach rechts **CLOCK IN**, **CLOCK OUT**, 
 |---|---|
 | SAVE | RAM-Projekt unter dem angezeigten Namen speichern. SAVE VERIFIED bestätigt das Rücklesen. |
 | LOAD | Neueste gültige Kopie in den Arbeitsspeicher laden |
-| NEW | Ein leeres Controller-Projekt beginnen. Vorhandene Dateien bleiben erhalten. |
+| NEW | Ein leeres Controller-Projekt beginnen und direkt zu LIVE zurückkehren. Vorhandene Dateien bleiben erhalten. |
 | RENAME | Gespeichertes Projekt umbenennen. Ungespeicherte Noten im RAM bleiben erhalten. |
 | COPY | RAM-Projekt in einen freien Slot kopieren. Der aktive Slot bleibt unverändert. |
 | DELETE | Beide Dateien des Slots löschen. Das aktuelle RAM-Projekt bleibt erhalten. |

@@ -183,7 +183,56 @@ static void switchClockWhilePlaying() {
     key(39,OP1F_UP); tap(Stop); step(0);
     assert(test::sent.size()==2);
 }
+// Play a four-part session using only panel gestures. Freeze frame time
+// during navigation so a single unintended output packet fails the test.
+static void panelSession() {
+    start(); test::files.clear();
+    tap(46); tap(39); tap(Seq); tap(45);
+    tap(T2); tap(Rec); key(40); step(0);
+    step(100); key(40,OP1F_UP); tap(Stop); step(0);
+    assert(studio.song.engines==Together && studio.song.tracks[1].take.count==2);
+    tap(T3); tap(17); tap(Click); tap(18); tap(Click); tap(45);
+    key(41); tap(T4); key(28); tap(Play); step(0);
+    assert(studio.out.refs[0][53] && studio.out.refs[1][55] &&
+           studio.performance[2].sounding && studio.out.refs[3][60]);
+    test::sent.clear();
+    tap(Seq); step(0);
+    assert(test::sent.size()==1 && sent(packet(0x80,53,64)));
+    test::sent.clear();
+    for (unsigned page:{45u,46u,47u,16u,17u,18u,19u,20u,unsigned(Tempo),unsigned(Mixer)}) {
+        tap(page); step(0);
+        const int view=studio.page;
+        assert(studio.song.engines==TakeOnly && studio.running && !studio.recording);
+        if (page!=20 && page!=Tempo && page!=Mixer) { tap(Synth); step(0); }
+        tap(Help); tap(Seq); step(0);
+        assert(studio.help && studio.page==view && test::textIs("SEQ ON"));
+        tap(Seq); tap(Drum); step(0);
+        assert(!studio.help && studio.page==view && test::textIs("SEQ OFF"));
+        assert(studio.out.refs[1][55] && studio.performance[2].sounding && studio.out.refs[3][60]);
+        assert(test::sent.empty());
+    }
+    tap(Tape); step(0);
+    assert(test::sent.size()==1 && sent(packet(0x81,55,64)) && studio.performance[2].sounding);
+    test::sent.clear();
+    tap(Stop); step(0);
+    assert(!studio.running && test::sent.size()==2 && sent(packet(0x83,60,64)));
+    for (const auto& channel:studio.out.refs) for (u16 refs:channel) assert(!refs);
+    test::sent.clear(); key(Shift); tap(Stop); key(Shift,OP1F_UP); step(0);
+    for (int i=0;i<Tracks;++i)
+        assert(sent(packet(0xb0+i,120,0)) && sent(packet(0xb0+i,123,0)));
+    key(41,OP1F_UP); key(28,OP1F_UP); step(0);
+    tap(20); tap(Click+3); step(0);
+    assert(test::textIs("SAVE VERIFIED") && !studio.dirty());
+    start(); tap(20); turn(1,1); tap(Click+3); step(0);
+    assert(!studio.dirty() && !studio.song.engines && !studio.running);
+    assert(studio.song.tracks[0].patterns.current().steps[0].count==1 &&
+           studio.song.tracks[1].take.count==2 && studio.song.tracks[2].arp.enabled &&
+           studio.song.tracks[2].chord.enabled);
+    test::files.clear();
+    std::puts("PASS panel session: pattern, recorder, chord/arp and live, all pages, STOP and Shift+STOP");
+}
 static void engineTests() {
+    panelSession();
     playbackBackpressure(); switchClockWhilePlaying();
     controllerDefault(); globalSwitch(); pendingSteps(); independentArp(); engineFiles();
     std::puts("PASS engines: controller start, Seq/Tape, shared notes, queues, clock, panic, MSFP 4/5/6");

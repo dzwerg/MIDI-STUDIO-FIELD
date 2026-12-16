@@ -63,6 +63,7 @@
             else toast("NO CHANGE");
         }
         if (k==Click+3) {
+            if (shift && roll.automation) { toast("CHORD / SWITCH TO NOTES"); return; }
             if (shift) roll.group(t,true);
             else addRoll(roll.pitch,roll.velocity);
         }

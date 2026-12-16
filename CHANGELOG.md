@@ -174,3 +174,9 @@ LIVE zeigt CONTROLLER im passiven Grundzustand. Die Spurfelder berücksichtigen 
 **docs: publish 0.10 quick start and complete German operating guide**
 
 README enthält den Schnellstart. CONTROLS beschreibt alle acht Bereiche, globale Schalter, Mixer, Clock, Hilfe, Sicherung und Wiederherstellung. Das Actions-Artefakt soll alle Markdown-Verweise auch offline enthalten.
+
+## 0.10.0 · F · Softwareprüfung und Testpaket
+
+**feat: finish 0.10.0 controller workflow and verify a four-track panel session**
+
+Pack 13 startet nach NEW unmittelbar in LIVE. Der Eingangskanal bleibt bei fehlendem MIDI-Eingang sichtbar. In der CC-Ansicht kann die Akkordauswahl keine ausgeblendeten Noten mehr markieren. Der neue Vier-Spur-Test bedient Tasten und Encoder über die Karten-Callbacks.

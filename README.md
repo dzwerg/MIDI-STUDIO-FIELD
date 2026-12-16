@@ -1,6 +1,6 @@
 # MIDI STUDIO FIELD
 
-**DATENZWERG · 0.10.0-a7 · Experimentelles Open-Field-Pack für den OP-1 Field**
+**DATENZWERG · 0.10.0 · Experimentelles Open-Field-Pack für den OP-1 Field**
 
 Mit MIDI STUDIO FIELD spielst du externe MIDI-Instrumente auf vier Spuren. Klaviatur, Regler, Aufnahme, Sequencer, Piano Roll und Projekte laufen auf dem Field. Das Studio hat keine eigene Klangerzeugung. Die Bedienung erfordert keine Begleit-App.
 
