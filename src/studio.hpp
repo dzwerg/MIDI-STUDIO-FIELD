@@ -17,7 +17,7 @@ struct Studio {
     u32 recordMask;
     u8 localNote[Tracks][Keys];
     RoutingState router;
-    bool inputAvailable;
+    bool inputAvailable,osAvailable;
     Voice held[Tracks][Keys];
     u8 keyDown[Keys], active, page;
     u32 sustain, bent;
@@ -140,7 +140,7 @@ struct Studio {
     }
     void event(const Event& e) {
         tickTo(e.ms);
-        if (e.kind==Midi) { incoming(e.key,e.value&255,(e.value>>8)&255); return; }
+        if (e.kind==Midi) { incoming(e.key,e.value&255,(e.value>>8)&255,e.mods); return; }
         int k = e.key;
         Track& t = track();
         if (e.kind == Turn) {

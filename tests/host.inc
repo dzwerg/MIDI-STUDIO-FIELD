@@ -59,7 +59,10 @@ static void hostTests() {
     u32 n=w.encode(studio.song,studio.song.name,0,1);
     assert(n && w.decode(n,0)==Valid && w.staged.tracks[0].bus);
     // Construct an earlier record without the v2 bus extension.
-    n-=5; w.data[4]=1; putLE(w.data+8,n); putLE(w.data+20,checksum(w.data,n));
+    w.stream.at=HeaderSize; w.stream.reading=true; w.stream.end=n; w.stream.ok=true;
+    w.staged.init(); w.stream.body(w.staged,w.staged.name,1);
+    assert(w.stream.ok); n=w.stream.at;
+    w.data[4]=1; putLE(w.data+8,n); putLE(w.data+20,checksum(w.data,n));
     assert(w.decode(n,0)==Valid && w.staged.sync==1 && !w.staged.tracks[0].bus);
     std::puts("PASS USB host: A/B channel 16, full duplex, independent queues, role swap, v1 migration");
 }

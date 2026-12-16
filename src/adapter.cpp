@@ -107,6 +107,7 @@ static void frame(const Op1fFrame& f) {
         return;
     }
     studio.inputAvailable=rxInstalled();
+    studio.osAvailable=dispatcherInstalled();
     if (studio.out.poll(!f.disk)) {
         studio.stop();
         discard();

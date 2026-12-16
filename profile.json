@@ -12,7 +12,11 @@
   "patches": [
     {
       "address": "0x8fc8e0a8", "length": 8, "sum": "0xe9258e01",
-      "group": "msf", "name": "USB device MIDI event packet entry."
+      "group": "msf", "name": "USB-MIDI event packet entry."
+    },
+    {
+      "address": "0x8f010940", "length": 8, "sum": "0xb220c4a2",
+      "group": "msf", "name": "Channel dispatch after OS filtering. Site also identified by markers v114 (MIT)."
     }
   ],
   "image": [],
@@ -24,6 +28,11 @@
           "address": "0x8fc8e0a8", "form": "jump", "target": "msf_usb_filter",
           "room": "msf_usb_stock", "copies": 10, "sum": "0x878691fb",
           "does": "Take channel and clock traffic only during our own session. Leave this site to RUN4 FIELD when present."
+        },
+        {
+          "address": "0x8f010940", "form": "jump", "target": "msf_channel_filter",
+          "room": "msf_dispatch_stock", "copies": 8,
+          "does": "Consume valid channel messages during the Studio page only. Leave site to markers if present."
         }
       ]
     }

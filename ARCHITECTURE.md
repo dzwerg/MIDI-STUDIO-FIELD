@@ -64,3 +64,7 @@ Vor dem Speichern beide Namen erneut prüfen. In die inaktive Generation schreib
 ## USB-Host ab 0.6
 
 Die [dokumentierte USB-Schnittstelle für OS 1.7.3+0](https://github.com/atticusmas/op1emu/blob/e6994c87f0b3585e68badab5ea9ba60f545893b9/research/knowledge/os/midi-usb.md#L246-L277) liefert die Modus- und Ringzuordnung. Nur Schnittstellenfakten, kein Emulatorcode. Die OS-Funktion midi_out wählt bei Modus 1 den Geräte-Ring und bei Modus 2 den zum Index passenden Host-Ring. Aktiv-Flag, Sender, verfügbarer Platz und Fortschritt des Schreibzählers werden geprüft. Die Firmware verwaltet die Ringe. A ist Gerät oder Hostindex 0, B ausschließlich Hostindex 1. MSFP v2 ergänzt Sync-Maske und vier Busnummern.
+
+## Zweiter Empfangsweg ab 0.6.1
+
+Die [OS-Dispatcher-Schnittstelle](https://github.com/atticusmas/op1emu/blob/e6994c87f0b3585e68badab5ea9ba60f545893b9/research/knowledge/os/midi-usb.md#L69-L70) nach dem OS-Filter erhält Status und Daten über einen Nachrichtenzeiger. Prüfsumme und Sprungstelle stimmen mit den Metadaten von [markers v114](https://github.com/hasis/field-packs-releases/blob/f8bddf3cd6d9dac6e5c931e2a05f1b1160c3e132/packs/markers.pack) überein. Bedingter Loader-Eintrag, bleibt bei markers frei. Getrennte Quellkennung für Thru. Keine Systemmeldungen oder Firmwareaufrufe bei Übernahme. MSFP v3 fügt pro Spur einen Eingangsfilter hinzu.

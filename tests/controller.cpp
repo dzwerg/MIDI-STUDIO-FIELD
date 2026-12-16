@@ -12,6 +12,7 @@ static void reset() {
     test::busy = test::field = false;
     test::native.clear();
     test::host=test::stalled=0;
+    test::dispatcher=false; test::passed=test::passedStatus=0;
     clear(test::put); clear(test::queued);
     test::portA.clear(); test::portB.clear();
     test::sent.clear();
@@ -175,8 +176,9 @@ static void failures() {
 #include "roll.inc"
 #include "projects.inc"
 #include "host.inc"
+#include "dispatch.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
-    sourceTests(); transportTests(); rollTests(); projectTests(); hostTests();
+    sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

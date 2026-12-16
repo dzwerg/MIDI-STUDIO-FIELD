@@ -62,3 +62,9 @@
 
 - USB-Geräterolle und Host-Rolle mit H1/H2. Auswahl je Spur, getrennte Puffer und gemeinsames Sync-Ziel A, B oder A+B. Quellkennung des USB-Empfangs bleibt beim Durchreichen erhalten.
 - MSFP v2 speichert Spur-Busse und Sync-Ziel. Projekte aus v1 bleiben lesbar.
+
+## 2026-12-16 · 0.6.1-a1
+
+**feat: capture OS-dispatched channel messages alongside direct USB input**
+
+- Zusätzlicher bedingter OS-Eingang. Filter ALL/USB/OS pro Spur, Status im MIDI-Monitor und separate Freigaben gleicher Töne. Quellwahl in MSFP v3.

@@ -2,7 +2,7 @@
 #pragma once
 #include "project.hpp"
 namespace msf {
-enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=2 };
+enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=3 };
 inline u32 getLE(const u8* b) {
     return u32(b[0])|(u32(b[1])<<8)|(u32(b[2])<<16)|(u32(b[3])<<24);
 }
@@ -136,6 +136,7 @@ struct ProjectStream {
             byte(p.sync,3,1);
             for (int i=0;i<Tracks;++i) byte(p.tracks[i].bus,1);
         }
+        if (version>=3) for (int i=0;i<Tracks;++i) byte(p.tracks[i].route.inLink,2);
     }
 };
 enum FileState { Missing, Valid, Damaged, Future, UnknownFile, IoError };

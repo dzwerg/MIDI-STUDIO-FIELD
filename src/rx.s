@@ -9,3 +9,10 @@
 msf_usb_stock:
     .space 20
 .size msf_usb_stock, .-msf_usb_stock
+
+.balign 4
+.global msf_dispatch_stock
+.type msf_dispatch_stock, STT_OBJECT
+msf_dispatch_stock:
+    .space 16
+.size msf_dispatch_stock, .-msf_dispatch_stock

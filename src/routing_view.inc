@@ -1,6 +1,6 @@
     void inputKnob(int i) {
         u8 ch=s->track().input;
-        knob(i,"INPUT CH",ch+1,!s->inputAvailable?"LOCAL":ch==Omni?"OMNI":ch==Disabled?"OFF":0);
+        knob(i,"INPUT CH",ch+1,!s->inputReady()?"LOCAL":ch==Omni?"OMNI":ch==Disabled?"OFF":0);
     }
     void midiLine(int y,const char* name,u32 word,u32 count,u32 stamp) {
         const u8 status=word>>8;
@@ -27,10 +27,10 @@
             box(x,77,113,2,rt.tab==i?color(i):Line);
         }
         if (rt.tab==Channels) {
-            label(10,94,"MIDI IN",Blue);
+            label(10,94,r.inLink==1?"USB IN":r.inLink==2?"OS IN":"ALL IN",s->inputReady()?Blue:Red);
             label(165,94,r.thru?"THRU ON":"THRU OFF",r.thru?Mint:Dim);
             label(351,94,"MIDI OUT",Red);
-            label(10,123,rt.learn?"PLAY MIDI TO LEARN CHANNEL":"CLICK BLUE TO LEARN INPUT",Gold);
+            label(10,123,rt.learn?"PLAY MIDI TO LEARN CHANNEL":"BLUE LEARN / OCHRE INPUT",Gold);
             inputKnob(0);
             knob(1,"OUTPUT CH",t.channel+1);
             knob(2,"THRU",0,r.thru?"ON":"OFF");
@@ -63,7 +63,7 @@
             knob(2,"FIRST KEY",r.low+1);
             knob(3,"LAST KEY",r.high+1);
         } else {
-            midiLine(89,"IN",rt.last,rt.received,rt.lastAt);
+            midiLine(89,rt.received?(rt.lastSource?"OS":"USB"):"IN",rt.last,rt.received,rt.lastAt);
             const Port& port=s->out.bus(t.address());
             midiLine(118,"OUT",port.last,port.sent,port.lastAt);
             knob(0,"SYSTEM",0,s->out.field?"OS NOTES":"USB");
@@ -73,6 +73,6 @@
         }
         label(10,157,rt.tab==Controllers?"LIFT/DROP  PAGE    CLICK A KNOB THEN SEND CC TO LEARN":
               rt.tab==Monitor?(s->out.field?"OS NOTES ONLY / NO CC, CLOCK OR BEND":
-              b.start("LIFT/DROP PAGE  /  RX ").add(s->inputAvailable?"ON":"OFF").add("  /  ECHO CUT ").num(rt.suppressed&0xfffff).data):
+              b.start("LIFT/DROP PAGE  /  RX ").add(s->inputAvailable?(s->osAvailable?"USB+OS":"USB"):(s->osAvailable?"OS":"OFF")).add("  /  ECHO CUT ").num(rt.suppressed&0xfffff).data):
               "LIFT/DROP  PAGE    T1-T4  TRACK    STOP  PANIC",Dim,1);
     }

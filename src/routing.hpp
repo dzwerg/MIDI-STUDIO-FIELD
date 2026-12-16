@@ -5,10 +5,10 @@ namespace msf {
 enum InputChannel { Omni=16, Disabled=17 };
 enum RouteTab { Channels, Controllers, Keyboard, Monitor };
 struct Route {
-    u8 thru, layer, local, low, high;
+    u8 thru, layer, local, low, high, inLink;
     u8 source[4];
     void init() {
-        thru=layer=low=0;
+        thru=layer=low=inLink=0;
         local=1; high=Keys-1;
         for (int j=0;j<4;++j) source[j]=128;
     }
@@ -18,11 +18,11 @@ struct Route {
 };
 struct InputVoices {
     // OMNI keeps identical notes from different source channels independent.
-    Voice notes[16][128];
-    u8 depth[16][128];
+    Voice notes[32][128];
+    u8 depth[32][128];
     u32 pedals, bends;
     void release(Output& out) {
-        for (int c=0;c<16;++c) {
+        for (int c=0;c<32;++c) {
             for (int p=0;p<128;++p) {
                 out.off(notes[c][p]);
                 depth[c][p]=0;
@@ -66,6 +66,6 @@ struct InputVoices {
 struct RoutingState {
     InputVoices thru[Tracks];
     u32 received, last, lastAt, suppressed;
-    u8 tab, learn, map;
+    u8 tab, learn, map, lastSource;
 };
 } // namespace msf

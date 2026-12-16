@@ -1,3 +1,7 @@
+    bool inputReady() {
+        return (track().route.inLink!=2 && inputAvailable) ||
+               (track().route.inLink!=1 && osAvailable);
+    }
     void updateProtection() {
         out.protect=false;
         for (unsigned i=0;i<Tracks;++i) if (song.tracks[i].route.thru) out.protect=true;
@@ -17,7 +21,7 @@
         track().channel=ch;
     }
     void routeThru(bool value) {
-        if (value && !inputAvailable) { toast("NO MIDI INPUT"); return; }
+        if (value && !inputReady()) { toast("NO MIDI INPUT"); return; }
         router.thru[active].release(out);
         track().route.thru=value;
         updateProtection();
@@ -37,7 +41,9 @@
         clear(out.echo);
         toast(field?"FIELD / NOTES ONLY":"USB / FULL MIDI");
     }
-    void incoming(u8 status,u8 a,u8 b) {
+    void incoming(u8 status,u8 a,u8 b,u8 origin=0) {
+        origin=origin?1:0;
+        router.lastSource=origin;
         ++router.received;
         router.last=packet(status,a,b); router.lastAt=now;
         if (status>=0xf8) { realtime(status); return; }
@@ -49,7 +55,7 @@
             ++router.suppressed;
             return;
         }
-        if (router.learn && page==Routing) {
+        if (router.learn && page==Routing && (!track().route.inLink || track().route.inLink==origin+1)) {
             if (router.learn==5) {
                 routeInput(channel); router.learn=0; toast("CHANNEL LEARNED");
             } else if (type==0xb0 && a<120) {
@@ -62,6 +68,7 @@
         }
         for (unsigned i=0;i<Tracks;++i) {
             Track& t=song.tracks[i];
+            if (t.route.inLink && t.route.inLink!=origin+1) continue;
             if (t.input!=Omni && t.input!=channel) continue;
             u8 key=a;
             if (type==0xb0 && a<120) {
@@ -70,7 +77,7 @@
                 }
             }
             record(i,type,key,b);
-            if (t.route.thru && audible(i)) router.thru[i].forward(out,t,channel,type,key,b);
+            if (t.route.thru && audible(i)) router.thru[i].forward(out,t,channel+16*origin,type,key,b);
         }
     }
     void routeTurn(int k,int d) {
@@ -122,13 +129,21 @@
         if (k<Click || k>=Click+4) return;
         if (router.tab==Channels) {
             if (k==Click) {
-                if (recording || !inputAvailable) { toast("INPUT NOT READY"); return; }
+                if (recording || !inputReady()) { toast("INPUT NOT READY"); return; }
                 router.learn=router.learn?0:5;
+            }
+            if (k==Click+1) {
+                if (recording) { toast("FINISH REC FIRST"); return; }
+                router.thru[active].release(out);
+                router.learn=0;
+                Route& r=track().route;
+                r.inLink=(r.inLink+1)%3;
+                toast(!r.inLink?"INPUT / ALL":r.inLink==1?"INPUT / USB":"INPUT / OS");
             }
             if (k==Click+2) routeThru(!track().route.thru);
             if (k==Click+3) routeTurn(3,track().enabled?-1:1);
         } else if (router.tab==Controllers) {
-            if (!inputAvailable) { toast("NO MIDI INPUT"); return; }
+            if (!inputReady()) { toast("NO MIDI INPUT"); return; }
             router.map=k-Click;
             router.learn=router.learn==router.map+1 ? 0 : router.map+1;
         } else if (router.tab==Keyboard) {

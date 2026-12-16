@@ -34,7 +34,8 @@ struct Op1fBlock {
 extern "C" const Op1fCard op1f_card_midi_studio = {7};
 namespace test {
 static Op1fFrame frame;
-static bool rx=true, field=false;
+static bool rx=true, field=false, dispatcher=false;
+static unsigned passed,passedStatus;
 alignas(32) static unsigned char memory[2097152];
 static bool memoryReady=true;
 static std::map<std::string,std::vector<unsigned char>> files;

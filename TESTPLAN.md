@@ -59,3 +59,7 @@ Zwei unterscheidbare Versionen desselben Slots speichern. Gerät regulär neu st
 ## 0.6
 
 USB-Peripheriegerät mit dem Field als Host anschließen. H1 prüfen. Noten, CC, Druck, Bend, Program Change, Clock und Transport in beiden Richtungen nachweisen. Nur falls zwei Host-Ports bereitstehen, gleichen Kanal auf H1 und H2 getrennt anspielen. Keine Aussage über USB-Hubs ableiten. Bei Rollenwechsel dürfen offene Pakete nicht an das andere Ziel gehen.
+
+## 0.6.1
+
+Bei gestopptem und nicht aufnahmebereitem Original-Tape direkte USB-Pakete und vom OS zugestellte Noten getrennt beobachten. Bei verfügbarer BLE-Verbindung nur den tatsächlich erreichbaren Empfang und die OS-Notenausgabe protokollieren. Mit identischem Kanal und Tonhöhe beide Quellen halten und nacheinander loslassen.

@@ -65,9 +65,13 @@ def verify(sdk, data, recipe):
     require(not missing, f"Unsatisfied imports on released base: {missing}")
     require(meta["name"] == recipe["name"] and meta["version"] == recipe["version"], "Wrong product")
     require(meta["os_id"] == base_meta["os_id"] and meta["card_place"], "Wrong target")
-    require(meta["entries"] == 1 and meta["lists"]["marks"] == [(0, 0)]
-            and meta["lists"]["works"] == [("RUN4 FIELD", 1, False)],
-            "Unexpected firmware patch or RUN4 FIELD conflict")
+    profile = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
+    sites = [item["address"] for item in profile["tables"][0]["entries"]]
+    partners = [(p["name"], p["interface"], p["needed"]) for p in recipe["works_with"]]
+    names = [name for name, _, _ in partners]
+    marks = [(sites.index(m["site"]), names.index(m["away"])) for m in recipe["marks"]]
+    require(meta["entries"] == len(sites) and sorted(meta["lists"]["marks"]) == sorted(marks)
+            and meta["lists"]["works"] == partners, "Unexpected patch table or conditional sites")
     require(all(a["kind"] not in ("sequencer", "engine", "effect") for a in recipe["card"]["asks"]),
             "Unexpected registration")
     require(not any("note_on" in n or "note_off" in n for n, _ in meta["lists"]["imports"]),

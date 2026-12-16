@@ -64,14 +64,14 @@ Lift und Drop wechseln die vier Ansichten. T1–T4 wählen die Spur. Die vier We
 
 | Ansicht | Blau | Ocker | Grau | Rot |
 | --- | --- | --- | --- | --- |
-| CHANNEL | Eingang 1–16, OMNI, OFF. Klick lernt den nächsten Kanal. | Ausgang 1–16 | Thru an/aus | Spurausgabe an/aus |
+| CHANNEL | Eingang 1–16, OMNI, OFF. Klick lernt den nächsten Kanal. | Ausgang 1–16. Klick wählt ALL, USB oder OS als Eingangsquelle. | Thru an/aus | Spurausgabe an/aus |
 | CC MAP | Regler wählen | Eingangs-CC oder OFF | Ziel-CC | Wert senden |
 | KEYS | Lokale Klaviatur | Layer auch bei anderer gewählter Spur | Erste Taste | Letzte Taste |
 | PORTS | USB oder OS NOTES | Spur auf A oder B | Clock und Transport nach A, B oder A+B | Klick löscht Zähler |
 
 **MIDI-Learn** · Auf CC MAP den gewünschten Encoder klicken und extern einen CC von 0 bis 119 senden. Dieser CC steuert jetzt die Zielnummer des Reglers. Erneut klicken bricht ab. Für einen Split T1 auf Tasten 1–12, T2 auf 13–24 setzen und beide Layer aktivieren. Thru ist zunächst aus. Rückwege am Instrument ausschalten. Der Echofilter kann identische Nachrichten innerhalb von 48 ms verwerfen.
 
-**USB** · A nutzt je nach Rolle den USB-Geräteanschluss oder den ersten aktiven Host-Ausgang (H1). B ist ausschließlich der zweite Host-Ausgang (H2). Das Field muss den entsprechenden Anschluss bereitstellen. Gleiche Kanäle auf A und B bleiben getrennt. Clock und Transport zunächst auf A. Portwahl, Sync-Ziel und Spurzuweisung werden gespeichert. **OS NOTES** ist ein experimenteller Notenausgang über die im OP-1 eingestellte MIDI-Route. Nur im Stop wechseln. Keine CC-, Bend- oder Clock-Ausgabe über OS NOTES. Die Anzeige OS bestätigt die Verfügbarkeit des Routers, keine physische Verbindung. Der USB-Eingang verarbeitet Kabel 0 unabhängig von der Quellkennung.
+**USB** · A nutzt je nach Rolle den USB-Geräteanschluss oder den ersten aktiven Host-Ausgang (H1). B ist ausschließlich der zweite Host-Ausgang (H2). Das Field muss den entsprechenden Anschluss bereitstellen. Gleiche Kanäle auf A und B bleiben getrennt. Clock und Transport zunächst auf A. Portwahl, Sync-Ziel und Spurzuweisung werden gespeichert. **OS NOTES** ist ein experimenteller Notenausgang über die im OP-1 eingestellte MIDI-Route. Nur im Stop wechseln. Keine CC-, Bend- oder Clock-Ausgabe über OS NOTES. Die Anzeige OS bestätigt die Verfügbarkeit des Routers, keine physische Verbindung. Der USB-Eingang verarbeitet Kabel 0 unabhängig von der Quellkennung. OS IN ergänzt vom Gerät bereits gefilterte Kanalmeldungen. Die Ansicht PORTS zeigt den letzten Eingang und die verfügbaren Filter. Clock und Transport kommen über den direkten USB-Eingang. Vor der Nutzung am Originalgerät Tape anhalten und Aufnahmebereitschaft ausschalten.
 
 ## Piano Roll · Taste 4
 
