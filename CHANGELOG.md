@@ -7,3 +7,10 @@
 - Vollständigen Auftrag mit korrigierter Primärreferenz übernommen. Aktivierung, Display, Eingabepfad, Sitzungsende und USB-Konflikt aus RUN4 FIELD v4 dokumentiert.
 - Open Field und Open XY festgelegt, den Referenzbuild geprüft und die Aussagekraft des MIDItracks-Releases abgegrenzt.
 - Prüfplan, Entwicklungsregeln und Lizenzen angelegt. Kein eigener Gerätebuild in diesem Schritt.
+
+## 2026-12-16 · 0.1.0-a1
+
+**feat: own the Field page, play four MIDI channels and verify native packs on every push**
+
+- Native Open-Field-Karte mit exklusiver Eingabe, eigenem Display und reversibler Stummschaltung. Vier Kanäle, Keyboard, CC, Sustain, Bend und Notenverwaltung.
+- Reproduzierbaren BF707-Doppelbuild, dokumentierte Bedienung, Host-Grenztests und automatische Prüfungen im öffentlichen Repository eingerichtet. Keine Geräteabnahme.

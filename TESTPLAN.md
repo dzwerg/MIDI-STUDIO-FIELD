@@ -21,3 +21,7 @@ Nur auf einem freigegebenen Testgerät mit Sicherung. Ausgangszustand dokumentie
 Vier verschieden lange Patterns mit gleichzeitig 16 Noten je Step, Live-Spiel und Overdub. Clock-Master und -Slave mit getrenntem Transport testen. Unquantisierte Events gegen die Eingangszeiten vergleichen. Akkorde im Editor teilen, verschieben und wiederherstellen. Projekte nach Neustart wieder laden, beschädigte Kopien nur an Testdaten prüfen. SMF-Rundlauf in einem unabhängigen Reader. ARP, Hold, Mapping, Split und Layer beim Wechsel und beim Stop prüfen. Vor 1.0 alle Punkte aus Abschnitt 23 des Lastenhefts einzeln protokollieren.
 
 **Reale Hardwareprüfungen** · Bisher keine.
+
+## Automatisch geprüft ab 0.1
+
+`tests/controller.cpp` ruft die produktiven Funktionen msf_input, msf_frame und msf_block mit kontrollierten Base- und USB-Grenzen auf. Geprüft werden abgelehnte und verzögerte Seitenwechsel, fremde Seite, Shift + Drop, Abmeldung, Verlust von Canvas, Disk und Stufe, 24 Tasten, T1–T4, übereinanderliegende Noten, CC-Rastungen, Sustain, Bend, Kabelverlust, Rückstau, Ringüberlauf und unveränderte Samples außerhalb des Modus. Die Tests verifizieren auch die Koordinaten aller gezeichneten Elemente. Die Testgrenze ersetzt weder den physikalischen USB-Treiber noch die echte Base.

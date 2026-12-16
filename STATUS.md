@@ -1,53 +1,53 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.0.0 · Analyse
+Aktuelle Version: 0.1.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 0
+Aktuelle Entwicklungsphase: 1 · autonomer Live-Controller
 
-Letzter dokumentierter Commit: docs: anchor the autonomous controller in RUN4 FIELD and pin upstream revisions
+Letzter dokumentierter Commit: feat: own the Field page, play four MIDI channels and verify native packs on every push (auf 3e49248)
 
-Letzter erfolgreicher Build: 2026-12-16, Open-Field-Referenzbuild, 18 Dateien, Base-Quelle voraus
+Letzter erfolgreicher Build: 2026-12-16 · zwei identische BF707-Packs, Pack 1, 18 908 Byte, SHA-256 14501dbeaf64f1e90e7d727fa4681d66367a282318b880cb8f732b47cbe27c5d
 
-Letzter automatisierter Test: Open Field 546 Tests, davon 18 übersprungen, 0 Fehler. 21 weitere Installerprüfungen erfolgreich. MIDItracks v58 strukturell geprüft.
+Letzter automatisierter Test: Controller-Suite mit g++ 13.3, ASan und UBSan erfolgreich. Base 79 und Importliste geprüft.
 
 Letzter tatsächlicher Hardwaretest: keiner
 
 ## Zusammenfassung
 
-Die bestätigte Vorlage ist RUN4 FIELD v4. Die erste technische Abnahme steht aus.
+Implementiert, kompiliert und softwareseitig geprüft. Die Abnahme auf einem realen Gerät bleibt offen.
 
 ## Fertiggestellte Funktionen
 
-Repository, Lastenheft, Quellvergleich, Lizenzen und lokaler Compiler eingerichtet. Keine eigene Gerätefunktion abgenommen.
+Eigener Kartenmodus nach RUN4 FIELD, Eingabe- und Displayübernahme, Stummschaltung, 24 Tasten, vier Spuren, Mute, Solo, Arm, Poly, Mono, Drum, CC, Bend, Sustain und Freigabe. Öffentlicher Build-Workflow und Lizenzprüfung.
 
 ## Teilweise implementierte Funktionen
 
-Der Modus ist technisch spezifiziert. Alle Produktfunktionen sind noch geplant.
+Ausgabe als USB-Gerät. Weitere Ausgänge, Eingang, Synchronisation und die Phasen 2–10 sind offen.
 
 ## Softwareseitig getestete Funktionen
 
-Upstream-Build und Prüfung der Pack-Metadaten. Noch kein Produktbuild.
+Controller-Suite mit g++ 13.3, ASan und UBSan erfolgreich. Base 79 und Importliste geprüft. Nur kontrollierte Eingaben am Host und Prüfungen des Blackfin-Artefakts. Die CI-Ergebnisse des jeweiligen Commits stehen unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
-Keine. Kein Gerät verändert.
+Keine. Kein Gerät verändert. Keine technische oder endgültige Abnahme erteilt.
 
 ## Offene Aufgaben
 
-Phase 1 aus TODO.md und Hardwareprüfung gemäß TESTPLAN.md.
+1. **P0 · 0.2** Vier polyphone Spuren, Step-Eingabe, Patterns, Transport und Clock implementieren. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
-Noch keine Produktversion. Offene Nachweise in KNOWN_ISSUES.md.
+Auf USB-Verlust kann der Empfänger keine neuen Note-Offs erhalten. Die Software bereinigt belegte Kanäle bei Wiederverbindung. Keine Aussage über bei Testbeginn laufende Bandaufnahmen.
 
 ## Technische Blockaden
 
-Keine veröffentlichte MIDItracks-Quelle im Katalogziel. Gemeinsamer USB-Parser mit RUN4. Keine echte Hardwareabnahme.
+Die reale Abnahme der Tasten, Stille, USB-Verbindung und Zeitmessung benötigt einen OP-1 Field. Weitere Grenzen in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Relevante Architekturentscheidungen
 
-Eigene Open-Field-Seite mit Eingabevorrang, eigener Zustand, keine RUN4-App. Shift + Drop bleibt frei.
+Shift + Blau halten + Rot klicken. Keine Kopplung an RUN4, keine Registrierung eines Sequencers, keine Firmware-Patchstelle in Pack 1. Audio-Blockzeit und Darstellung sind getrennt.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Karte und Eingaberouting bauen und die Rückkehr bei gehaltenen Noten automatisiert prüfen.
+Den Vier-Spur-Transport mit eigenem Zeitgeber, Pattern-Speicher und begrenzten, einzeln freigegebenen Stimmen implementieren.

@@ -1,8 +1,9 @@
 # Nächste Aufgaben
 
-1. **P0 · 0.1** Eigenen RUN4-artigen Seitenwechsel mit stummem Betrieb, T1–T4, USB-MIDI, Note-Off-Schutz, Eingabe- und Rückkehrtests implementieren. GitHub-Build einrichten.
-2. **P0 · Gerät** Freigegebener Test der ersten Abnahme gemäß TESTPLAN.md. Ohne belegte Hardware kein Abnahmevermerk.
-3. **P1 · 0.2–0.4** Vier polyphone Spuren, Clock und Transport, unabhängiger Event-Recorder und Piano-Roll-Editor.
-4. **P1 · 0.5–0.8** Projekt-Journal, Routing, Learn, Arpeggiator, Akkorde und Standard-MIDI-Dateien.
-5. **P1 · 0.9–1.0** Stabilisierung, Geräteabnahme, reproduzierbares Release mit Prüfsummen und Wiederherstellung.
-6. **Parallel** Offene Nachweise für MIDItracks, Host-Rolle, BLE und Eingangskoexistenz nachführen. Siehe KNOWN_ISSUES.md.
+1. **P0 · 0.2** Vier polyphone Spuren, Step-Eingabe, Patterns, Transport und Clock implementieren.
+2. **P0 · Hardware** Erste Abnahme der unabhängigen Seite auf freigegebenem Testgerät. USB-Host, Eingang und BLE verifizieren.
+3. **P1 · 0.3–0.5** Echtzeit-Recorder, Piano-Roll-Editor und wiederherstellbare Projekte.
+4. **P1 · 0.6–0.8** Erweiterte Routen und Learn, Arpeggiator, Akkorde und Standard-MIDI-Dateien.
+5. **P1 · 0.9–1.0** Stabilisierung, Abnahme, Veröffentlichung und Wiederherstellung.
+
+**Abnahme bleibt offen.** Reale Hardwareprüfungen in TESTPLAN.md und sämtliche MUSS-Anforderungen des LASTENHEFT.md bleiben verbindlich.

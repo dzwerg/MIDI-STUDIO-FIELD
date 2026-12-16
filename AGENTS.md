@@ -8,3 +8,9 @@
 6. Pro Teilaufgabe die zugehörigen Quellen lesen, implementieren, kompilieren, automatisiert testen, Fehler beheben und den Blackfin-Build prüfen. Tests niemals abschwächen. Relevante Fehler und Blockaden als Issues im Zielrepository erfassen.
 7. CHANGELOG.md, STATUS.md und TODO.md mit jedem Schritt aktualisieren. Den Commit über seinen eindeutigen Betreff und gegebenenfalls den Vorgänger benennen. Geplant, implementiert, kompiliert, softwareseitig getestet, auf Hardware geprüft und abgenommen separat melden.
 8. Jede logische Änderung mit Dokumentation einzeln committen. Vor dem Push Git-Status kontrollieren und nur beabsichtigte Dateien aufnehmen. Auf GitHub übertragen, Remote-Hash prüfen, fortfahren. Experimentelle Pakete als solche markieren. 1.0 erst nach allen Abnahmen einschließlich realer Hardware.
+
+## Dauerhafte Freigabe vom 16.12.2026
+
+Der Auftraggeber hat dzwerg/MIDI-STUDIO-FIELD ausdrücklich als **öffentliches Repository** freigegeben. Bei jedem Push, einschließlich Tags, automatisch testen und bauen. Ausschließlich kostenlose GitHub-Standard-Runner des öffentlichen Repositorys verwenden. Keine kostenpflichtigen Runner oder Zusatzdienste. Den geprüften installierbaren Pack-Build mit Prüfsumme, Anleitungen und Lizenztexten als Actions-Artefakt anbieten. Abgenommene stabile Versionen als GitHub Releases veröffentlichen.
+
+Vor jeder Veröffentlichung Quellbaum und Artefakte auf Zugangsdaten, personenbezogene Informationen, proprietäre Firmware, fremde Assets und fehlende Weitergaberechte prüfen. Bei Sichtbarkeitswechsel den gesamten Git-Verlauf einbeziehen. Lizenzhinweise der verwendeten Komponenten erhalten. Diese Freigabe betrifft ausschließlich das eigene Projekt.

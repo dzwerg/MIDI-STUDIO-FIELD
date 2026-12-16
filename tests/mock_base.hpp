@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: MIT
+// Test doubles implement only the Field callbacks this adapter calls.
+// The target build always includes the real header and the real card.
+#pragma once
+#include <cassert>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <cstdio>
+#define OP1F_NAMED(x)
+#define OP1F_COLOUR(r,g,b) ((((r)&248)<<8)|(((g)&252)<<3)|((b)>>3))
+enum { OP1F_DOWN=1, OP1F_DOWN_SHIFT, OP1F_UP, OP1F_TURN, OP1F_SEEN=2 };
+struct Op1fCard { unsigned id; };
+struct Op1fInput {
+    unsigned bytes, what, key;
+    int turn;
+    unsigned mode, screen, shift, mine;
+    const unsigned* record;
+    unsigned thread;
+};
+struct Op1fFrame {
+    unsigned bytes, frame, ms, mode, screen, shift, popup;
+    const Op1fCard* page;
+    unsigned disk;
+    void* canvas;
+};
+struct Op1fBlock {
+    unsigned bytes, point, host, frames;
+    int* left;
+    int* right;
+    unsigned period, playing, block;
+};
+extern "C" const Op1fCard op1f_card_midi_studio = {7};
+namespace test {
+static Op1fFrame frame;
+static bool usb, busy, acceptOpen=true, stage=true;
+static unsigned show, close, locked, drawing;
+static std::vector<unsigned> sent;
+static std::vector<std::string> labels;
+static bool textIs(const char* line) {
+    for (const auto& t:labels) if (t==line) return true;
+    return false;
+}
+}
+namespace msf {
+bool usbReady() { return test::usb; }
+bool usbWrite(const u32* data,unsigned n) {
+    assert(!test::locked && n>0 && n<=128);
+    if (!test::usb || test::busy) return false;
+    test::sent.insert(test::sent.end(),data,data+n);
+    return true;
+}
+}
+static int op1f_stage(const Op1fCard*,unsigned ask) { return !ask && test::stage; }
+static unsigned op1f_mask() { return test::locked++; }
+static void op1f_unmask(unsigned n) { assert(test::locked == n+1); test::locked = n; }
+static int op1f_page_show(const Op1fCard* c,void* doc,unsigned flags) {
+    assert(!test::locked && c==&op1f_card_midi_studio && !doc && flags==0);
+    ++test::show;
+    return test::acceptOpen;
+}
+static void op1f_page_close(const Op1fCard* c) {
+    assert(!test::locked && c==&op1f_card_midi_studio);
+    ++test::close;
+}
+static void op1f_paint_box(void* canvas,int x,int y,int w,int h,unsigned) {
+    assert(!test::locked && test::drawing && canvas);
+    assert(x>=0 && y>=0 && w>0 && h>0 && x+w<=480 && y+h<=224);
+}
+static int op1f_paint_text(void* canvas,int x,int y,const char* t,unsigned,int scale) {
+    assert(canvas && !test::locked && test::drawing);
+    int w = int(std::strlen(t))*6*scale;
+    if (x<0 || y<0 || x+w>480 || y+7*scale>224) {
+        std::fprintf(stderr,"Clipped text at %d/%d: %s\n",x,y,t);
+        assert(false);
+    }
+    test::labels.emplace_back(t);
+    return w;
+}

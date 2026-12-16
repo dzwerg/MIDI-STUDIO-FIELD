@@ -34,3 +34,9 @@ Das [Katalogobjekt](https://github.com/LaP0573/open-field/blob/0b68742684577bb30
 ## Prüfbarkeit
 
 Die C++-Musiklogik wird ohne Standardbibliothek gebaut. Ein Host-Test liefert Ereignisse und nimmt die MIDI-Ausgabe entgegen. Erst ein echter OP-1 Field kann den Ablauf vom physischen Taster bis zum MIDI-Empfänger belegen. Ein erfolgreiches Linken genügt dafür nicht.
+
+## Implementierungsstand 0.1
+
+`src/adapter.cpp` organisiert die eigenen Karten-Callbacks. Die Base beobachtet den blauen Druck mit OP1F_SEEN. Ein roter Klick bei Shift und gehaltenem Blau beantragt die leere Seite. Nach vier vergeblichen Frames verfällt der Antrag. Geräterolle, Sichtbarkeit, gültiger Canvas, Disk-Modus und Verfügbarkeit der Master-Stufe werden getrennt geprüft. Das Studio verlässt die Seite bei Ausfall der Stufe oder Übernahme der Anzeige. Die Master-Stufe gibt außerhalb der Sitzung jedes Sample unverändert weiter. Sie zählt die 64er-Blöcke bei 44,1 kHz und nullt während der Sitzung den Stereo-Ausgang. Es werden keine internen Notenfunktionen aufgerufen. Bereits laufendes Tape oder externe Steuersignale können unabhängig weiterlaufen. Vor dem Einstieg den normalen Transport stoppen.
+
+Die Eingabe kopiert Zeit, Wert, Taste und Modifikatoren in einen Ring mit 256 Einträgen. Der kurze kritische Abschnitt nutzt die Base-Maskierung. Die Verarbeitung erfolgt im Frame. Jede Stimme behält Ausgangskanal und Tonhöhe. Der letzte Eigentümer einer Tonhöhe sendet das Ende. Bei Überlauf werden alte Eingaben verworfen und die belegten Kanäle bereinigt. Der Sendeweg puffert 4096 USB-Pakete und hat nach dem Schließen bis zu 1600 ms zum Nachsenden. Eine getrennte Leitung kann keine Freigabe garantieren.

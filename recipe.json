@@ -1,0 +1,20 @@
+{
+  "name": "MIDI STUDIO",
+  "version": 1,
+  "interface": 1,
+  "build": "msf",
+  "sources": ["src/adapter.cpp", "src/runtime.cpp", "card.s"],
+  "card": {
+    "level": 6,
+    "frame": "msf_frame",
+    "input": "msf_input",
+    "pick": null,
+    "pictures": false,
+    "folders": [{"name": "midistudio", "place": "midistudio", "shown": true}],
+    "asks": [
+      {"kind": "stage", "name": "silence", "point": "master_out", "cycles": 10000,
+       "listens": false, "process": "msf_block"}
+    ]
+  },
+  "sum": true
+}

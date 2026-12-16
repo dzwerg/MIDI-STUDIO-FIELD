@@ -25,3 +25,24 @@ Der Compiler-Download wird durch die SDK-Hashes geprüft. Für jeden Lauf von bu
 Aktuell keine Freigabe. Gerätedaten vor Tests getrennt sichern. Diese Software setzt ein bereits eingerichtetes und kompatibles Open Field auf OS 1.7.3 voraus. Maßgeblich sind [Anleitung und Risiken](https://github.com/LaP0573/open-field/blob/0b68742684577bb3079f52a936a1e540cb945b2f/docs/guide.md) sowie die [Pack-Anleitung](https://github.com/LaP0573/open-field/blob/0b68742684577bb3079f52a936a1e540cb945b2f/docs/first-pack.md). Keine Firmware im Repository, kein Eingriff in den Bootloader.
 
 Für einen freigegebenen Test nur die einzelne geprüfte Pack-Datei über die Plus-Schaltfläche der Open-Field-Pack-Verwaltung hinzufügen, Änderung am Gerät prüfen, mit T1 bestätigen und den Neustart abwarten. Zum Entfernen ausschließlich dieses Pack abwählen und neu starten. Bei Startproblemen die Hilfetaste mit der Sprechblase beim Einschalten bis zum Startbild halten. Der einmalige Start ohne Packs erlaubt das Entfernen der betroffenen Datei. Projektdateien separat sichern und erhalten.
+
+## Pack und lokale Prüfung
+
+Im Projektverzeichnis, bei benachbartem open-field-Checkout wie oben, auf Windows ausführen.
+
+```sh
+python -I tools/build.py --twice
+python -I tools/audit.py --pack "build/MIDI STUDIO FIELD.pack"
+```
+
+Der erste Aufruf erzeugt zwei frische Objektverzeichnisse, prüft die Relokation und den Format-3-Header mit Open Field und vergleicht alle benötigten Symbole mit dem veröffentlichten base.pack. Nur bei Bytegleichheit entstehen die Datei `build/MIDI STUDIO FIELD.pack` und `build/SHA256SUMS`. Mit `--open-field PFAD` lässt sich ein anderer Checkout desselben Stands angeben. Die Pfade der Quelldateien verwenden auch unter Windows Schrägstriche, weil der Blackfin-Assembler sonst Zahlen in Pfadbestandteilen als Escape-Sequenzen lesen kann.
+
+Unter Ubuntu 24.04 mit g++ 13 und Python 3 die Host-Tests ausführen.
+
+```sh
+python3 -I tools/test.py --sanitize
+```
+
+## GitHub Actions
+
+Jeder Push einschließlich Tags sowie Pull Requests und manuelle Läufe starten [Build and verify MSF](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). Das öffentliche Repository nutzt nur die Standard-Runner Ubuntu 24.04 und Windows 2025. Der erste Job prüft Quellbaum und Tests mit ASan/UBSan. Danach baut Windows zweimal mit festgelegten Abhängigkeiten. Unter Artifacts enthält `msf-experimental-<Commit>` das geprüfte Pack unter build/, SHA256SUMS, Lizenztexte und Anleitung. Das Artefakt bleibt sieben Tage verfügbar. Stabile Veröffentlichungen werden nach Abnahme über GitHub Releases dauerhaft versioniert.

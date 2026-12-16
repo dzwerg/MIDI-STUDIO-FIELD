@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+#include "studio.hpp"
+namespace msf {
+enum Ink {
+    Bg=OP1F_COLOUR(12,17,20), Panel=OP1F_COLOUR(31,39,44), Raised=OP1F_COLOUR(48,57,62),
+    Line=OP1F_COLOUR(69,81,87), Dim=OP1F_COLOUR(169,182,182), White=OP1F_COLOUR(239,242,230),
+    Blue=OP1F_COLOUR(111,185,244), Gold=OP1F_COLOUR(234,177,89), Gray=OP1F_COLOUR(193,201,206),
+    Red=OP1F_COLOUR(255,104,75), Mint=OP1F_COLOUR(108,229,178)
+};
+inline Ink color(int i) {
+    static const Ink inks[] = {Blue,Gold,Gray,Red};
+    return inks[i&3];
+}
+struct Display {
+    void* frame;
+    Studio* s;
+    Text b;
+    void box(int x,int y,int w,int h,unsigned ink) {
+        if (w>0 && h>0) op1f_paint_box(frame,x,y,w,h,ink);
+    }
+    void label(int x,int y,const char* text,unsigned ink=White,int scale=2) {
+        op1f_paint_text(frame,x,y,text,ink,scale);
+    }
+    void right(int end,int y,const char* text,unsigned ink=White,int scale=2) {
+        int n=0;
+        while (text[n]) ++n;
+        label(end - n*6*scale,y,text,ink,scale);
+    }
+    void header(const char* title) {
+        box(0,0,480,224,Bg);
+        label(9,8,title,White);
+        label(202,12,Version,Dim,1);
+        label(267,8,s->running ? "PLAY" : "STOP",s->running ? Mint : Dim);
+        label(327,8,s->recording ? "REC" : s->track().arm ? "ARM" : "---",
+              s->recording || s->track().arm ? Red : Line);
+        b.start().num(s->song.bpm,3);
+        right(441,8,b.data,White);
+        label(447,14,"BPM",Dim,1);
+        for (int i=0; i<Tracks; ++i) {
+            const Track& t = s->song.tracks[i];
+            int x = 8+i*117;
+            unsigned fg = i == s->active ? Bg : color(i);
+            box(x,30,113,28,i == s->active ? color(i) : Panel);
+            b.start("T").num(i+1).add(" C").num(t.channel+1,2);
+            label(x+6,37,b.data,fg);
+            if (t.arm) box(x+95,35,11,5,i == s->active ? Bg : Red);
+            if (t.mute || t.solo || !t.enabled)
+                label(x+93,44,t.mute ? "M" : t.solo ? "S" : "-",fg,1);
+        }
+    }
+    void knob(int i,const char* name,int value,const char* text=0) {
+        int x=8+i*117;
+        box(x,173,113,46,Panel);
+        box(x,173,113,3,color(i));
+        label(x+6,181,name,color(i),1);
+        if (!text) text = b.start().num(value).data;
+        label(x+6,197,text,White);
+    }
+    void live() {
+        Track& t = s->track();
+        static const char* const modes[] = {"POLY","MONO","DRUM"};
+        label(9,70,modes[t.mode],color(s->active));
+        b.start("OCT ").num(t.octave).add("  TR ").num(t.transpose);
+        label(79,70,b.data,White);
+        label(297,70,s->out.online ? "USB" : "OFF",s->out.online ? Mint : Red);
+        if (s->sustain) label(344,73,"SUS",Gold,1);
+        b.start("V ").num(t.velocity);
+        right(470,70,t.velocity ? b.data : "TOUCH",Gray);
+        // F to E, two octaves. Sharps overlay the white key boundaries.
+        static const int naturals[] = {0,2,4,6,7,9,11};
+        for (int oct=0; oct<2; ++oct) {
+            for (int i=0; i<7; ++i) {
+                int n=oct*12+naturals[i], x=9+(oct*7+i)*33;
+                box(x,96,31,56,s->keyDown[n] ? color(s->active) : White);
+                if (i==4) box(x+13,142,5,4,Line);
+            }
+            for (int i=0; i<6; ++i) if (i!=3) {
+                int n=oct*12+naturals[i]+1, x=9+(oct*7+i+1)*33-11;
+                box(x,96,21,36,Bg);
+                box(x+2,96,17,33,s->keyDown[n] ? color(s->active) : Raised);
+            }
+        }
+        for (int i=0; i<4; ++i) {
+            Text tag;
+            tag.start("CC ").num(t.cc[i]);
+            knob(i,tag.data,t.value[i]);
+        }
+        label(9,159,"MIC SUSTAIN   /   SHIFT: CH  VEL  TRANSPOSE  TEMPO   /   HELP",Dim,1);
+    }
+    void help() {
+        label(10,69,"MIDI STUDIO FIELD",Mint);
+        label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
+        label(10,112,"BLUE + T SOLO   GRAY + T ARM");
+        label(10,132,"HOLD + TURN  ASSIGN CC");
+        label(10,152,"BLUE + RED TURN  BEND");
+        label(10,172,"MIC  SUSTAIN     STOP  PANIC");
+        label(10,199,"EXIT  SHIFT + HOLD BLUE + CLICK RED",Gold);
+    }
+    void draw(void* canvas, Studio& studio) {
+        frame = canvas;
+        s = &studio;
+        header(s->help ? "HELP" : "LIVE PLAY");
+        if (s->help) help(); else live();
+        if (s->message.n && !due(s->now,s->toastEnd)) {
+            box(8,94,464,38,Bg);
+            label(15,106,s->message.data,Gold);
+        }
+    }
+};
+} // namespace msf
