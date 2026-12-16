@@ -74,5 +74,5 @@
         label(10,157,rt.tab==Controllers?"LIFT/DROP  PAGE    CLICK A KNOB THEN SEND CC TO LEARN":
               rt.tab==Monitor?(s->out.field?"OS NOTES ONLY / NO CC, CLOCK OR BEND":
               b.start("LIFT/DROP PAGE  /  RX ").add(s->inputAvailable?(s->osAvailable?"USB+OS":"USB"):(s->osAvailable?"OS":"OFF")).add("  /  ECHO CUT ").num(rt.suppressed&0xfffff).data):
-              "LIFT/DROP  PAGE    T1-T4  TRACK    STOP  PANIC",Dim,1);
+              "LIFT/DROP  PAGE    T1-T4  TRACK    SHIFT + STOP  PANIC",Dim,1);
     }

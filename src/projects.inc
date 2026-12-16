@@ -18,6 +18,7 @@
         else { silence(); out.flush(); }
         if (next.port!=out.field || out.queued()) { toast("WAIT FOR RELEASE"); return false; }
         song=next;
+        saved.remember(song);
         out.sync=song.sync;
         clear(out.second.echo);
         hasPosition=false; clock.rewind(now); clear(lanes); clear(players); clear(edit);
@@ -83,14 +84,14 @@
         }
         if (f.op==EraseSong) {
             if (!info.erase()) { f.refresh=true; toast("DELETE FAILED"); return; }
-            if (f.active==f.slot) f.active=Slots;
+            if (f.active==f.slot) { f.active=Slots; saved.music=true; }
             toast("DELETED / RAM RETAINED");
             return;
         }
         if (f.op==NameSong && !info.fetch(w)) { f.refresh=true; toast("READ FAILED"); return; }
         Project& source=f.op==NameSong?w.staged:song;
         if (!info.save(w,source,f.draft)) { f.refresh=true; toast("SAVE FAILED / CHECK SLOT"); return; }
-        if (f.op==SaveSong) f.active=f.slot;
+        if (f.op==SaveSong) { f.active=f.slot; saved.remember(song); }
         if (f.op==SaveSong || (f.op==NameSong && f.active==f.slot)) copyName(song.name,f.draft);
         toast(f.op==NameSong?"RENAMED":f.op==CopySong?"COPY VERIFIED":"SAVE VERIFIED");
     }

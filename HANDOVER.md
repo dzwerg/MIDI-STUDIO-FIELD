@@ -2,13 +2,15 @@
 
 Vor jedem Arbeitsabschnitt main prüfen. AGENTS.md und den UI-Auftrag am Ende von LASTENHEFT.md beachten.
 
-## B · Engine-Isolation · 0.10.0-a1
+## C · Status und Navigation · 0.10.0-a2
 
-feat: isolate global sequencer and take playback with controller defaults (auf e7bce01). Neue Projekte öffnen als Controller. SEQ und Tape schalten Wiedergabe unabhängig von der Seite. Das Ausschalten verwirft ausstehende Anschläge und erhält gemeinsam gehaltene Noten. STOP beendet den Transport, Shift + STOP löst Panic aus. MSFP v5 speichert beide Schalter und die automatische oder manuelle Spurwahl. v1–4 behalten beide globalen Quellen und ihre manuellen Aufnahmespuren.
+feat: show global status, track matrix, contextual controls and unsaved edits (auf a78f997). Gemeinsame Kopfzeile mit Port, Clock, Transport, Quellen, Arm und Änderungsstern. Mixer öffnet vier Spurzeilen, Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Ansicht einschließlich der MIDI-Unterseiten.
 
-Host-Suite mit aktiven Assertions und Mido bestanden, einschließlich tests/engines.inc für §21 und MSFP 4/5. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
+Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs für a78f997 waren grün. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
 
-**Als Nächstes** · Phase C · Status, Änderungen am Projekt, Mixer-Spuransicht, Setup, Zurück und kontextbezogene Hilfe implementieren.
+**Als Nächstes** · Phase D · Setup-Seiten und direkte Bedienung der acht Bereiche. Zuerst Live, Sequencer, Recorder und Replace-Schutz, dann Editor, Arp, Chord, MIDI und Projekte.
+
+Beim ersten Statusentwurf fehlten die nicht gewählten Quellen. Die Kopfzeile zeigt wieder alle vier. Im Navigationstest das Testlaufwerk vor der Vorschau leeren. Ein Löschen danach löst absichtlich SLOT CHANGED aus.
 
 Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.
 

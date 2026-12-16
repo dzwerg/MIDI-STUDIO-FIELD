@@ -91,6 +91,16 @@
             if (t.route.thru && audible(i)) router.thru[i].forward(out,t,channel+16*origin,type,key,b);
         }
     }
+    void routeBus(bool secondary) {
+        Track& t=track();
+        if (t.bus==secondary) return;
+        router.thru[active].release(out);
+        if (t.arp.enabled || t.chord.enabled) resetGenerators(active);
+        releaseControls(active);
+        players[active].end(out);
+        lanes[active].release(out);
+        t.bus=secondary;
+    }
     void routeTurn(int k,int d) {
         Track& t=track();
         Route& r=t.route;
@@ -122,14 +132,7 @@
             if (k==3) r.high=limit(r.high+d,r.low,Keys-1);
         } else {
             if (k==0) routePort(d>0);
-            if (k==1) {
-                router.thru[active].release(out);
-                if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
-                releaseControls(active);
-                players[active].end(out);
-                lanes[active].release(out);
-                t.bus=d>0;
-            }
+            if (k==1) routeBus(d>0);
             if (k==2) {
                 if (running) { toast("STOP FIRST"); return; }
                 song.sync=limit(song.sync+d,1,3);

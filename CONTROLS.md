@@ -15,11 +15,17 @@
 | Sprechblase | Hilfe zur aktuellen Seite |
 | Farbige Encoder | Drehen ändert den angezeigten Wert. Rot bestätigt Dialoge, Drum bricht ab. |
 
-**Ab 0.10.0-a1** gelten SEQ, Tape, 1–8, STOP und Shift + STOP sowie die automatische Aufnahmespur. Mixer, Synth und Drum folgen in Phase C.
+**Ab 0.10.0-a1** gelten SEQ, Tape, 1–8, STOP und Shift + STOP sowie die automatische Aufnahmespur. Mixer und Drum sind ab a2 verfügbar. Das Synth-Setup folgt in Phase D.
 
 ## Bedienung ab 0.10.0-a1
 
 **Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen.
+
+## Status und Spuren
+
+Oben stehen Bereich, Spur, Ausgangskanal, Port, Transport und BPM. Der Stern meldet ungespeicherte Änderungen. SEQ und TAKES sind globale Schalter. Rechts daneben stehen die lokalen Freigaben OFF, SEQ, REC und BOTH für T1–4. R zeigt Aufnahmebereitschaft, M Mute, S Solo. Ein ausgeschalteter globaler Schalter hat Vorrang.
+
+**Mixer** zeigt alle vier Spuren. T1–4 wählt die Zeile. Drehen stellt Kanal, Port, Wiedergabequellen und Arp/Akkord ein. Klicken schaltet Mute, Solo und Aufnahmebereitschaft. Rot klicken setzt die automatische Aufnahmespur zurück. Drum oder Mixer kehrt zurück. Die Sprechblase zeigt die aktuelle Belegung.
 
 ## Live Play
 

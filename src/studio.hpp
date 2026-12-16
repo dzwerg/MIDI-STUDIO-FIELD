@@ -5,6 +5,10 @@
 namespace msf {
 struct Studio {
     Project song;
+    SavedState saved;
+    bool dirty() const { return saved.changed(song); }
+    u8 returnPage;
+    bool setup;
     FileDesk files;
     MidiDesk midiFiles;
     Output out;
@@ -34,7 +38,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
+    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(song); midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     u32 audibleMask() const {
         u32 enabled=0,solo=0;
@@ -107,6 +111,7 @@ struct Studio {
         clear(residue);
         router.learn=0;
         help = edit.holding = chords.learning = false;
+        files.confirm=midiFiles.confirm=false; confirmClear=0;
     }
     void select(unsigned i, bool shift, unsigned mods) {
         router.learn=0;
@@ -168,6 +173,7 @@ struct Studio {
             }
         }
     }
+#include "navigation.inc"
     void event(const Event& e) {
         tickTo(e.ms);
         if (e.kind==Midi) { incoming(e.key,e.value&255,(e.value>>8)&255,e.mods); return; }
@@ -179,7 +185,8 @@ struct Studio {
             const int d = residue[k] / 1024;
             residue[k] -= d*1024;
             if (!d) return;
-            if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
+            if (page==TrackList) trackTurn(k,d);
+            else if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
             else if (page==Recorder) recTurn(k,d);
             else if (page==Routing) routeTurn(k,d);
             else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
@@ -202,19 +209,24 @@ struct Studio {
             if (k == Press) centre();
             return;
         }
+        if (k==Drum && (files.confirm || midiFiles.confirm || confirmClear)) {
+            files.confirm=midiFiles.confirm=false; confirmClear=0; toast("CANCELLED"); return;
+        }
         if (k!=Cut) confirmClear=0;
         if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=midiFiles.confirm=false;
-        if (k == Help) { help = !help; return; }
+        if (k==Help) { help=!help; message.n=0; return; }
+        if (k==Drum) { back(); return; }
         if (k==Stop) {
             stop(false,e.shift);
             toast(e.shift?"PANIC":"STOPPED");
             return;
         }
         if (k==Seq || k==Tape) { toggleEngine(k==Seq?PatternOnly:TakeOnly); return; }
-        if (help) return;
+        if (help && soundIndex(k)<0 && k!=Mixer && k!=Tempo) return;
+        if (k==Mixer) { enter(page==TrackList?int(returnPage):int(TrackList)); return; }
         if (k==Rec) { recordButton(e.shift); return; }
         if (k==Play) { if (!recording) start(e.shift); return; }
-        if (k==Tempo) { enter(Settings); return; }
+        if (k==Tempo) { enter(page==Settings?int(returnPage):int(Settings)); return; }
         int sound=soundIndex(k);
         if (sound>=0 && edit.holding && page==Sequencer) {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
@@ -225,6 +237,7 @@ struct Studio {
             edit.holding=sound==Sequencer;
             return;
         }
+        if (page==TrackList && k>=Click && k<Click+4) { trackClick(k-Click); return; }
         if (page==Projects && (k==Lift || k==Drop) && !e.shift) { toggleMidiFiles(); return; }
         if (page==Projects && k>=Click && k<Click+4) {
             if (midiFiles.visible) fileAction(k);

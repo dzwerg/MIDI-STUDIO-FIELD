@@ -27,37 +27,16 @@ struct Display {
         while (text[n]) ++n;
         label(end - n*6*scale,y,text,ink,scale);
     }
-    void header(const char* title) {
-        box(0,0,480,224,Bg);
-        label(9,8,title,White);
-        label(169,5,s->song.engines&PatternOnly?"SEQ ON":"SEQ OFF",s->song.engines&PatternOnly?Mint:Dim,1);
-        label(169,16,s->song.engines&TakeOnly?"TAKES ON":"TAKES OFF",s->song.engines&TakeOnly?Mint:Dim,1);
-        label(267,8,s->running ? "PLAY" : "STOP",s->running ? Mint : Dim);
-        label(327,8,s->recording ? "REC" : s->armed(s->active) ? "ARM" : "---",
-              s->recording || s->armed(s->active) ? Red : Line);
-        b.start().num(s->song.bpm,3);
-        right(441,8,b.data,White);
-        label(447,14,"BPM",Dim,1);
-        for (int i=0; i<Tracks; ++i) {
-            const Track& t = s->song.tracks[i];
-            int x = 8+i*117;
-            unsigned fg = i == s->active ? Bg : color(i);
-            box(x,30,113,28,i == s->active ? color(i) : Panel);
-            b.start("T").num(i+1).add(t.bus?" B":s->out.link==Host1?" A":" C").num(t.channel+1,2);
-            label(x+6,37,b.data,fg);
-            label(x+83,46,sourceName(t.source),fg,1);
-            if (s->armed(i)) box(x+98,34,10,6,i == s->active ? Bg : Red);
-            if (t.mute || t.solo || !t.enabled)
-                label(x+83,34,t.mute ? "M" : t.solo ? "S" : "-",fg,1);
-        }
-    }
+#include "status_view.inc"
     void knob(int i,const char* name,int value,const char* text=0) {
         int x=8+i*117;
         box(x,173,113,46,Panel);
         box(x,173,113,3,color(i));
         label(x+6,181,name,color(i),1);
         if (!text) text = b.start().num(value).data;
-        label(x+6,197,text,White);
+        unsigned n=0;
+        while (text[n]) ++n;
+        label(x+6,n>8?199:197,text,White,n>8?1:2);
     }
     void live() {
         Track& t = s->track();
@@ -115,20 +94,13 @@ struct Display {
 #include "projects_view.inc"
 #include "midi_files_view.inc"
 #include "harmony_view.inc"
-    void help() {
-        label(10,69,"MIDI STUDIO FIELD",Mint); right(470,69,Version,Dim,1);
-        label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
-        label(10,112,"BLUE + T SOLO   GRAY + T ARM");
-        label(10,132,"OCHRE + T SEQ    RED + T REC");
-        label(10,152,"BLUE + RED TURN  BEND");
-        label(10,172,"SEQ / TAPE   SHIFT + STOP PANIC");
-        label(10,199,"EXIT  SHIFT + HOLD BLUE + CLICK RED",Gold);
-    }
+#include "help_view.inc"
     void draw(void* canvas, Studio& studio) {
         frame = canvas;
         s = &studio;
-        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : s->page==Routing ? "MIDI ROUTING" : s->page==Editor ? "PIANO ROLL" : s->page==Projects ? (s->midiFiles.visible?"MIDI FILES":"PROJECTS") : s->page==Arp ? "ARPEGGIATOR" : s->page==Chord ? "CHORD MODE" : "LIVE PLAY");
+        header();
         if (s->help) help();
+        else if (s->page==TrackList) tracks();
         else if (s->page==Routing) routing();
         else if (s->page==Editor) pianoRoll();
         else if (s->page==Projects && s->midiFiles.visible) midiBrowser();
@@ -139,10 +111,6 @@ struct Display {
         else if (s->page==Settings) settings();
         else if (s->page==Recorder) recorder();
         else live();
-        if (s->message.n && !due(s->now,s->toastEnd)) {
-            box(8,94,464,38,Bg);
-            label(15,106,s->message.data,Gold);
-        }
     }
 };
 } // namespace msf

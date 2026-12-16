@@ -46,5 +46,6 @@
             if (!installProject(w.staged)) return;
             files.active=Slots;
         }
+        saved.music=true;
         toast(w.reader.repaired?"IMPORTED / ENDS REPAIRED":m.filter?"TAKE IMPORTED":"MIDI IMPORTED / UNSAVED");
     }

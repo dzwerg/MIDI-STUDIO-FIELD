@@ -115,3 +115,9 @@ Die Fälle aus §21 und §22 des UI-Pflichtenhefts gelten zusätzlich zur Matrix
 Host-Suite mit aktiven Assertions und Mido bestanden, einschließlich tests/engines.inc für §21 und MSFP 4/5.
 
 Am Gerät SEQ während eines Akkords mit Ratchets und CC abschalten. Take, Live und Arp müssen weiterlaufen. Bei STOP auf Freigaben ohne CC 120/123 achten. Shift + STOP muss beide Controller an benutzten USB-Kanälen senden. T3 wählen, REC, spielen, STOP, PLAY ohne Pattern prüfen.
+
+## 0.10.0-a2 · C · Status und Navigation
+
+Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs für a78f997 waren grün.
+
+Am Field alle acht Bereiche mit laufendem Take öffnen. Kanal, Port, Arm, beide Schalter, Tempo und Transport müssen sichtbar bleiben. Mixer, T1–4, Drum und Hilfe prüfen. Navigieren allein darf keinen Stern erzeugen.

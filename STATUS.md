@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.10.0-a1 · experimentell
+Aktuelle Version: 0.10.0-a2 · experimentell
 
-Aktuelle Entwicklungsphase: B · Engine-Isolation
+Aktuelle Entwicklungsphase: C · Status und Navigation
 
-Letzter dokumentierter Commit: feat: isolate global sequencer and take playback with controller defaults (auf e7bce01)
+Letzter dokumentierter Commit: feat: show global status, track matrix, contextual controls and unsaved edits (auf a78f997)
 
-Letzter erfolgreicher Build: 0.10.0-a1 · BF707 Pack 12 zweimal bytegleich · 149964 Byte · SHA-256 6e4021da84375e7c9965dde798f85659e20d461a9f8e07473f080ff8428c60bd
+Letzter erfolgreicher Build: 0.10.0-a2 · BF707 Pack 12 zweimal bytegleich · 162744 Byte · SHA-256 01891a1652f0bf59a98d888228a9302c438c0f419ac6274d0e8cf6ead5d91063
 
-Letzter automatisierter Test: Host-Suite mit aktiven Assertions und Mido bestanden, einschließlich tests/engines.inc für §21 und MSFP 4/5. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+Letzter automatisierter Test: Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs für a78f997 waren grün. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Neue Projekte öffnen als Controller. SEQ und Tape schalten Wiedergabe unabhängig von der Seite. Das Ausschalten verwirft ausstehende Anschläge und erhält gemeinsam gehaltene Noten. STOP beendet den Transport, Shift + STOP löst Panic aus. MSFP v5 speichert beide Schalter und die automatische oder manuelle Spurwahl. v1–4 behalten beide globalen Quellen und ihre manuellen Aufnahmespuren.
+Gemeinsame Kopfzeile mit Port, Clock, Transport, Quellen, Arm und Änderungsstern. Mixer öffnet vier Spurzeilen, Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Ansicht einschließlich der MIDI-Unterseiten.
 
 ## Fertiggestellte Funktionen
 
@@ -32,7 +32,7 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.10.0-a1 liegt keine Geräteabnahme vor.
+Für 0.10.0-a2 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Phase C · Status, Änderungen am Projekt, Mixer-Spuransicht, Setup, Zurück und kontextbezogene Hilfe implementieren.
+Phase D · Setup-Seiten und direkte Bedienung der acht Bereiche. Zuerst Live, Sequencer, Recorder und Replace-Schutz, dann Editor, Arp, Chord, MIDI und Projekte.

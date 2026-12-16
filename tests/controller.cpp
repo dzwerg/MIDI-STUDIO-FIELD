@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+#ifdef NDEBUG
+#error Host tests require active assertions
+#endif
 #define MSF_TEST 1
 #include "../src/adapter.cpp"
 #include <algorithm>
@@ -181,9 +184,10 @@ static void failures() {
 #include "smf.inc"
 #include "load.inc"
 #include "engines.inc"
+#include "navigation.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
     sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests(); smfTests();
-    trackIsolation(); fourTrackLoad(); engineTests();
+    trackIsolation(); fourTrackLoad(); engineTests(); navigationTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

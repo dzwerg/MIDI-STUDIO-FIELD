@@ -47,6 +47,7 @@
                     }
                 }
             }
+            saved.music=true;
             for (int i=0;i<Tracks;++i) if (mask & (1u<<i)) {
                 Take& take=song.tracks[i].take;
                 roll.log.save(take,i,now);

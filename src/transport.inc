@@ -7,6 +7,9 @@
             if (recording) { toast("FINISH REC FIRST"); return; }
             roll.open(track().take);
         }
+        files.confirm=midiFiles.confirm=false;
+        setup=false;
+        if ((target==Settings || target==TrackList) && page<=Projects) returnPage=page;
         chords.learning=false; chords.index=0;
         help=false;
         page=target;
@@ -39,7 +42,7 @@
             players[active].end(out);
             players[active].rewind();
             roll.log.save(track().take,active,now);
-            track().take.reset();
+            track().take.reset(); saved.music=true;
             toast("TAKE CLEARED");
         } else {
             snapshot();
@@ -181,10 +184,11 @@
             applyTransport(!song.transportIn && enabled);
         } else if (song.transportAuto) followClock();
     }
-    void snapshot() { edit.save(track().patterns,active); }
+    void snapshot() { saved.music=true; edit.save(track().patterns,active); }
     void restore(bool redo) {
         if (!edit.swap(song.tracks,active,redo)) { toast("HISTORY EMPTY"); return; }
         lanes[active].release(out);
+        saved.music=true;
         toast(redo ? "REDO" : "UNDO");
     }
     void chooseBank(int id) {

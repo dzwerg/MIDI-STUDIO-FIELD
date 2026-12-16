@@ -8,6 +8,7 @@
         while (player.next<t.count && t.points[player.next].time<=pos-player.base) ++player.next;
     }
     void commitRoll(int kind=0) {
+        saved.music=true;
         roll.commit(track().take,active,now,kind);
         reseek(active);
     }
@@ -15,6 +16,7 @@
         if (recording) { toast("FINISH REC FIRST"); return; }
         int i=roll.log.restore(song.tracks,redo,roll.work);
         if (i<0) { toast("TAKE HISTORY EMPTY"); return; }
+        saved.music=true;
         active=i;
         reseek(i);
         roll.open(track().take);
