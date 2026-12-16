@@ -1,5 +1,22 @@
 # Bedienung
 
+## Bedienmatrix für 0.10.0 · Entwurf
+
+| Taste | Vorgesehene Funktion |
+|---|---|
+| 1–8 | LIVE, SEQ, REC, EDIT, ARP, CHORD, MIDI, PROJECT öffnen. Eine Seite startet keine Wiedergabe. |
+| SEQ / Tape | Pattern bzw. Takes global an oder aus. Das aktuelle Menü bleibt offen. |
+| Mixer | Vier Spuren im Überblick. T1–T4 wählen die Zeile. |
+| Synth / Drum | Setup öffnen bzw. zurück oder abbrechen |
+| Metronom | Clock und Transport |
+| Play / Shift + Play | Aktivierte Quellen starten bzw. fortsetzen |
+| Stop / Shift + Stop | Anhalten bzw. Panic |
+| REC | Aufnahme der gewählten Spur starten oder beenden. Manuelle Mehrspurauswahl bleibt möglich. |
+| Sprechblase | Hilfe zur aktuellen Seite |
+| Farbige Encoder | Drehen ändert den angezeigten Wert. Rot bestätigt Dialoge, Drum bricht ab. |
+
+## Gültige Belegung 0.9.3-a1
+
 **Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen.
 
 ## Live Play

@@ -2,7 +2,10 @@
 
 **Priorität** · Eigenständige MIDI-Ein- und Ausgabe. Bestehenden Konfliktschutz erhalten. Keine weiteren RUN4-Tests. Ergebnis von 0.3.0-a1 in [TESTPLAN.md](TESTPLAN.md) berücksichtigen.
 
-1. **Gerät** #2 Stille, Rückkehr, isolierte Takes und vier Spuren. Danach #3 MIDI-Verbindungen und #4 Transport mit Empfängermessung.
-2. **1.0** Alle 19 Kriterien im Testplan einzeln abnehmen. Nur nach Freigabe den geprüften Stand mit Prüfsumme veröffentlichen.
+1. **0.10.0 B** Controller-Start, unabhängige Wiedergabe, MSFP-Migration und Regressionen aus §21 des UI-Pflichtenhefts.
+2. **C und D** Navigation, Status, Spuransicht, Hilfe und acht Bedienbereiche.
+3. **E und F** Schnellstart, vollständige Anleitung, Softwareabnahme, experimentelles Pack und Geräteplan.
+4. **Gerät** #2 Stille, Rückkehr, isolierte Takes und vier Spuren. Danach #3 MIDI-Verbindungen und #4 Transport mit Empfängermessung.
+5. **1.0** Alle 19 Kriterien im Testplan einzeln abnehmen. Nur nach Freigabe den geprüften Stand mit Prüfsumme veröffentlichen.
 
 Abnahme nach [TESTPLAN.md](TESTPLAN.md) und Abschnitt 23 des Lastenhefts. Ideen außerhalb des MIDI-Projekts unter [FUTURE.md](FUTURE.md).

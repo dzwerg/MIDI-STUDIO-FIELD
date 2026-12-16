@@ -116,3 +116,9 @@
 **docs: record verified 0.9.3 build and pending OP-1 Field acceptance**
 
 - [2bb4165](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802639879) bestand beide Actions-Jobs. Die lokale und die in CI erzeugte Pack-Datei haben dieselbe SHA-256. Geräteabnahme offen.
+
+## 0.10.0 · Phase A
+
+**docs: map Field controls and plan the 0.10.0 usability work**
+
+- Pflichtenheft übernommen. Globales Schalten, Projektstart, Aufnahme, Hilfe und Panic als Bedienkonflikte erfasst. Matrix für die belegten OP-1-Tasten entworfen. Laufzeit unverändert.

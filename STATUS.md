@@ -2,9 +2,9 @@
 
 Aktuelle Version: 0.9.3-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 9 · Übergang zur Geräteabnahme
+Aktuelle Entwicklungsphase: 0.10.0 A · Bedienmatrix erstellt, Pack unverändert
 
-Letzter dokumentierter Commit: docs: record verified 0.9.3 build and pending OP-1 Field acceptance (auf 2bb4165)
+Letzter dokumentierter Commit: docs: map Field controls and plan the 0.10.0 usability work (auf a69c93a)
 
 Letzter erfolgreicher Build: 0.9.3-a1 · BF707 Pack 12 zweimal bytegleich · 146996 Byte · SHA-256 986b7ecb7afb097dcdf47f987e4746d4075fc855a93683f600af4a3fcc042245
 
@@ -36,7 +36,7 @@ Für 0.9.3-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. Geräteabnahme nach [TESTPLAN.md](TESTPLAN.md). Siehe [Übergabe](HANDOVER.md).
+1. Bedienungsauftrag 0.10.0 gemäß [Übergabe](HANDOVER.md), danach Geräteabnahme.
 
 ## Bekannte Fehler
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Am Gerät zunächst #2 prüfen, danach #3 und #4. Messwerte und Versionsangaben je Kriterium erfassen.
+Phase B · SEQ und Tape unabhängig vom Menü und der Spur schalten. Neue Projekte im Controller-Modus öffnen. Siehe Pflichtenheft am Ende von LASTENHEFT.md.

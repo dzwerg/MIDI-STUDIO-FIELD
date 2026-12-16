@@ -105,3 +105,7 @@ Die Nummern folgen der Reihenfolge im Lastenheft. Die Nachweise in Spalte zwei b
 **Zusatzfall #4** · Bei 120 BPM und Sechzehnteln den ersten Step um +20 % verschieben, Clock Out und AUTO einschalten, speichern und neu laden. Zuerst Shift + Play. FB am Empfänger prüfen. Der erste F8 ist nach einem Puls fällig, der erste Ton nach 48 von 960 Ticks. Gemeinsame USB-Frames und gemessene Zeiten festhalten. Extern 96 Pulse spielen, stoppen, auf intern wechseln, Clock Out aktivieren und fortsetzen. Keine Salve der früheren Pulse. Bei externer Clock und manuellem Transport Out ohne Transport In lokal starten und die Clock unterbrechen. Nach mehr als 750 ms muss STOP folgen.
 
 Je Kriterium Datum, Commit, Pack-SHA, OS und Base, Aufbau, Soll und Ist, Messwerte und Ergebnis dokumentieren. Unbeobachtete Fälle offen lassen. Bei Abweichungen das zugehörige Issue referenzieren.
+
+## 0.10.0 · Abnahme der Bedienung
+
+Die Fälle aus §21 und §22 des UI-Pflichtenhefts gelten zusätzlich zur Matrix für 1.0. Zuerst globales Schalten mit laufendem Transport, Live-Noten, Take, Arp und blockiertem Ausgang prüfen. Am Gerät Menütasten und echte Schaltgesten getrennt beobachten. Für 0.10.0 liegt noch kein Hardwaretest vor.

@@ -2,6 +2,10 @@
 
 Quellstand 2bb4165 auf main. Der nachfolgende Commit ändert nur die Dokumentation. Vor jedem Abschnitt main vergleichen. AGENTS.md und STATUS.md beachten.
 
+## 0.10.0 · A abgeschlossen
+
+Arbeitsauftrag im Anhang von LASTENHEFT.md, Bedienmatrix am Anfang von CONTROLS.md. Vorher öffnete SEQ eine Seite, beide Quellen waren standardmäßig aktiv. STOP löste Panic aus. Die Aufnahme hing an T1 und die bisherige Hilfe war statisch. Schritt B beginnt in src/studio.hpp, transport.inc, project.hpp, files.hpp und midi.hpp. Bei gesperrtem USB auch ausstehende Pattern-Pakete und gemeinsame Tonhöhen prüfen. Bestehende Tests gezielt auf ausdrücklich aktivierte Quellen umstellen. WSL war lokal gesperrt. Host-Prüfung mit vorhandenem Zig-Compiler vorbereiten.
+
 ## 0.9.3-a1
 
 [Actions 49802639879](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802639879) erfolgreich. Native Tests einschließlich firstContinue, ASan/UBSan, Mido und BF707-Doppelbuild bestanden. 146996 Byte, SHA-256 siehe STATUS.md. Die geprüften Quellen ohne relevante Änderungen nicht erneut testen. Projektformat und Open-Field-Profil unverändert.
