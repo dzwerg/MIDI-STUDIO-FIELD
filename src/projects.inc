@@ -47,13 +47,18 @@
         if (f.refresh) { f.refreshAt=0; f.preview(now,false); }
         ProjectSlot& info=f.info;
         if (f.op!=NewSong) {
-            if ((f.op==LoadSong || f.op==PreviousSong || f.op==EraseSong || f.op==NameSong) &&
+            if ((f.changesRam() || f.op==EraseSong || f.op==NameSong) &&
                 !info.used()) { toast(info.status()); return; }
             if (f.op==PreviousSong && !info.older()) { toast("NO PREVIOUS VERSION"); return; }
             if (f.op==CopySong && !info.empty()) { toast("CHOOSE EMPTY SLOT"); return; }
-            if (f.op!=LoadSong && f.op!=PreviousSong && info.locked()) { toast(info.status()); return; }
+            if (f.op==RecoverSong && info.side[1-info.winner].state!=Damaged) {
+                toast("NO DAMAGED COPY"); return;
+            }
+            if (!f.changesRam() && info.locked()) { toast(info.status()); return; }
         }
-        if (!f.confirm || due(now,f.confirmUntil)) {
+        const bool destructive=f.op==EraseSong || f.op==NameSong ||
+            (f.op==SaveSong && info.used()) || (f.changesRam() && dirty());
+        if (destructive && (!f.confirm || due(now,f.confirmUntil))) {
             f.confirm=true; f.confirmUntil=now+2500;
             message.n=0;
             return;
@@ -61,12 +66,19 @@
         f.confirm=false;
         if (f.op==NewSong) {
             w.staged.init();
-            if (installProject(w.staged)) { f.active=Slots; toast("NEW / UNSAVED"); }
+            if (installProject(w.staged)) { f.active=Slots; toast("NEW CONTROLLER"); }
             return;
         }
-        if (f.op==LoadSong || f.op==PreviousSong) {
+        if (f.op==LoadSong || f.op==PreviousSong || f.op==RecoverSong) {
             if (!info.fetch(w,f.op==PreviousSong)) { f.refresh=true; toast("READ FAILED"); return; }
             if (installProject(w.staged)) {
+                if (f.op==RecoverSong) {
+                    saved.music=true;
+                    f.active=Slots;
+                    f.op=CopySong;
+                    toast("RECOVERED / COPY TO EMPTY SLOT");
+                    return;
+                }
                 f.active=f.slot;
                 toast(f.op==PreviousSong?"PREVIOUS LOADED":info.side[1-info.winner].state==Damaged?
                       "RECOVERED COPY":"PROJECT LOADED");

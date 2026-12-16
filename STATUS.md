@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.10.0-a4 · experimentell
+Aktuelle Version: 0.10.0-a5 · experimentell
 
-Aktuelle Entwicklungsphase: D2 · Editor, Akkorde und Routing
+Aktuelle Entwicklungsphase: D3 · Projekte und Bestätigungen
 
-Letzter dokumentierter Commit: feat: expose edit tools, chord learning and channel routing directly (auf 883aa2d)
+Letzter dokumentierter Commit: feat: warn before losing edits and streamline safe saves and recovery (auf bb4f71f)
 
-Letzter erfolgreicher Build: 0.10.0-a4 · BF707 Pack 12 zweimal bytegleich · 185020 Byte · SHA-256 49fd1e866d697b8d18cc2c4ecb206ef8cc11948bb0b98079c4e12b5b70a96768
+Letzter erfolgreicher Build: 0.10.0-a5 · BF707 Pack 12 zweimal bytegleich · 188404 Byte · SHA-256 e83a7b1adf74ecce450123b09fced0651a3101a3dc37eb68b605f13cf0fe0c18
 
-Letzter automatisierter Test: Host und Mido einschließlich toolTests, Übergang MSFP 4/5/6 und lokaler Sichtprüfung der Zeichenbefehle bestanden. Beide Jobs für 883aa2d waren grün. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+Letzter automatisierter Test: Lokale Host-Suite, protectionTests und SMF-Tests mit Mido bestanden. Actions für bb4f71f erfolgreich. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-EDIT TOOLS bündelt Auswahl, CC, Raster, Zoom, Zwischenablage und Verlauf. LEARN zeigt Grundton und gespeicherte Noten. MSFP v6 sichert je Form den Referenzton. MIDI öffnet immer mit Eingangs- und Ausgangskanal, Thru und Port.
+Freie Ziele und neue Exporte benötigen nur einen Klick. Vor Überschreiben, Löschen oder dem Verlust ungesicherter Änderungen nennt das Display die Aktion und das Ziel. RECOVER lädt die intakte Generation abseits des beschädigten Slots. Pattern und Akkordformen erhalten einen Ersetzungsschutz.
 
 ## Fertiggestellte Funktionen
 
@@ -32,7 +32,7 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.10.0-a4 liegt keine Geräteabnahme vor.
+Für 0.10.0-a5 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Phase D3 · Projekte, Warnung bei ungesicherten Änderungen und eindeutige Bestätigung vor Datenverlust. Danach Anleitung und Abnahme.
+Abgleich der Bedienung und aller §21-Fälle vor Phase E. Dokumentation vereinheitlichen und Phase F samt experimentellem Paket abschließen.

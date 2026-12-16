@@ -28,6 +28,7 @@ static void harmonyTests() {
     Shape& s=studio.track().chord.current();
     assert(s.count==4 && s.offset[3]==-2);
     tap(Click+1); step(0); assert(s.count==3);
+    tap(Cut); step(0); assert(s.count==3);
     tap(Cut); step(0); assert(s.count==1);
     tap(Click+3); tap(28); tap(39); tap(41); tap(Click+3); step(0);
     assert(s.count==3 && s.offset[1]==-7 && s.offset[2]==-3);

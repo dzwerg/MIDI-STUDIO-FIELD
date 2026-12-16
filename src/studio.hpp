@@ -37,6 +37,7 @@ struct Studio {
     bool help, running, recording, hasPosition;
     int residue[4];
     u32 now, toastEnd, confirmUntil;
+    enum EditWarning { OverwritePattern=64, DuplicatePattern, PasteShape, ResetShape };
     u8 confirmClear;
     Text message;
     Track& track() { return song.tracks[active]; }
@@ -222,7 +223,7 @@ struct Studio {
         if (k==Drum && (files.confirm || midiFiles.confirm || confirmClear)) {
             files.confirm=midiFiles.confirm=false; confirmClear=0; toast("CANCELLED"); return;
         }
-        if (k!=Cut) confirmClear=0;
+        if (k!=Cut && k!=Drop) confirmClear=0;
         if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=midiFiles.confirm=false;
         if (k==Help) { help=!help; message.n=0; return; }
         if (k==Drum) { back(); return; }

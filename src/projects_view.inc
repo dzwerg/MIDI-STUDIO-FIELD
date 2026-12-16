@@ -22,18 +22,20 @@
             box(x,113,16,22,i==f.position?Gold:Raised);
             label(x+2,117,c,i==f.position?Bg:White);
         }
-        if (f.confirm) {
-            b.start("CLICK RED AGAIN / ").add(fileOp(f.op)).add(" ").num(f.slot+1,2);
-            label(10,146,b.data,Red);
-        } else {
-            const char* const tips[]={"WRITE RAM TO SLOT","REPLACE RAM WITH SLOT","CLEAR RAM / KEEP ALL FILES",
-                "CHANGE DISK TITLE ONLY","COPY RAM TO EMPTY SLOT","REMOVE BOTH COPIES / KEEP RAM","LOAD OLDER COPY TO RAM"};
-            label(10,149,tips[f.op],Dim,1);
-            right(470,149,"LIFT/DROP MIDI  /  RED OK",Red,1);
-        }
+        const char* const tips[]={"SAVE PROJECT TO SLOT","OPEN SELECTED PROJECT","START FRESH / KEEP FILES",
+            "RENAME SAVED PROJECT","COPY TO EMPTY SLOT","REMOVE BOTH COPIES / KEEP RAM",
+            "OPEN OLDER COPY","RESCUE GOOD COPY TO RAM"};
+        label(10,149,tips[f.op],Dim,1);
+        right(470,149,"SYNTH MIDI FILES   /   RED RUN",Red,1);
         knob(0,"SLOT",f.slot+1);
         knob(1,"ACTION",0,fileOp(f.op));
         knob(2,"POSITION",f.position+1);
         char c[2]={f.draft[f.position],0};
-        knob(3,"CHARACTER",0,c[0]==' '?"SPACE":c);
+        knob(3,"CHARACTER / RUN",0,c[0]==' '?"SPACE":c);
+        if (f.confirm) {
+            b.start("RED ").add(fileOp(f.op));
+            if (f.op!=NewSong) b.add(" SLOT ").num(f.slot+1,2);
+            dialog(f.changesRam()?"DISCARD UNSAVED CHANGES?":f.op==EraseSong?"DELETE BOTH COPIES?":
+                   f.op==NameSong?"RENAME SAVED PROJECT?":"OVERWRITE SAVED PROJECT?",b.data);
+        }
     }

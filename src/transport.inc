@@ -29,16 +29,27 @@
         Text title;
         toast(title.start("T").num(i+1).add(" / ").add(sourceName(next)).data);
     }
+    bool confirmEdit(u8 token,const char* prompt) {
+        if (confirmClear==token && !due(now,confirmUntil)) {
+            confirmClear=0;
+            return true;
+        }
+        confirmClear=token; confirmUntil=now+2500;
+        toast(prompt);
+        toastEnd=confirmUntil;
+        return false;
+    }
+    bool populated(const Pattern& p) const {
+        if (p.length!=16 || p.rate!=4 || p.swing) return true;
+        for (const Step& st:p.steps)
+            if (st.count || st.tie || st.ccOn || st.gate || st.micro ||
+                st.repeat!=1 || st.chance!=100) return true;
+        return false;
+    }
     void eraseCurrent(bool take) {
         if (recording) { toast("FINISH REC FIRST"); return; }
         const u8 token=1+active*(Banks+1)+(take?int(Banks):int(track().patterns.selected));
-        if (confirmClear!=token || due(now,confirmUntil)) {
-            confirmClear=token; confirmUntil=now+1800;
-            toast(take?"CUT AGAIN / CLEAR TAKE":"CUT AGAIN / CLEAR PATTERN");
-            toastEnd=confirmUntil;
-            return;
-        }
-        confirmClear=0;
+        if (!confirmEdit(token,take?"CUT AGAIN / CLEAR TAKE":"CUT AGAIN / CLEAR PATTERN")) return;
         if (take) {
             players[active].end(out);
             players[active].rewind();
@@ -267,6 +278,8 @@
             snapshot(); st.init(); edit.tone=0;
         } else if (k==Cut && shift) {
             if (track().patterns.selected+1>=Banks) { toast("LAST BANK"); return; }
+            if (populated(track().patterns.banks[track().patterns.selected+1]) &&
+                !confirmEdit(DuplicatePattern,"SHIFT CUT AGAIN / REPLACE NEXT PATTERN")) return;
             edit.clip=pattern();
             edit.patternValid=true;
             chooseBank(track().patterns.selected+1);
@@ -281,7 +294,9 @@
         }
         if (k==Drop && !shift) {
             if (edit.holding && edit.patternValid) {
-                snapshot(); pattern()=edit.clip; edit.cursor=0;
+                if (populated(pattern()) && !confirmEdit(OverwritePattern,"DROP AGAIN / REPLACE PATTERN")) return;
+                snapshot(); lanes[active].release(out); pattern()=edit.clip; edit.cursor=0;
+                toast("PATTERN PASTED");
             } else if (!edit.holding && edit.stepValid) { snapshot(); st=edit.stepClip; }
             else { toast("CLIP EMPTY"); return; }
             edit.tone=0;

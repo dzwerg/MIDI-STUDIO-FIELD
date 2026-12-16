@@ -92,9 +92,9 @@ struct ProjectSlot {
         return true;
     }
 };
-enum FileOp { SaveSong, LoadSong, NewSong, NameSong, CopySong, EraseSong, PreviousSong, FileOps };
+enum FileOp { SaveSong, LoadSong, NewSong, NameSong, CopySong, EraseSong, PreviousSong, RecoverSong, FileOps };
 inline const char* fileOp(int op) {
-    static const char* const labels[]={"SAVE","LOAD","NEW","RENAME","COPY","DELETE","PREVIOUS"};
+    static const char* const labels[]={"SAVE","LOAD","NEW","RENAME","COPY","DELETE","PREVIOUS","RECOVER"};
     return labels[op];
 }
 struct FileDesk {
@@ -108,7 +108,12 @@ struct FileDesk {
         active=Slots;
         copyName(draft,p.name);
     }
+    bool changesRam() const {
+        return op==NewSong || op==LoadSong || op==PreviousSong || op==RecoverSong;
+    }
     void open(const Project& p) {
+        op=SaveSong;
+        if (active<Slots) slot=active;
         copyName(draft,p.name);
         confirm=false; refresh=true; refreshAt=0;
         available=false;

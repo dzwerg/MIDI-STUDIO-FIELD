@@ -150,3 +150,9 @@ Synth öffnet Setup, Drum führt zurück. Der Step-Editor zeigt bis zu 16 Tonhö
 **feat: expose edit tools, chord learning and channel routing directly**
 
 EDIT TOOLS bündelt Auswahl, CC, Raster, Zoom, Zwischenablage und Verlauf. LEARN zeigt Grundton und gespeicherte Noten. MSFP v6 sichert je Form den Referenzton. MIDI öffnet immer mit Eingangs- und Ausgangskanal, Thru und Port.
+
+## 0.10.0-a5 · D3 · Projekte und Bestätigungen
+
+**feat: warn before losing edits and streamline safe saves and recovery**
+
+Freie Ziele und neue Exporte benötigen nur einen Klick. Vor Überschreiben, Löschen oder dem Verlust ungesicherter Änderungen nennt das Display die Aktion und das Ziel. RECOVER lädt die intakte Generation abseits des beschädigten Slots. Pattern und Akkordformen erhalten einen Ersetzungsschutz.

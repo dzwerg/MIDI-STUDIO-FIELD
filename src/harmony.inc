@@ -209,6 +209,13 @@
             else toast("CHORD FULL");
         }
         if (k==Lift) { chords.clip=shape; toast("CHORD COPIED"); }
-        if (k==Drop && chords.clip.count) { shape=chords.clip; chords.index=0; }
-        if (k==Cut) { shape.init(); chords.index=0; }
+        if (k==Drop) {
+            if (!chords.clip.count) { toast("COPY A SHAPE FIRST"); return; }
+            if (shape.count>1 && !confirmEdit(PasteShape,"DROP AGAIN / REPLACE SHAPE")) return;
+            shape=chords.clip; chords.index=0; toast("SHAPE PASTED");
+        }
+        if (k==Cut) {
+            if (shape.count>1 && !confirmEdit(ResetShape,"CUT AGAIN / RESET SHAPE")) return;
+            shape.init(); chords.index=0; toast("SHAPE RESET");
+        }
     }

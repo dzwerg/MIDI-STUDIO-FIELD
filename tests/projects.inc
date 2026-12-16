@@ -126,9 +126,9 @@ static void projectTests() {
     test::files.clear(); test::reads=test::writes=test::removes=0;
     start(); populate(studio.song);
     tap(20); step(0); assert(studio.page==Projects && test::textIs("PROJECTS"));
-    tap(Click+3); step(0); assert(studio.files.confirm && !test::writes);
-    step(2600); assert(!studio.files.confirm && !test::writes);
-    fileOpRun(SaveSong);
+    tap(Click+3); step(0); assert(!studio.files.confirm && test::writes==1);
+    tap(Click+3); step(0); assert(studio.files.confirm && test::writes==1);
+    step(2600); assert(!studio.files.confirm && test::writes==1);
     assert(test::writes==1 && studio.files.active==0 && test::files.count("msf01a.msf"));
     auto original=test::files["msf01a.msf"];
     studio.song.bpm=117; fileOpRun(SaveSong);

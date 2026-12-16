@@ -2,13 +2,13 @@
 
 Vor jedem Arbeitsabschnitt main prüfen. AGENTS.md und den UI-Auftrag am Ende von LASTENHEFT.md beachten.
 
-## D2 · Editor, Akkorde und Routing · 0.10.0-a4
+## D3 · Projekte und Bestätigungen · 0.10.0-a5
 
-feat: expose edit tools, chord learning and channel routing directly (auf 883aa2d). EDIT TOOLS bündelt Auswahl, CC, Raster, Zoom, Zwischenablage und Verlauf. LEARN zeigt Grundton und gespeicherte Noten. MSFP v6 sichert je Form den Referenzton. MIDI öffnet immer mit Eingangs- und Ausgangskanal, Thru und Port.
+feat: warn before losing edits and streamline safe saves and recovery (auf bb4f71f). Freie Ziele und neue Exporte benötigen nur einen Klick. Vor Überschreiben, Löschen oder dem Verlust ungesicherter Änderungen nennt das Display die Aktion und das Ziel. RECOVER lädt die intakte Generation abseits des beschädigten Slots. Pattern und Akkordformen erhalten einen Ersetzungsschutz.
 
-Host und Mido einschließlich toolTests, Übergang MSFP 4/5/6 und lokaler Sichtprüfung der Zeichenbefehle bestanden. Beide Jobs für 883aa2d waren grün. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
+Lokale Host-Suite, protectionTests und SMF-Tests mit Mido bestanden. Actions für bb4f71f erfolgreich. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
 
-**Als Nächstes** · Phase D3 · Projekte, Warnung bei ungesicherten Änderungen und eindeutige Bestätigung vor Datenverlust. Danach Anleitung und Abnahme.
+**Als Nächstes** · Abgleich der Bedienung und aller §21-Fälle vor Phase E. Dokumentation vereinheitlichen und Phase F samt experimentellem Paket abschließen.
 
 Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.
 

@@ -133,3 +133,9 @@ Mit einem Test-Take REPLACE auswählen und einmal REC drücken. Abbrechen, Timeo
 Host und Mido einschließlich toolTests, Übergang MSFP 4/5/6 und lokaler Sichtprüfung der Zeichenbefehle bestanden. Beide Jobs für 883aa2d waren grün.
 
 Im Editor ein ganzes Akkordereignis markieren, transponieren, ausschneiden, einsetzen, rückgängig machen. Eine neue Form lernen, abbrechen und danach mit Rot bestätigen. Nach Laden müssen die Notennamen stimmen. Auf Seite 7 Eingang, Kanal, Thru und Port direkt ändern.
+
+## 0.10.0-a5 · D3 · Projekte und Bestätigungen
+
+Lokale Host-Suite, protectionTests und SMF-Tests mit Mido bestanden. Actions für bb4f71f erfolgreich.
+
+Nur mit gesicherten Testdaten arbeiten. Leeren Slot einmal speichern. Einen Regler ändern, LOAD wählen, Warnung mit Drum abbrechen und Stern kontrollieren. DELETE und IMPORT ebenfalls abbrechen. Bei einem beschädigten Testslot RECOVER und anschließend COPY in einen freien Slot testen.

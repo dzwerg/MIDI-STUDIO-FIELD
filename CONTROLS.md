@@ -59,7 +59,7 @@ Im Live-Setup drehen für Kanal, Velocity, Transposition und Tempo. Klicken für
 
 Neue Projekte beginnen mit SEQ OFF und TAKES OFF. SEQ schaltet alle Patterns, Tape alle Takes. Die Spurwahl OFF, SEQ, REC oder BOTH filtert diese Freigaben zusätzlich. Die Aufnahme schaltet nach einem aufgenommenen Ereignis die Take-Wiedergabe für Play frei, sofern Tape während REC nicht von Hand umgeschaltet wurde. Die Klaviatur bleibt unabhängig spielbar.
 
-**Löschen** · Sequencer öffnen, 2 gedrückt halten und zweimal Schere drücken, um nur das aktuelle Pattern zu leeren. Im Recorder zweimal Schere leert nur den Take der ausgewählten Spur. Bestätigungszeit 1,8 Sekunden. Während der Aufnahme ist beides gesperrt.
+**Löschen** · Sequencer öffnen, 2 gedrückt halten und zweimal Schere drücken, um nur das aktuelle Pattern zu leeren. Im Recorder zweimal Schere leert nur den Take der ausgewählten Spur. Bestätigungszeit 2,5 Sekunden. Während der Aufnahme ist beides gesperrt.
 
 ## Sequencer und Transport
 
@@ -74,7 +74,7 @@ Neue Projekte beginnen mit SEQ OFF und TAKES OFF. SEQ schaltet alle Patterns, Ta
 | Jeweils drücken und drehen | Microtiming in Prozent, Wahrscheinlichkeit, Wiederholungen, Transposition |
 | Klicken | Eingabe oder Live, vorherige Note, nächste Note, nächstes Pattern. Shift + Rot klickt zurück. |
 | Synth | Lift / Drop wechseln Pattern, Timing und CC. Auf Timing Blau für Tie klicken. Auf CC Ocker für Nummer, Grau für Wert, Rot klicken für an/aus. |
-| Schere | Step leeren. Shift + Schere dupliziert ins folgende Pattern und ersetzt dessen Inhalt. |
+| Schere | Step leeren. Shift + Schere dupliziert ins folgende Pattern. Bei belegtem Ziel innerhalb von 2,5 Sekunden wiederholen oder mit Drum abbrechen. |
 | Lift / Drop | Step kopieren / einsetzen. Mit gehaltener 2 das ganze Pattern. |
 | Shift + Lift / Drop | Rückgängig / Wiederholen |
 
@@ -117,7 +117,7 @@ Pfeile scrollen eine halbe Ansicht. Klaviertasten setzen einzelne Töne am Curso
 
 ## Projects · Taste 8
 
-Transport stoppen. Blau wählt einen der 16 Speicherplätze, Ocker die Aktion, Grau eine Zeichenposition im Namen, Rot das Zeichen. Blau klicken übernimmt den Namen auf dem Speicherplatz, Ocker den Namen im Arbeitsspeicher. **Zweimal Rot klicken** bestätigt die angezeigte Aktion innerhalb von 2,5 Sekunden.
+Transport stoppen. Blau wählt einen der 16 Speicherplätze, Ocker die Aktion, Grau eine Zeichenposition im Namen, Rot das Zeichen. Blau klicken übernimmt den Namen auf dem Speicherplatz, Ocker den Namen im Arbeitsspeicher. Rot führt aus. Bei einer Warnung innerhalb von 2,5 Sekunden mit Rot bestätigen oder mit Drum abbrechen.
 
 | Aktion | Ergebnis |
 | --- | --- |
@@ -129,7 +129,7 @@ Transport stoppen. Blau wählt einen der 16 Speicherplätze, Ocker die Aktion, G
 | COPY | Aktuelles RAM-Projekt in einen freien Slot kopieren |
 | DELETE | Beide zugehörigen Dateien entfernen. Der RAM-Inhalt bleibt bestehen. |
 
-Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatische Speicherung. SAVE VERIFIED erscheint nach erfolgreichem Rücklesen. RECOVERED bedeutet, dass eine der beiden Kopien defekt ist. Bei SLOT CHANGED / RETRY zuerst den Slot erneut prüfen und die Aktion neu bestätigen. Den Ordner `midistudio` komplett sichern. Beim Rückspielen beide Dateien unter ihren ursprünglichen Namen beibehalten.
+RECOVER lädt die intakte Kopie eines beschädigten Slots und wählt COPY. Ein freies Ziel wählen. Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatische Speicherung. SAVE VERIFIED erscheint nach erfolgreichem Rücklesen. RECOVERED bedeutet, dass eine der beiden Kopien defekt ist. Bei SLOT CHANGED / RETRY zuerst den Slot erneut prüfen und die Aktion neu bestätigen. Den Ordner `midistudio` komplett sichern. Beim Rückspielen beide Dateien unter ihren ursprünglichen Namen beibehalten.
 
 ## Arpeggiator · Taste 5
 
@@ -143,7 +143,7 @@ Rot klicken, zuerst den Grundton, dann bis zu 15 weitere Töne spielen und mit R
 
 ## MIDI Files · Taste 8, Lift oder Drop
 
-Bei gestopptem Transport mit Lift oder Drop zwischen Projekten und MIDI-Dateien wechseln. Blau wählt eine .mid- oder .midi-Datei aus dem Ordner `midistudio`. Blau klicken liest das Verzeichnis neu. Ocker wählt die Aktion. **Zweimal Rot klicken** bestätigt innerhalb von 2,5 Sekunden.
+Bei gestopptem Transport mit Lift oder Drop zwischen Projekten und MIDI-Dateien wechseln. Blau wählt eine .mid- oder .midi-Datei aus dem Ordner `midistudio`. Blau klicken liest das Verzeichnis neu. Ocker wählt die Aktion. Rot klicken führt aus. Bei Datenverlust erscheint eine Warnung. Rot bestätigt innerhalb von 2,5 Sekunden, Drum bricht ab.
 
 | Aktion | Inhalt |
 | --- | --- |

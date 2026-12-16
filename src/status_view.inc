@@ -58,7 +58,7 @@
             label(9,51,toast?s->message.data:s->page==TrackList?"T1-4 SELECT   /   DRUM BACK":
                   s->page==Settings?"DRUM BACK   /   SHIFT + TURN TEMPO":
                   s->setup?"DRUM BACK   /   MIXER TRACKS":
-                  s->page==Projects?"SYNTH MIDI FILES   /   MIXER TRACKS":
+                  s->page==Projects?(s->midiFiles.visible?"DRUM PROJECTS   /   BLUE RESCAN":"SYNTH MIDI FILES   /   MIXER TRACKS"):
                   s->page==Chord?"RED LEARN   /   DRUM CANCEL":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
             label(299,51,t.arp.enabled?"ARP":"",Mint,1);
             label(325,51,t.chord.enabled?"CHORD":"",Mint,1);
