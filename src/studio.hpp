@@ -15,10 +15,12 @@ struct Studio {
     Capture capture[Tracks];
     TakePlayer players[Tracks];
     u32 recordMask;
-    u8 localNote[Tracks][Keys];
+    Performance performance[Tracks];
+    ChordEdit chords;
+    Clock preview;
+    u32 arpRandom;
     RoutingState router;
     bool inputAvailable,osAvailable;
-    Voice held[Tracks][Keys];
     u8 keyDown[Keys], active, page;
     u32 sustain, bent;
     i16 bend;
@@ -29,7 +31,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); random=0xf17e8911u; }
+    void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     bool audible(unsigned index) const {
         const Track& t = song.tracks[index];
@@ -38,10 +40,9 @@ struct Studio {
         return true;
     }
     void releaseKeyboard(int k) {
-        for (int i=0; i<Tracks; ++i) {
-            if (localNote[i][k]) record(i,0x80,localNote[i][k]-1,64);
-            localNote[i][k]=0;
-            out.off(held[i][k]);
+        for (int i=0;i<Tracks;++i) {
+            Root& root=performance[i].keys[k];
+            if (root.count) endRoot(i,root);
         }
         keyDown[k] = 0;
     }
@@ -59,7 +60,7 @@ struct Studio {
     void silence() {
         for (int k=0; k<Keys; ++k) releaseKeyboard(k);
         for (int i=0;i<Tracks;++i) { lanes[i].release(out); players[i].end(out); }
-        for (int i=0;i<Tracks;++i) router.thru[i].release(out);
+        for (int i=0;i<Tracks;++i) { router.thru[i].release(out); resetGenerators(i); }
         releasePedal();
         centre();
         out.panic();
@@ -69,11 +70,12 @@ struct Studio {
 #include "routing.inc"
 #include "roll_controls.inc"
 #include "projects.inc"
+#include "harmony.inc"
     void leave() {
         stop();
         clear(residue);
         router.learn=0;
-        help = edit.holding = false;
+        help = edit.holding = chords.learning = false;
     }
     void select(unsigned i, bool shift, unsigned mods) {
         router.learn=0;
@@ -84,6 +86,7 @@ struct Studio {
         else if (mods & 8) chooseSource(i,t.source^TakeOnly);
         else if (mods & 4) t.arm ^= 1;
         else {
+            chords.learning=false; chords.index=0;
             active=i; centre();
             edit.cursor=limit(edit.cursor,0,pattern().length-1);
             edit.tone=0;
@@ -97,18 +100,9 @@ struct Studio {
         for (int i=0;i<Tracks;++i) {
             Track& t=song.tracks[i];
             if (!t.route.plays(k,i==active) || !audible(i)) continue;
-            if (t.mode == Mono) for (int p=0; p<Keys; ++p) if (localNote[i][p]) {
-                record(i,0x80,localNote[i][p]-1,64);
-                localNote[i][p]=0;
-                out.off(held[i][p]);
-            }
-            const int base = (t.mode == Drums ? 36 : 53) + k + t.octave*12;
-            const int pitch = base + t.transpose;
-            if (base<0 || base>127 || pitch<0 || pitch>127) continue;
-            int velocity=t.velocity ? t.velocity : v;
-            localNote[i][k]=base+1;
-            record(i,0x90,base,velocity);
-            out.on(held[i][k],t.address(),pitch,velocity);
+            int base=(t.mode==Drums?36:53)+k+t.octave*12;
+            if (base<0 || base>127) continue;
+            beginRoot(i,performance[i].keys[k],base,t.velocity?t.velocity:v);
         }
     }
     void liveTurn(int enc, int delta, bool shift, unsigned mods) {
@@ -154,6 +148,8 @@ struct Studio {
             else if (page==Routing) routeTurn(k,d);
             else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
             else if (page==Projects) projectTurn(k,d);
+            else if (page==Arp) arpTurn(k,d,e.shift);
+            else if (page==Chord) chordTurn(k,d);
             else if (page==Settings) {
                 if (e.shift) song.bpm=limit(song.bpm+d,30,300);
                 else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
@@ -183,7 +179,7 @@ struct Studio {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
-        if ((sound>=0 && sound<=Editor) || sound==Routing || sound==Projects) { enter(sound); return; }
+        if (sound>=0 && sound<=Projects) { enter(sound); return; }
         if (page==Projects && k>=Click && k<Click+4) { projectAction(k); return; }
         if (e.shift && (k==Lift || k==Drop)) {
             if (page==Editor || page==Recorder) restoreRoll(k==Drop);
@@ -194,6 +190,7 @@ struct Studio {
             eraseCurrent(page==Recorder); return;
         }
         if (index >= 0) {
+            if (page==Chord && chords.learning) { learnTone(index); return; }
             if (page==Editor && !keyDown[index]) {
                 if (roll.automation) { toast("CLICK RED TO INSERT CC"); return; }
                 addRoll((t.mode==Drums?36:53)+index+t.octave*12,t.velocity?t.velocity:e.value);
@@ -213,6 +210,8 @@ struct Studio {
         }
         if (page==Editor) { rollAction(k,e.shift); return; }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);
+        if (page==Arp) { arpAction(k); return; }
+        if (page==Chord) { chordAction(k); return; }
         if (page==Routing) { routeAction(k); return; }
         if (page==Sequencer) { seqAction(k,e.shift); return; }
         if (page==Recorder) {

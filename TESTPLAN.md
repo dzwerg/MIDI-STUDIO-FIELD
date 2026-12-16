@@ -63,3 +63,7 @@ USB-Peripheriegerät mit dem Field als Host anschließen. H1 prüfen. Noten, CC,
 ## 0.6.1
 
 Bei gestopptem und nicht aufnahmebereitem Original-Tape direkte USB-Pakete und vom OS zugestellte Noten getrennt beobachten. Bei verfügbarer BLE-Verbindung nur den tatsächlich erreichbaren Empfang und die OS-Notenausgabe protokollieren. Mit identischem Kanal und Tonhöhe beide Quellen halten und nacheinander loslassen.
+
+## 0.7
+
+Je Spur eine andere Arp-Rate und Tonhöhenfolge. Mit Touch, Hold, Swing und gelernter Form aufnehmen. Über REC ohne erneute Harmonisierung abspielen. Die acht Akkordspeicher nach dem Laden vergleichen. Stop muss auch bei gehaltenen Tasten alle Generatoren freigeben.

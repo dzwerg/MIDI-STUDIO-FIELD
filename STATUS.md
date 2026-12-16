@@ -1,24 +1,24 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.6.1-a1 · experimentell
+Aktuelle Version: 0.7.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 6 · Zweiter Empfangsweg
+Aktuelle Entwicklungsphase: 7 · Arpeggiator und Chord Mode
 
-Letzter dokumentierter Commit: feat: capture OS-dispatched channel messages alongside direct USB input (auf 1714fc2)
+Letzter dokumentierter Commit: feat: add four arpeggiators and recordable chord shapes to live and step entry (auf bb125a0)
 
-Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 9 · 110248 Byte · SHA-256 6ad8fe13f01006fea6eb31d296a48a949f3f3b38f66c75015ec38053be206f68
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 10 · 127204 Byte · SHA-256 c54213c990cafc0265bfc4ca414c97ccdec740b083fdca14e3d422a9718fe6fd
 
-Letzter automatisierter Test: ASan/UBSan für Quellfilter, parallel gehaltene Noten gleicher Tonhöhe, Durchleitung im Normalbetrieb, Recorder und Projekt-Rundlauf bestanden.
+Letzter automatisierter Test: ASan/UBSan für fünf Reihenfolgen, vier unabhängige Raten, Swing, Hold, Gate, Akkordlernen, Step-Eingabe und Aufnahme generierter Noten bestanden.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Zusätzlicher Eingang für Kanalmeldungen des OS integriert, kompiliert und am Host getestet. Die OS-Kanalfilter bleiben wirksam.
+Arpeggiator und Chord Mode implementiert, kompiliert und am Host getestet. Alle neun Ansichten erreichbar.
 
 ## Fertiggestellte Funktionen
 
-Vier Spuren, Sequencer, Recorder, Editor, Projekte. USB-Gerät und Host-Busse A/B, OS-Notenausgang, Empfangsfilter ALL, USB oder OS je Spur. MSFP v3 liest ältere Projekte.
+Arpeggiator pro Spur mit fünf Reihenfolgen, vier Oktaven, Gate, Swing und Hold. Acht Formen mit je bis zu 16 Tönen, Step- und Recorder-Integration, Zuordnung externer Thru-Noten. MSFP v4 liest v1–3.
 
 ## Teilweise implementierte Funktionen
 
@@ -26,17 +26,17 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 ## Softwareseitig getestete Funktionen
 
-ASan/UBSan für Quellfilter, parallel gehaltene Noten gleicher Tonhöhe, Durchleitung im Normalbetrieb, Recorder und Projekt-Rundlauf bestanden. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+ASan/UBSan für fünf Reihenfolgen, vier unabhängige Raten, Swing, Hold, Gate, Akkordlernen, Step-Eingabe und Aufnahme generierter Noten bestanden. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.6.1-a1 liegt keine Geräteabnahme vor.
+Für 0.7.0-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.7** Arpeggiator pro Spur, Chord Mode, Step-Eingabe und Aufnahme generierter Noten. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.8** SMF 0 und 1, Datei-Auswahl, polyphoner Import, Export und Gegenprobe mit einem unabhängigen Reader. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
@@ -48,8 +48,8 @@ Portverfügbarkeit, Stille am Gerät und Zeitmessung siehe [KNOWN_ISSUES.md](KNO
 
 ## Relevante Architekturentscheidungen
 
-USB verarbeitet direkte Pakete zuerst. Der zusätzliche OS-Eingang erhält nur die verbleibenden Channel-Voice-Meldungen. Quellwege besitzen getrennte Notenfreigaben.
+Eingabetasten behalten die beim Anschlag erzeugten Noten. Generierte Noten werden vor der Spurtransposition gespeichert. Transportunabhängiger Live-Takt und positionsgenaue Aufnahme der erzeugten Pulse.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Arpeggiator und speicherbare Akkordformen mit Aufnahme der erzeugten Noten ergänzen.
+Standard-MIDI-Dateien ins Projekt importieren und Takes sowie Pattern als MIDI-Dateien exportieren.

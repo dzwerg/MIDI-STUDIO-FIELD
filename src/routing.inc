@@ -10,12 +10,14 @@
     void routeInput(int v) {
         if (recording) { toast("FINISH REC FIRST"); return; }
         router.thru[active].release(out);
+        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
         track().input=limit(v,0,Disabled);
     }
     void routeChannel(int v) {
         int ch=limit(v,0,15);
         if (ch==track().channel) return;
         router.thru[active].release(out);
+        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
         // Local and sequenced notes carry their original output address.
         if (players[active].pedals || players[active].bends) players[active].end(out);
         track().channel=ch;
@@ -23,6 +25,7 @@
     void routeThru(bool value) {
         if (value && !inputReady()) { toast("NO MIDI INPUT"); return; }
         router.thru[active].release(out);
+        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
         track().route.thru=value;
         updateProtection();
     }
@@ -76,6 +79,13 @@
                     key=t.cc[j]; t.value[j]=b; break;
                 }
             }
+            if (t.route.thru && audible(i) && (t.arp.enabled || t.chord.enabled)) {
+                if (type==0x80 || type==0x90) {
+                    incomingRoot(i,channel+16*origin,type,key,b);
+                    continue;
+                }
+                if (type==0xb0 && (key==120 || key==123)) resetGenerators(i);
+            }
             record(i,type,key,b);
             if (t.route.thru && audible(i)) router.thru[i].forward(out,t,channel+16*origin,type,key,b);
         }
@@ -109,6 +119,7 @@
             if (k==0) routePort(d>0);
             if (k==1) {
                 router.thru[active].release(out);
+                if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
                 players[active].end(out);
                 lanes[active].release(out);
                 t.bus=d>0;
@@ -135,6 +146,7 @@
             if (k==Click+1) {
                 if (recording) { toast("FINISH REC FIRST"); return; }
                 router.thru[active].release(out);
+                if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
                 router.learn=0;
                 Route& r=track().route;
                 r.inLink=(r.inLink+1)%3;

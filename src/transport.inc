@@ -7,6 +7,7 @@
             if (recording) { toast("FINISH REC FIRST"); return; }
             roll.open(track().take);
         }
+        chords.learning=false; chords.index=0;
         help=false;
         page=target;
         router.learn=0;
@@ -55,11 +56,14 @@
             Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
             players[i].play(out,song.tracks[i],audible(i) && (song.tracks[i].source&TakeOnly),positionOf(clock),rec);
         }
+        generators(position);
     }
     void start(bool resume,bool external=false) {
         if (running && resume) return;
         if (recording && !resume) finishRecord();
-        for (int i=0;i<Tracks;++i) lanes[i].release(out);
+        for (int i=0;i<Tracks;++i) {
+            lanes[i].release(out); finishPulse(i); performance[i].started=false;
+        }
         if (!resume) {
             clock.rewind(now);
             for (int i=0;i<Tracks;++i) {
@@ -78,13 +82,30 @@
     void stop(bool external=false) {
         finishRecord();
         if (running && !external && song.transportOut) out.realtime(0xfc);
-        running = recording = false;
+        running = recording = chords.learning = false;
+        preview.rewind(now);
         silence();
     }
-    void tickTo(u32 ms) {
-        if (int(ms-now)<0) return;
+    void tickTo(u32 ms,bool frame=false) {
+        if (int(ms-now)<0 || (!frame && ms==now)) return;
         now=ms;
-        if (!running) return;
+        if (!running) {
+            if (ms-preview.stamp>500) {
+                for (int i=0;i<Tracks;++i) { finishPulse(i); performance[i].started=false; }
+                preview.rewind(ms);
+            }
+            if (!song.slave) generators(preview.advance(ms,song.bpm));
+            else {
+                preview.stamp=ms;
+                if (ms-preview.lastPulse>750) {
+                    for (int i=0;i<Tracks;++i) if (performance[i].size) {
+                        resetGenerators(i);
+                        toast("CLOCK LOST");
+                    }
+                }
+            }
+            return;
+        }
         if (song.slave) {
             if (ms-clock.lastPulse>750) { stop(true); toast("CLOCK LOST"); }
             return;
@@ -101,6 +122,7 @@
         if (status==0xf8 && song.slave) {
             clock.lastPulse=now;
             if (running) { clock.position+=Pulse; playTo(clock.position); }
+            else { preview.lastPulse=now; preview.position+=Pulse; generators(preview.position); }
         } else if (song.transportIn) {
             if (status==0xfa || status==0xfb) start(status==0xfb,true);
             if (status==0xfc) stop(true);
@@ -118,6 +140,8 @@
     void clockOption(unsigned k,bool enabled) {
         if (k==0) {
             if (running) stop();
+            preview.rewind(now);
+            for (int i=0;i<Tracks;++i) { finishPulse(i); performance[i].started=false; }
             song.slave=enabled;
             if (enabled) song.clockOut=0;
         }
@@ -148,11 +172,17 @@
         int pitch=(t.mode==Drums ? 36 : 53)+k+t.octave*12;
         if (pitch<0 || pitch>127) { toast("OUT OF RANGE"); return; }
         Step& st=step();
-        int existing=st.find(pitch);
-        if (existing<0 && st.count>=Voices) { toast("STEP FULL"); return; }
+        u8 pitches[Voices];
+        int n=t.chord.expand(pitches,pitch),missing=0;
+        for (int j=0;j<n;++j) if (st.find(pitches[j])<0) ++missing;
+        if (st.count+missing>Voices) { toast("STEP FULL"); return; }
         snapshot();
-        if (existing>=0) { st.erase(existing); edit.tone=0; }
-        else edit.tone=st.put(pitch,t.velocity ? t.velocity : v);
+        edit.tone=0;
+        for (int j=0;j<n;++j) {
+            int existing=st.find(pitches[j]);
+            if (!missing) st.erase(existing);
+            else if (existing<0) edit.tone=st.put(pitches[j],t.velocity?t.velocity:v);
+        }
     }
     void seqTurn(int enc,int d,bool shift,unsigned mods) {
         Pattern& p=pattern();

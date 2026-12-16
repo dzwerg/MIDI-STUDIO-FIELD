@@ -153,7 +153,7 @@ static void frame(const Op1fFrame& f) {
         device.read = at + 1;
         studio.event(e);
     }
-    studio.tickTo(now);
+    studio.tickTo(now,true);
     studio.out.flush();
     studio.projectView();
     display.draw(f.canvas,studio);

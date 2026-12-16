@@ -102,3 +102,13 @@ Transport stoppen. Blau wählt einen der 16 Speicherplätze, Ocker die Aktion, G
 | DELETE | Beide zugehörigen Dateien entfernen. Der RAM-Inhalt bleibt bestehen. |
 
 Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatische Speicherung. SAVE VERIFIED erscheint nach erfolgreichem Rücklesen. RECOVERED bedeutet, dass eine der beiden Kopien defekt ist. Den Ordner `midistudio` komplett sichern. Beim Rückspielen beide Dateien unter ihren ursprünglichen Namen beibehalten.
+
+## Arpeggiator · Taste 5
+
+Blau klicken schaltet den Arpeggiator pro Spur, Rot klicken hält die Eingabe (Hold). Ocker klicken startet die Folge neu, Grau klicken wechselt die Reihenfolge. Drehen stellt Reihenfolge, Auflösung, 1–4 Oktaven und Gate ein. Shift + Drehen ändert Swing, BPM, Transposition und Velocity. UP/DOWN lässt die beiden Randnoten einmal erklingen. PLAYED folgt der Eingabereihenfolge. Mit Hold ersetzt die erste neue Taste nach dem Loslassen die gehaltene Gruppe. Stop beendet auch gehaltene Folgen. Im internen Takt läuft der Arpeggiator ohne Play.
+
+## Chord Mode · Taste 6
+
+Blau klicken schaltet Akkorde ein oder aus. An den Encodern Form 1–8, Stimme, Intervall und Transposition einstellen. Ocker klicken entfernt die gewählte Zusatzstimme, Grau fügt eine hinzu. Der Grundton bleibt bei 0. Lift und Drop kopieren die Form, Schere setzt auf den Grundton zurück.
+
+Rot klicken, zuerst den Grundton, dann bis zu 15 weitere Töne spielen und mit Rot speichern. Schere bricht das Lernen ab. Die Klaviatur löst die Form transponiert aus. Der Step-Editor schreibt die Einzeltöne. Wenn beide Modi aktiv sind, zerlegt der Arpeggiator den Akkord. Der Recorder erhält die erzeugten Noten, einschließlich Eingaben mit aktivem Thru. Zur polyphonen Wiedergabe POLY wählen.

@@ -2,7 +2,7 @@
 #pragma once
 #include "project.hpp"
 namespace msf {
-enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=3 };
+enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=4 };
 inline u32 getLE(const u8* b) {
     return u32(b[0])|(u32(b[1])<<8)|(u32(b[2])<<16)|(u32(b[3])<<24);
 }
@@ -120,6 +120,22 @@ struct ProjectStream {
         for (int j=0;j<Banks && ok;++j) pattern(t.patterns.banks[j]);
         if (ok) take(t.take);
     }
+    void harmony(Track& t) {
+        ArpConfig& a=t.arp;
+        byte(a.enabled,1); byte(a.order,Played); byte(a.octaves,4,1);
+        byte(a.rate,Rates-1); byte(a.gate,100,1); byte(a.swing,50); byte(a.hold,1);
+        ChordConfig& chord=t.chord;
+        byte(chord.enabled,1); byte(chord.selected,Banks-1);
+        for (int i=0;i<Banks && ok;++i) {
+            Shape& s=chord.shapes[i];
+            byte(s.count,Voices,1);
+            for (int j=0;j<s.count && ok;++j) {
+                sign(s.offset[j],-48,48);
+                if (!j && s.offset[j]) ok=false;
+                for (int k=0;k<j;++k) if (s.offset[k]==s.offset[j]) ok=false;
+            }
+        }
+    }
     void body(Project& p,const char* name,unsigned version) {
         for (int i=0;i<12;++i) {
             char c=char(number(reading?0:u8(name[i]),1,32,126));
@@ -137,6 +153,7 @@ struct ProjectStream {
             for (int i=0;i<Tracks;++i) byte(p.tracks[i].bus,1);
         }
         if (version>=3) for (int i=0;i<Tracks;++i) byte(p.tracks[i].route.inLink,2);
+        if (version>=4) for (int i=0;i<Tracks && ok;++i) harmony(p.tracks[i]);
     }
 };
 enum FileState { Missing, Valid, Damaged, Future, UnknownFile, IoError };

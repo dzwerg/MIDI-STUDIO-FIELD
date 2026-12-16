@@ -177,8 +177,9 @@ static void failures() {
 #include "projects.inc"
 #include "host.inc"
 #include "dispatch.inc"
+#include "harmony.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
-    sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests();
+    sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

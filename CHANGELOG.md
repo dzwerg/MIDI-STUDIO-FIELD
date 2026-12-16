@@ -68,3 +68,10 @@
 **feat: capture OS-dispatched channel messages alongside direct USB input**
 
 - Zusätzlicher bedingter OS-Eingang. Filter ALL/USB/OS pro Spur, Status im MIDI-Monitor und separate Freigaben gleicher Töne. Quellwahl in MSFP v3.
+
+## 2026-12-16 · 0.7.0-a1
+
+**feat: add four arpeggiators and recordable chord shapes to live and step entry**
+
+- Eigene Seiten 5 und 6 mit vier Arpeggiatoren, Akkordlernen, frei editierbaren Formen und Hold. Akkordübernahme in Steps und Aufnahme der erzeugten MIDI-Noten.
+- MSFP v4 hält Arpeggiator-Optionen und acht Akkordformen je Spur.

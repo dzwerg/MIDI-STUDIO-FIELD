@@ -52,10 +52,11 @@
         recordMask=mask;
         toast("RECORDING");
     }
-    void record(unsigned i,u8 type,u8 a,u8 b) {
+    void record(unsigned i,u8 type,u8 a,u8 b,u32 tick=~0u) {
         if (!recording || !(recordMask&(1u<<i)) || song.recMode==StepRecord) return;
         Take& take=song.tracks[i].take;
-        u32 at=positionOf(clock)-players[i].base;
+        u32 absolute=tick==~0u?positionOf(clock):tick*PerTick;
+        u32 at=absolute>=players[i].base?absolute-players[i].base:0;
         if (at>=LastTime) { finishRecord(); toast("TIME LIMIT"); return; }
         Point point={at,type,a,b,1};
         if (capture[i].write(take,point,song.quant)) {

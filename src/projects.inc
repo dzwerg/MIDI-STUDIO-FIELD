@@ -20,7 +20,7 @@
         clock.rewind(now); clear(lanes); clear(players); clear(edit);
         clear(capture); clear(router.thru); clear(out.echo);
         router.learn=router.map=0; recordMask=0; confirmClear=0;
-        roll.init(); active=0;
+        roll.init(); clear(chords); preview.rewind(now); active=0;
         updateProtection();
         copyName(files.draft,song.name);
         return true;

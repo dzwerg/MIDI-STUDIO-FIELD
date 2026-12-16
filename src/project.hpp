@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "routing.hpp"
+#include "harmony.hpp"
 namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
 enum Playback { NoSource=0, PatternOnly=1, TakeOnly=2, Together=3 };
@@ -12,6 +13,8 @@ struct Track {
     TrackPatterns patterns;
     Take take;
     Route route;
+    ArpConfig arp;
+    ChordConfig chord;
     u8 input, source, bus;
     unsigned address() const { return channel+16u*bus; }
     u8 channel, mode, velocity, gate;
@@ -21,7 +24,7 @@ struct Track {
     void init(int id) {
         clear(*this);
         patterns.init();
-        route.init();
+        route.init(); arp.init(); chord.init();
         enabled = 1;
         source = Together;
         channel = input = id;
