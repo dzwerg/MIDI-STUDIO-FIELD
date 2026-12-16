@@ -29,3 +29,7 @@ Vier verschieden lange Patterns mit gleichzeitig 16 Noten je Step, Live-Spiel un
 ## 0.2
 
 Gleichzeitig 4 × 16 Noten, Länge 1/2/3/4 und 64, Gate, Tie, versetzter Einsatz, Wahrscheinlichkeit, Wiederholungen, Automation, Undo/Redo, Weiterlauf, 24 Clock-Pulse je Viertel, Überlauf der Zeitbasis, Eingangsausfall und gemischte USB-Pakete. Am Gerät zusätzlich mit und ohne RUN4 prüfen.
+
+## 0.3
+
+Unregelmäßige Intervalle und Velocity nach Aufnahme und Wiedergabe vergleichen. Polyphonen Overdub, Replace, Quantisierung und Step-Eingabe prüfen. Vier Eingangskanäle mit CC64, Note-Off-Velocity, Pitch Bend, Programmwechsel und beiden Aftertouch-Arten. Loop-Grenze bei gehaltenem Ton, voller Take und vorzeitiges Schließen.

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "pattern.hpp"
+#include "take.hpp"
 namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
 struct Track {
     TrackPatterns patterns;
+    Take take;
+    u8 input;
     u8 channel, mode, velocity, gate;
     i8 transpose, octave;
     u8 mute, solo, arm, enabled;
@@ -13,7 +15,7 @@ struct Track {
         clear(*this);
         patterns.init();
         enabled = 1;
-        channel = id;
+        channel = input = id;
         arm = id == 0;
         gate = 80;
         static const u8 defaults[] = {74,71,1,7};
@@ -23,9 +25,11 @@ struct Track {
 struct Project {
     Track tracks[Tracks];
     u16 bpm;
+    u8 recMode,bars,quant;
     u8 clockOut,transportOut,slave,transportIn;
     void init() {
         bpm = 120;
+        recMode=Overdub; bars=4; quant=0;
         clockOut=transportOut=slave=transportIn=0;
         for (int i=0; i<Tracks; ++i) tracks[i].init(i);
     }
@@ -37,6 +41,10 @@ struct Studio {
     u32 random;
     Lane lanes[Tracks];
     PatternEdit edit;
+    Capture capture[Tracks];
+    TakePlayer players[Tracks];
+    u32 recordMask;
+    u8 localNote[Tracks][Keys];
     bool inputAvailable;
     Voice held[Tracks][Keys];
     u8 keyDown[Keys], active, page;
@@ -56,26 +64,33 @@ struct Studio {
         return true;
     }
     void releaseKeyboard(int k) {
-        for (int i=0; i<Tracks; ++i) out.off(held[i][k]);
+        for (int i=0; i<Tracks; ++i) {
+            if (localNote[i][k]) record(i,0x80,localNote[i][k]-1,64);
+            localNote[i][k]=0;
+            out.off(held[i][k]);
+        }
         keyDown[k] = 0;
     }
     void releasePedal() {
         for (int c=0; c<16; ++c) if (sustain & (1u<<c)) out.cc(c,64,0);
+        for (int i=0;i<Tracks;++i) if (sustain & (1u<<song.tracks[i].channel)) record(i,0xb0,64,0);
         sustain = 0;
     }
     void centre() {
         for (int c=0; c<16; ++c) if (bent & (1u<<c)) out.send(0xe0 | c,0,64);
+        for (int i=0;i<Tracks;++i) if (bent & (1u<<song.tracks[i].channel)) record(i,0xe0,0,64);
         bent = 0;
         bend = 0;
     }
     void silence() {
         for (int k=0; k<Keys; ++k) releaseKeyboard(k);
-        for (int i=0;i<Tracks;++i) lanes[i].release(out);
+        for (int i=0;i<Tracks;++i) { lanes[i].release(out); players[i].end(out); }
         releasePedal();
         centre();
         out.panic();
     }
 #include "transport.inc"
+#include "record.inc"
     void leave() {
         stop();
         clear(residue);
@@ -94,9 +109,18 @@ struct Studio {
         keyDown[k] = 1;
         Track& t = track();
         if (!audible(active)) return;
-        if (t.mode == Mono) for (int p=0; p<Keys; ++p) out.off(held[active][p]);
-        const int pitch = (t.mode == Drums ? 36 : 53) + k + t.transpose + t.octave*12;
-        out.on(held[active][k],t.channel,pitch,t.velocity ? t.velocity : v);
+        if (t.mode == Mono) for (int p=0; p<Keys; ++p) if (localNote[active][p]) {
+            record(active,0x80,localNote[active][p]-1,64);
+            localNote[active][p]=0;
+            out.off(held[active][p]);
+        }
+        const int base = (t.mode == Drums ? 36 : 53) + k + t.octave*12;
+        const int pitch = base + t.transpose;
+        if (base<0 || base>127 || pitch<0 || pitch>127) return;
+        int velocity=t.velocity ? t.velocity : v;
+        localNote[active][k]=base+1;
+        record(active,0x90,base,velocity);
+        out.on(held[active][k],t.channel,pitch,velocity);
     }
     void liveTurn(int enc, int delta, bool shift, unsigned mods) {
         Track& t = track();
@@ -114,16 +138,20 @@ struct Studio {
             bend = limit(bend + delta*256,-8192,8191);
             if (audible(active)) {
                 out.send(0xe0 | t.channel, (bend+8192)&127, (bend+8192)>>7);
+                record(active,0xe0,(bend+8192)&127,(bend+8192)>>7);
                 bent |= 1u << t.channel;
             }
         } else {
             t.value[enc] = limit(t.value[enc] + delta,0,127);
-            if (audible(active)) out.cc(t.channel,t.cc[enc],t.value[enc]);
+            if (audible(active)) {
+                out.cc(t.channel,t.cc[enc],t.value[enc]);
+                record(active,0xb0,t.cc[enc],t.value[enc]);
+            }
         }
     }
     void event(const Event& e) {
         tickTo(e.ms);
-        if (e.kind==Midi) { realtime(e.key); return; }
+        if (e.kind==Midi) { incoming(e.key,e.value&255,(e.value>>8)&255); return; }
         int k = e.key;
         Track& t = track();
         if (e.kind == Turn) {
@@ -133,6 +161,7 @@ struct Studio {
             residue[k] -= d*1024;
             if (!d) return;
             if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
+            else if (page==Recorder) recTurn(k,d);
             else if (page==Settings) {
                 if (e.shift) song.bpm=limit(song.bpm+d,30,300);
                 else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
@@ -143,7 +172,7 @@ struct Studio {
         int index = pitchIndex(k);
         if (e.kind == Up) {
             if (k==Seq) edit.holding=false;
-            if (index >= 0) note(index,0);
+            if (index >= 0) { bool was=keyDown[index]; note(index,0); if (was) advanceStep(); }
             if (k == Mic) releasePedal();
             if (k == Press) centre();
             return;
@@ -151,7 +180,8 @@ struct Studio {
         if (k == Help) { help = !help; return; }
         if (k == Stop) { stop(); toast("PANIC"); return; }
         if (help) return;
-        if (k==Play) { start(e.shift); return; }
+        if (k==Rec) { recordButton(e.shift); return; }
+        if (k==Play) { if (!recording) start(e.shift); return; }
         if (k==Seq) { enter(Sequencer); edit.holding=true; return; }
         if (k==Tempo) { enter(Settings); return; }
         int sound=soundIndex(k);
@@ -159,7 +189,7 @@ struct Studio {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
-        if (sound==0 || sound==1) { enter(sound); return; }
+        if (sound>=0 && sound<=2) { enter(sound); return; }
         if (e.shift && (k==Lift || k==Drop)) { restore(k==Drop); return; }
         if (index >= 0) {
             if (page==Sequencer && (!edit.through || edit.holding) && !keyDown[index])
@@ -168,9 +198,13 @@ struct Studio {
             return;
         }
         if (k>=T1 && k<=T4) { select(k-T1,e.shift,e.mods); return; }
-        if (k == Mic && audible(active)) { out.cc(t.channel,64,127); sustain |= 1u<<t.channel; }
+        if (k == Mic && audible(active)) { out.cc(t.channel,64,127); record(active,0xb0,64,127); sustain |= 1u<<t.channel; }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);
         if (page==Sequencer) { seqAction(k,e.shift); return; }
+        if (page==Recorder) {
+            if (k==Click+3 && !recording) t.arm^=1;
+            return;
+        }
         if (page==Settings) {
             if (k>=Click && k<Click+4) {
                 int n=k-Click;

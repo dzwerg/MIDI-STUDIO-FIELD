@@ -43,3 +43,9 @@ Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nic
 | Shift + Lift / Drop | Rückgängig / Wiederholen |
 
 **Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt. Mit installiertem RUN4 FIELD bleibt dessen Eingangsfilter zuständig.
+
+## Recorder · Taste 3
+
+Grau halten und T1–T4 drücken, um die Aufnahmespuren vorzuwählen. REC beginnt die Aufnahme und startet bei Bedarf den Transport. Ein zweites REC schließt den Take bei laufender Wiedergabe. Stop schließt ihn und hält an. Shift + REC wählt Overdub.
+
+Blau wählt den Modus, Ocker die Loop-Länge von 1–128 Takten, Grau die Quantisierung (FREE für Originalabstände) und Rot den Eingangskanal. Rot klicken schaltet die aktuelle Spur aufnahmebereit. **Replace ersetzt die Takes der scharfen Spuren**, Overdub ergänzt, Loop schichtet pro Durchlauf, Step öffnet den Sequencer und rückt nach dem Loslassen des Akkords weiter. Pro Spur stehen 4096 Ereignisse zur Verfügung. Events, die eine Freigabe erfordern, reservieren dafür einen zweiten Platz.

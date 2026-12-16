@@ -46,3 +46,7 @@ Die Eingabe kopiert Zeit, Wert, Taste und Modifikatoren in einen Ring mit 256 Ei
 Je Spur acht Patterns mit eigenen Längen, Auflösungen und Swing. 960 Ticks je Viertel, 40 je F8, Restakkumulator gegen Rundungsdrift. Der nächste Einsatz berücksichtigt Swing und Microtiming. Jede App-Stimme besitzt ihr Note-Off. Die Base liefert für das Master-Gate 64 Samples je Block. Ereignisse erhalten beim Eingang einen Blockzeitstempel, die Ausgabe erfolgt im Frame.
 
 Die einzige Patchstelle ist der von RUN4 v4 dokumentierte USB-Geräteparser. `marks` lässt sie bei Anwesenheit von RUN4 FIELD frei. Unbelegter Rücksprungbereich bedeutet OUTPUT ONLY. Bei eigenem Filter bleiben SysEx und fremde Kabel beim OS, außerhalb der Sitzung alle Pakete. Keine Verbindung zum RUN4-Protokoll.
+
+## Recorder ab 0.3
+
+Pro Spur 4096 sortierte Ereignisse mit Zeit, Typ und zwei Datenbytes. Pro Millisekunde kommen 2 × BPM Zeiteinheiten hinzu. Ein MIDI-Clock-Puls entspricht 5000 Einheiten. FREE bleibt unabhängig vom Pattern-Raster. Neue Overdub-Events werden im laufenden Durchlauf übersprungen. Loops schließen gehaltene Noten am Ende und öffnen sie am Anfang wieder.

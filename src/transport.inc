@@ -13,13 +13,19 @@
     void playTo(u32 position) {
         for (int i=0;i<Tracks;++i)
             lanes[i].advance(out,song.tracks[i],audible(i),position,random);
+        for (int i=0;i<Tracks;++i) {
+            Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
+            players[i].play(out,song.tracks[i],audible(i),positionOf(clock),rec);
+        }
     }
     void start(bool resume,bool external=false) {
         if (running && resume) return;
+        if (recording && !resume) finishRecord();
         for (int i=0;i<Tracks;++i) lanes[i].release(out);
         if (!resume) {
             clock.rewind(now);
             for (int i=0;i<Tracks;++i) {
+                players[i].end(out); players[i].rewind();
                 Lane& l=lanes[i];
                 l.rewind();
                 int offset=song.tracks[i].patterns.current().offset(0);
@@ -32,6 +38,7 @@
         playTo(clock.position);
     }
     void stop(bool external=false) {
+        finishRecord();
         if (running && !external && song.transportOut) out.send(0xfc);
         running = recording = false;
         silence();
@@ -45,9 +52,7 @@
             return;
         }
         if (ms-clock.stamp>500) { stop(); toast("TIMER GAP"); return; }
-        u32 previous=clock.position;
         const u32 end=clock.advance(ms,song.bpm);
-        if (end==previous) return;
         while (due(end,clock.clockAt)) {
             if (song.clockOut) out.send(0xf8);
             clock.clockAt+=Pulse;

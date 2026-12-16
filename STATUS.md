@@ -1,24 +1,24 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.2.0-a1 · experimentell
+Aktuelle Version: 0.3.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 2 · Sequencer und Transport
+Aktuelle Entwicklungsphase: 3 · Recorder
 
-Letzter dokumentierter Commit: feat: sequence four polyphonic tracks and route USB clock alongside RUN4 FIELD (auf 0ee1f6e)
+Letzter dokumentierter Commit: feat: record timestamped MIDI takes with overdub, loop and reserved note releases (auf fc3b307)
 
-Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 2 · 50 160 Byte · SHA-256 001c37aa240dc3ae0e1590f61a5fdc465c37a65b93dff4aaac1738fa81c2bdcd
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 3 · 86008 Byte · SHA-256 ea7de4ff7be472230f6309c0e08b54216668d1e8b918f2a4149470c21e12d03d
 
-Letzter automatisierter Test: g++ 13.3 ASan/UBSan erfolgreich für Controller, 4 × 16 Stimmen, unabhängige Loops, Step-Bearbeitung, Clock, Zeitüberlauf und USB-Filter.
+Letzter automatisierter Test: ASan/UBSan für Controller, Sequencer, Aufnahme, vier Eingangskanäle, 4096er-Grenze und Transpositions-Rundlauf bestanden.
 
 Letzter tatsächlicher Hardwaretest: keiner
 
 ## Zusammenfassung
 
-Implementiert, kompiliert und am Host geprüft. GitHub Actions für 0.1 einschließlich Pack-Artefakt erfolgreich.
+Recorder implementiert, kompiliert und am Host getestet. Keine Hardwareabnahme.
 
 ## Fertiggestellte Funktionen
 
-RUN4-artige Seite, Live, 4 × 8 Patterns mit 1–64 Steps und 16 Tönen, Note-Off-Besitz, Step-Editor, 12 Undo-Stufen, Transport, interne und externe Clock.
+Eigener Controller, Live, vier Sequencer und separate Takes mit Aufnahme aller geforderten Channel-Voice-Typen. FREE, Quantisierung, Replace, Overdub, Loop und Step.
 
 ## Teilweise implementierte Funktionen
 
@@ -26,7 +26,7 @@ USB-Geräterolle. Mit RUN4 funktioniert der eigene Eingangs-Hook absichtlich nic
 
 ## Softwareseitig getestete Funktionen
 
-g++ 13.3 ASan/UBSan erfolgreich für Controller, 4 × 16 Stimmen, unabhängige Loops, Step-Bearbeitung, Clock, Zeitüberlauf und USB-Filter. Nur kontrollierte Eingaben am Host und Prüfungen des Blackfin-Artefakts. Die CI-Ergebnisse des jeweiligen Commits stehen unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+ASan/UBSan für Controller, Sequencer, Aufnahme, vier Eingangskanäle, 4096er-Grenze und Transpositions-Rundlauf bestanden. Nur kontrollierte Eingaben am Host und Prüfungen des Blackfin-Artefakts. Die CI-Ergebnisse des jeweiligen Commits stehen unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
@@ -34,7 +34,7 @@ Keine. Kein Gerät verändert. Keine technische oder endgültige Abnahme erteilt
 
 ## Offene Aufgaben
 
-1. **0.3** Freier Event-Recorder und parallele Wiedergabe. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.4** Grafischer Event-Editor, Gruppenauswahl, Zwischenablage und Historie. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
@@ -46,8 +46,8 @@ Die reale Abnahme der Tasten, Stille, USB-Verbindung und Zeitmessung benötigt e
 
 ## Relevante Architekturentscheidungen
 
-960 Ticks je Viertel. Bedingter Eingangsfilter über Open-Field-Marke für RUN4. Ereignisaufzeichnung folgt separat vom Pattern-Modell.
+Zeitbasis 120000 Einheiten pro Viertel. Separate Take-Daten, keine Rundung auf Steps. Noten und Sustain reservieren ihr Ende vor der Aufnahme.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Freien MIDI-Event-Recorder mit echten Abständen, Overdub, Loop, Aufnahmeabschluss und Wiedergabe implementieren.
+Aufgezeichnete Stimmen und CC mit Auswahl und Zoom direkt im Piano Roll bearbeiten.

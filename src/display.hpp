@@ -88,6 +88,24 @@ struct Display {
         }
         label(9,159,"MIC SUSTAIN   /   SHIFT: CH  VEL  TRANSPOSE  TEMPO   /   HELP",Dim,1);
     }
+    void recorder() {
+        Project& p=s->song;
+        const char* const mode[]={"REPLACE","OVERDUB","LOOP","STEP"};
+        for (int i=0;i<Tracks;++i) {
+            Track& t=p.tracks[i];
+            int y=66+i*26;
+            b.start("T").num(i+1).ch(' ').add(s->recordMask & (1u<<i) ? "REC" : t.arm ? "ARM" : "   ");
+            label(9,y,b.data,color(i));
+            box(100,y,200,14,Panel);
+            box(100,y,(t.take.count*200)>>12,14,color(i));
+            b.start().num(t.take.count).add(" EV");
+            right(469,y,b.data,White);
+        }
+        knob(0,"MODE",0,mode[p.recMode]);
+        knob(1,"LOOP BARS",p.bars);
+        knob(2,"QUANTIZE",0,p.quant ? division(p.quant-1) : "FREE");
+        knob(3,"INPUT CH",s->track().input+1,s->inputAvailable ? 0 : "LOCAL");
+    }
 #include "sequence_view.inc"
     void help() {
         label(10,69,"MIDI STUDIO FIELD",Mint);
@@ -101,10 +119,11 @@ struct Display {
     void draw(void* canvas, Studio& studio) {
         frame = canvas;
         s = &studio;
-        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Settings ? "SETTINGS" : "LIVE PLAY");
+        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : "LIVE PLAY");
         if (s->help) help();
         else if (s->page==Sequencer) sequence();
         else if (s->page==Settings) settings();
+        else if (s->page==Recorder) recorder();
         else live();
         if (s->message.n && !due(s->now,s->toastEnd)) {
             box(8,94,464,38,Bg);

@@ -21,3 +21,9 @@
 
 - Vier Pattern-Laufwerke, polyphone Eingabe, individuelle Längen, Gate, Tie, Swing, Microtiming, Zufall, Wiederholungen und CC. Undo/Redo und Zwischenablage.
 - Master/Slave und getrennte Transport-Schalter, bedingter USB-Parser, Koexistenzregel und Tests. Die reale Abnahme bleibt offen.
+
+## 2026-12-16 · 0.3.0-a1
+
+**feat: record timestamped MIDI takes with overdub, loop and reserved note releases**
+
+- Eigene Takes mit 4096 Events je Spur, lokal und USB. Reserve für Freigaben, Loop-Grenzen, Quantisierung und Overdub. Tests für Originalabstände und Transposition.
