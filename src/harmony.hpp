@@ -16,7 +16,7 @@ struct ArpConfig {
 };
 struct Shape {
     i8 offset[Voices];
-    u8 count;
+    u8 count,reference;
     bool contains(int x) const {
         for(int i=0;i<count;++i) if (offset[i]==x) return true;
         return false;
@@ -31,7 +31,7 @@ struct Shape {
         for (int i=n+1;i<count;++i) offset[i-1]=offset[i];
         offset[--count]=0;
     }
-    void init() { count=1; offset[0]=0; }
+    void init() { clear(*this); count=1; reference=60; }
 };
 struct ChordConfig {
     Shape shapes[Banks];
@@ -59,7 +59,7 @@ struct ChordConfig {
 };
 struct ChordEdit {
     Shape draft,clip;
-    u8 root,index;
+    u8 index;
     bool learning;
 };
 struct Root {

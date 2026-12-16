@@ -37,7 +37,7 @@
         if (page==Routing) { router.tab=router.tab==Channels?Controllers:Channels; router.learn=0; return; }
         if (page==Projects) { toggleMidiFiles(); return; }
         if (page==Settings || page==TrackList) { back(); return; }
-        if (page!=Live && page!=Sequencer && page!=Recorder && page!=Arp) return;
+        if (page==Chord) { if (!chords.learning) chordAction(Click+3); else back(); return; }
         setup=!setup; section=0; clear(residue);
         message.n=0;
     }
@@ -46,6 +46,15 @@
         if (page==Sequencer) seqTurn(k,d,section==0,section==1?1u<<k:0);
         if (page==Recorder) recTurn(k,d);
         if (page==Arp) arpTurn(k,d,true);
+        if (page==Editor) {
+            if (k==0) section=limit(section+d,0,9);
+            if (k==1) {
+                if (roll.change(track().take,Transpose,d)) commitRoll(Transpose+1);
+                else toast("SELECT NOTES / CHECK RANGE");
+            }
+            if (k==2) roll.grid=limit(roll.grid+d,0,Rates-1);
+            if (k==3) roll.zoom=limit(roll.zoom+d,0,4);
+        }
     }
     bool setupAction(int k,bool shift) {
         if (page==Sequencer && !shift && (k==Lift || k==Drop)) {
@@ -70,5 +79,11 @@
             else cycleInput();
         }
         if (page==Arp && k==Click+3) back();
+        if (page==Editor) {
+            if (k==Click+3) applyTool();
+            else if (k==Click) rollAction(Click+1,false);
+            else if (k==Click+1) restoreRoll(false);
+            else restoreRoll(true);
+        }
         return true;
     }

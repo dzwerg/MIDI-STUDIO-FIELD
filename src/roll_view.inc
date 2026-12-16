@@ -16,7 +16,7 @@
         label(156,65,division(r.grid),Gold,1);
         b.start().num(4<<r.zoom).add(" STEPS");
         label(204,65,b.data,Dim,1);
-        label(283,65,e?types[(e->type>>4)&7]:r.automation?"NEW CC":"NEW NOTE",color(s->active),1);
+        label(277,65,r.automation?"CC EDIT":e?types[(e->type>>4)&7]:"NEW NOTE",color(s->active),1);
         b.start("SEL ").num(r.selected).ch('/').num(t.count);
         right(469,65,b.data,Mint,1);
         box(8,78,464,88,Panel);
@@ -61,16 +61,24 @@
             u32 pos=positionOf(s->clock)-s->players[s->active].base;
             if (pos>=first && pos<last) box(rollX(pos,first,span),77,2,90,Mint);
         }
-        knob(0,"EVENT",r.focus+1,e?0:"--");
-        knob(1,"START TICK",quotient(r.time,PerTick));
+        if (shift) {
+            knob(0,"CURSOR TICK",quotient(r.time,PerTick));
+            knob(1,"CURSOR NOTE",0,noteName(r.pitch));
+            knob(2,"TRANSPOSE",0,r.automation?"--":noteName(r.pitch));
+            knob(3,"ZOOM STEPS",4<<r.zoom);
+            return;
+        }
+        if (held&1) knob(0,"GRID",0,division(r.grid));
+        else knob(0,e && e->attack()?"NOTE / SELECT":"EVENT",r.focus+1,e?0:"--");
+        knob(1,held&2?"FINE START":"START TICK",quotient(r.time,PerTick));
         if (e && e->attack() && r.pair[r.focus]<t.count) {
             u32 len=t.points[r.pair[r.focus]].time-e->time;
-            knob(2,"LENGTH TICKS",quotient(len,PerTick),len<PerTick?"<1":0);
+            knob(2,held&4?"FINE LENGTH":"LENGTH TICKS",quotient(len,PerTick),len<PerTick?"<1":0);
             knob(3,"VELOCITY",e->b);
         } else if (e) {
             knob(2,e->type==0xb0?"CC":"DATA 1",e->a);
             int v=e->type==0xe0?(e->b<<7)+e->a-8192:e->type==0xc0||e->type==0xd0?e->a:e->b;
-            knob(3,"VALUE",v);
+            knob(3,(held&8) && e->type==0xe0?"FINE BEND":"VALUE",v);
         } else {
             knob(2,r.automation?"CC":"PITCH",r.automation?r.cc:r.pitch);
             knob(3,r.automation?"VALUE":"VELOCITY",r.automation?r.value:r.velocity);

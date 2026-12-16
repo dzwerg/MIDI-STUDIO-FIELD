@@ -2,13 +2,13 @@
 
 Vor jedem Arbeitsabschnitt main prüfen. AGENTS.md und den UI-Auftrag am Ende von LASTENHEFT.md beachten.
 
-## D1 · Live, Step, Recorder und Arp · 0.10.0-a3
+## D2 · Editor, Akkorde und Routing · 0.10.0-a4
 
-feat: separate play controls from setup and guard replace recording (auf 47164f5). Synth öffnet Setup, Drum führt zurück. Der Step-Editor zeigt bis zu 16 Tonhöhen. Pattern, Timing und CC haben eigene Seiten. Der Recorder unterscheidet automatische und manuelle Spurwahl. REPLACE fragt vor dem Ersetzen belegter Takes nach.
+feat: expose edit tools, chord learning and channel routing directly (auf 883aa2d). EDIT TOOLS bündelt Auswahl, CC, Raster, Zoom, Zwischenablage und Verlauf. LEARN zeigt Grundton und gespeicherte Noten. MSFP v6 sichert je Form den Referenzton. MIDI öffnet immer mit Eingangs- und Ausgangskanal, Thru und Port.
 
-Host, Mido, tests/setup.inc und lokale Display-Simulation erfolgreich. 47164f5 bestand die GCC- und BF707-Jobs. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
+Host und Mido einschließlich toolTests, Übergang MSFP 4/5/6 und lokaler Sichtprüfung der Zeichenbefehle bestanden. Beide Jobs für 883aa2d waren grün. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
 
-**Als Nächstes** · Phase D2 · Editorwerkzeuge, Akkorddialog und direktes MIDI-Routing. Danach Projektwarnungen, Dokumentation und Abnahme.
+**Als Nächstes** · Phase D3 · Projekte, Warnung bei ungesicherten Änderungen und eindeutige Bestätigung vor Datenverlust. Danach Anleitung und Abnahme.
 
 Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.
 

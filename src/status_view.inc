@@ -6,6 +6,7 @@
             if (s->page==Sequencer) return "SEQ SETUP";
             if (s->page==Recorder) return "REC SETUP";
             if (s->page==Arp) return "ARP SETUP";
+            if (s->page==Editor) return "EDIT TOOLS";
         }
         if (s->page==Projects && s->midiFiles.visible) return "MIDI FILES";
         return names[s->page];
@@ -58,7 +59,7 @@
                   s->page==Settings?"DRUM BACK   /   SHIFT + TURN TEMPO":
                   s->setup?"DRUM BACK   /   MIXER TRACKS":
                   s->page==Projects?"SYNTH MIDI FILES   /   MIXER TRACKS":
-                  s->page==Editor || s->page==Chord?"MIXER TRACKS   /   DRUM BACK":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
+                  s->page==Chord?"RED LEARN   /   DRUM CANCEL":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
             label(299,51,t.arp.enabled?"ARP":"",Mint,1);
             label(325,51,t.chord.enabled?"CHORD":"",Mint,1);
             label(361,51,!t.route.local?"NO KEYS":!s->audible(s->active)?"MUTED":"",Red,1);

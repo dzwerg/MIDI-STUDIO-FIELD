@@ -16,9 +16,9 @@ static void hostTests() {
     key(Mic); turn(1,1); key(Press); turn(3,1); key(Press,OP1F_UP); step(0);
     assert(delivered(test::portB,packet(0xbf,64,127)) && delivered(test::portB,packet(0xbf,71,65)));
     assert(delivered(test::portB,packet(0xef,0,66)) && delivered(test::portB,packet(0xef,0,64)));
-    tap(19); turn(1,-1); key(40,OP1F_UP); key(Mic,OP1F_UP); step(0);
+    tap(19); turn(3,-1); key(40,OP1F_UP); key(Mic,OP1F_UP); step(0);
     assert(delivered(test::portB,packet(0x8f,55,64)) && delivered(test::portB,packet(0xbf,64,0)));
-    key(39,OP1F_UP); turn(1,1); tap(Tempo); tap(Click+1); tap(Play); step(0); step(125);
+    key(39,OP1F_UP); turn(3,1); tap(Tempo); tap(Click+1); tap(Play); step(0); step(125);
     tap(Stop); shifted(Play); tap(Stop); step(0);
     for (auto dest:{&test::portA,&test::portB}) {
         assert(delivered(*dest,0xfa0f) && delivered(*dest,0xfc0f) && delivered(*dest,0xfb0f));
@@ -36,7 +36,7 @@ static void hostTests() {
     assert(delivered(test::portA,packet(0x8f,55,64)));
     test::host=3; step(); assert(delivered(test::portB,packet(0xbf,123,0)));
     test::portA.clear(); test::portB.clear();
-    tap(19); tap(T2); tap(Drop); // back to the channel tab
+    tap(19); tap(T2); // 7 always opens the channel tab
     turn(0,14); tap(Click+2); step(0);
     assert(studio.track().input==15 && studio.track().route.thru);
     const u32 batch[]={packet(0x9f,60,106),packet(0xbf,1,112),packet(0xcf,55),

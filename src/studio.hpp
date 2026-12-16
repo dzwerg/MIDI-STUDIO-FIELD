@@ -266,7 +266,7 @@ struct Studio {
         }
         if (index >= 0) {
             if (page==Chord && chords.learning) { learnTone(index); return; }
-            if (page==Editor && !keyDown[index]) {
+            if (page==Editor && !setup && !keyDown[index]) {
                 if (roll.automation) { toast("CLICK RED TO INSERT CC"); return; }
                 addRoll((t.mode==Drums?36:53)+index+t.octave*12,t.velocity?t.velocity:e.value);
             }

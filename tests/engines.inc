@@ -102,7 +102,14 @@ static void engineFiles() {
     assert(studio.song.engines==TakeOnly && studio.song.manualArm);
     DiskWorkspace& w=*workspace();
     u32 n=w.encode(studio.song,studio.song.name,0,1);
-    assert(n>HeaderSize+2);
+    assert(n>HeaderSize+2+Tracks*Banks);
+    w.data[n-1]=128;
+    putLE(w.data+20,checksum(w.data,n));
+    assert(w.decode(n,0)==Damaged);
+    n-=Tracks*Banks;
+    w.data[4]=5; putLE(w.data+8,n); putLE(w.data+20,checksum(w.data,n));
+    assert(w.decode(n,0)==Valid && w.staged.engines==TakeOnly && w.staged.manualArm);
+    assert(w.staged.tracks[0].chord.current().reference==60);
     w.data[n-2]=4;
     putLE(w.data+20,checksum(w.data,n));
     assert(w.decode(n,0)==Damaged);
@@ -112,5 +119,5 @@ static void engineFiles() {
 }
 static void engineTests() {
     controllerDefault(); globalSwitch(); pendingSteps(); independentArp(); engineFiles();
-    std::puts("PASS engines: controller start, Seq/Tape, shared notes, queues, clock, panic, MSFP 4/5");
+    std::puts("PASS engines: controller start, Seq/Tape, shared notes, queues, clock, panic, MSFP 4/5/6");
 }

@@ -2,7 +2,7 @@
 #pragma once
 #include "smf_write.hpp"
 namespace msf {
-enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=5 };
+enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=6 };
 inline u32 getLE(const u8* b) {
     return u32(b[0])|(u32(b[1])<<8)|(u32(b[2])<<16)|(u32(b[3])<<24);
 }
@@ -157,6 +157,10 @@ struct ProjectStream {
             p.engines=Together;
             p.manualArm=1;
         }
+        // Relative intervals drive playback. The reference pitch only
+        // restores the note labels shown when a chord was learned.
+        if (version>=6) for (Track& t:p.tracks)
+            for (Shape& shape:t.chord.shapes) byte(shape.reference,127);
     }
 };
 enum FileState { Missing, Valid, Damaged, Future, UnknownFile, IoError };

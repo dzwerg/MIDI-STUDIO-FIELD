@@ -35,6 +35,11 @@
                       "REPLACE ASKS BEFORE ERASING   OVERDUB ADDS NOTES   LOOP REPEATS",
                       "STEP RECORDS INTO THE PATTERN   /   FINISH RECORDING BEFORE SETUP",
                       "DRUM RETURNS TO RECORD");
+            if (s->page==Editor)
+                guide("TOOL / CLICK NOTES OR CC","TRANSPOSE / CLICK UNDO","GRID / CLICK REDO","ZOOM / CLICK APPLY",
+                      "MARK MULTIPLE NOTES OR AN ENTIRE CHORD   ALL TOGGLES THE WHOLE TAKE",
+                      "COPY, CUT AND PASTE USE THE CURRENT SELECTION OR FOCUSED EVENT",
+                      "DRUM RETURNS TO THE PIANO ROLL");
             if (s->page==Arp)
                 guide("SWING","TEMPO","TRANSPOSE","VELOCITY / CLICK BACK",
                       "TEMPO IS SHARED   /   OTHER VALUES APPLY TO THIS TRACK",
@@ -66,21 +71,28 @@
             guide("EVENT / CLICK SELECT","POSITION / CLICK CC","LENGTH / CLICK QUANTIZE","VELOCITY / CLICK ADD",
                   "SHIFT + TURN TIME, PITCH, TRANSPOSE, ZOOM   PRESS BLUE + TURN GRID",
                   "KEYS ADD NOTES   ARROWS SCROLL   LIFT COPY   SHIFT + CUT CUT   DROP PASTE",
-                  "SHIFT + LIFT UNDO   SHIFT + DROP REDO   SHIFT + RED CLICK SELECT CHORD"); break;
+                  "SYNTH TOOLS   SHIFT + LIFT UNDO   SHIFT + DROP REDO   SHIFT + RED CHORD"); break;
         case Arp:
             guide("ORDER / CLICK ON OR OFF","RATE / CLICK RESTART","OCTAVES / CLICK ORDER","GATE / CLICK HOLD",
                   "PLAY KEYS TO START   /   HOLD KEEPS NOTES AFTER RELEASE",
                   "SYNTH SETUP FOR SWING, TEMPO, TRANSPOSE AND VELOCITY",
                   "REC CAPTURES THE GENERATED NOTES   /   STOP RELEASES THEM"); break;
         case Chord:
+            if (s->chords.learning) {
+                guide("TURN LOCKED WHILE LEARNING","TURN LOCKED WHILE LEARNING","TURN LOCKED WHILE LEARNING","CLICK TO SAVE THE SHAPE",
+                      "PLAY THE ROOT FIRST AND THEN UP TO 15 MORE KEYS",
+                      "RED SAVES TO THE SELECTED SHAPE   DRUM CANCELS",
+                      "STORED NOTES ARE RELATIVE TO THE ROOT");
+                break;
+            }
             guide("SHAPE / CLICK ON OR OFF","VOICE / CLICK REMOVE","INTERVAL / CLICK ADD","TRANSPOSE / CLICK LEARN",
                   "CLICK RED   PLAY ROOT FIRST THEN OTHER NOTES   CLICK RED TO STORE",
                   "DRUM CANCELS LEARNING   LIFT COPY   DROP PASTE   CUT RESET",
                   "2 OPENS STEP ENTRY WITH THE CURRENT CHORD"); break;
         case Routing:
             if (s->router.tab==Channels)
-                guide("INPUT / CLICK LEARN","OUTPUT / CLICK INPUT SOURCE","THRU / CLICK TOGGLE","TRACK / CLICK TOGGLE",
-                      "T1-4 SELECT TRACK   LIFT OR DROP CHANGE MIDI PAGE",
+                guide("INPUT / CLICK LEARN","OUTPUT / CLICK INPUT SOURCE","THRU / CLICK TOGGLE","PORT / CLICK OUTPUT ON OR OFF",
+                      "T1-4 SELECT TRACK   RED PORT A OR B   LIFT OR DROP CHANGE MIDI PAGE",
                       "CC MAP ASSIGNS CONTROLS   KEYS SPLITS OR LAYERS   PORTS SETS SYNC",
                       "TURN OFF EXTERNAL ECHO BEFORE USING THRU");
             else if (s->router.tab==Controllers)

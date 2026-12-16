@@ -3,6 +3,7 @@
     Step& step() { return pattern().steps[edit.cursor]; }
     void enter(int target) {
         if (target==Projects) { files.open(song); midiFiles.visible=midiFiles.confirm=false; }
+        if (target==Routing) router.tab=Channels;
         if (target==Editor) {
             if (recording) { toast("FINISH REC FIRST"); return; }
             roll.open(track().take);

@@ -29,7 +29,7 @@ static void trackIsolation() {
     for (int pitch:{32,53,72,86}) for (int i=0;i<Tracks;++i)
         assert(studio.out.refs[i][pitch]==(i==3));
     key(T4); step(0);
-    studio.routeTurn(3,-1); step(0);
+    studio.routeAction(Click+3); step(0);
     assert(!studio.out.refs[3][53] && !studio.out.pedalOwners[3]);
     key(Mic,OP1F_UP); key(39,OP1F_UP); key(Stop); step(0);
     // Sources that share a channel must retain the pedal while any owner holds it.

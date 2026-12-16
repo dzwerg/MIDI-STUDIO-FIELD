@@ -49,3 +49,48 @@ static void setupTests() {
     tap(Stop); step(0);
     std::puts("PASS setup: Live, step pages, notes, arp, track following, replace protection and cancel");
 }
+
+static void toolTests() {
+    start();
+    tap(16); tap(39); tap(41); tap(Synth); step(0);
+    assert(studio.setup && test::textIs("EDIT TOOLS"));
+    expectGuide();
+    turn(0,1); tap(Click+3); step(0);
+    assert(studio.roll.selected==2);
+    turn(1,2); turn(2,1); turn(3,1); step(0);
+    Take& t=studio.track().take;
+    assert(t.points[0].a==55 && t.points[1].a==59);
+    assert(studio.roll.grid==5 && studio.roll.zoom==3);
+    tap(Click+1); step(0); assert(t.points[0].a==53);
+    tap(Click+2); step(0); assert(t.points[0].a==55);
+    turn(0,1); tap(Click+3); step(0); assert(studio.roll.selected==2);
+    turn(0,3); tap(Click+3); step(0);
+    assert(!t.count && studio.roll.clip.count==4);
+    turn(0,1); tap(Click+3); step(0); assert(t.count==4);
+    turn(0,1); tap(Click+3); step(0); assert(test::textIs("CC EDIT"));
+    tap(Drum); step(0); assert(studio.roll.automation && test::textIs("CC EDIT"));
+    start(); test::files.clear();
+    tap(18); tap(Click+3); step(0);
+    assert(test::textIs("1 PLAY ROOT")); expectGuide();
+    tap(39); tap(41); tap(28); step(0);
+    assert(test::textIs("F3") && test::textIs("A3") && test::textIs("C4") && test::textIs("3 RED SAVE"));
+    tap(Drum); step(0);
+    assert(studio.track().chord.current().reference==60 && !studio.track().chord.enabled);
+    tap(Click+3); tap(39); tap(41); tap(28); tap(Click+3); step(0);
+    assert(studio.track().chord.current().reference==53 && test::sent.empty());
+    fileOpRun(SaveSong); start(); fileOpRun(LoadSong); tap(18); step(0);
+    assert(test::textIs("F3") && test::textIs("A3") && test::textIs("C4"));
+    tap(17); tap(Click); key(39); step(0);
+    assert(studio.performance[0].sounding);
+    test::sent.clear(); tap(18); tap(Click); step(0);
+    assert(!studio.track().chord.enabled && studio.performance[0].sounding && test::sent.empty());
+    key(39,OP1F_UP); tap(Stop); step(0);
+    start();
+    tap(19); turn(0,1); turn(1,2); turn(2,1); turn(3,1); step(0);
+    assert(studio.track().input==1 && studio.track().channel==2 && studio.track().route.thru);
+    assert(studio.track().bus && test::textIs("B HOST2"));
+    expectGuide();
+    for (int i=0;i<3;++i) { tap(Drop); step(0); expectGuide(); }
+    tap(19); step(0); assert(studio.router.tab==Channels);
+    std::puts("PASS tools: edit menu, transpose, group, cut/paste, chord labels and direct MIDI routing");
+}

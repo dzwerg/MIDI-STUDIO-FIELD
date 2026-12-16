@@ -26,23 +26,39 @@
         ChordConfig& chord=s->track().chord;
         const Shape& shape=s->chords.learning?s->chords.draft:chord.current();
         int cur=s->chords.index<shape.count?s->chords.index:0;
-        label(10,68,s->chords.learning?"LEARN":chord.enabled?"ON":"OFF",chord.enabled?Mint:Gold);
-        label(100,68,s->chords.learning?"PLAY ROOT, THEN INTERVALS":"INTERVALS FROM ROOT",White);
-        b.start().num(shape.count).add("/16");
-        right(469,68,b.data,Gray);
+        const bool learning=s->chords.learning;
+        if (learning) {
+            label(10,68,"LEARN",Red);
+            label(88,68,!shape.count?"1 PLAY ROOT":"2 ADD NOTES",Gold);
+            if (shape.count) label(262,68,"3 RED SAVE",Mint);
+        } else {
+            label(10,68,chord.enabled?"ON":"OFF",chord.enabled?Mint:Dim);
+            label(82,68,b.start("SHAPE ").num(chord.selected+1).data,Blue);
+            label(227,68,"RED LEARN",Red);
+        }
+        right(469,68,b.start().num(shape.count).add("/16").data,Gray);
         for (int i=0;i<Voices;++i) {
-            int x=9+(i&7)*58,y=92+(i>>3)*31;
-            bool lit=i==cur && i<shape.count && !s->chords.learning;
-            box(x,y,55,28,lit?color(s->active):Panel);
+            int x=9+(i&7)*58,y=88+(i>>3)*33;
+            bool lit=i==cur && i<shape.count && !learning;
+            box(x,y,55,31,lit?Gold:Panel);
             if (i<shape.count) {
+                int pitch=shape.reference+shape.offset[i];
+                label(x+4,y+3,pitch>=0 && pitch<=127?noteName(pitch):"--",lit?Bg:White);
                 b.start(shape.offset[i]>0?"+":"").num(shape.offset[i]);
-                label(x+7,y+7,b.data,lit?Bg:White);
+                label(x+5,y+21,i?b.data:"ROOT",lit?Bg:Dim,1);
             }
         }
-        label(10,158,s->chords.learning?"CLICK RED  STORE SHAPE      CUT  CANCEL":
-              "CLICK  ON/OFF   REMOVE   ADD   LEARN      LIFT/DROP  COPY/PASTE",Dim,1);
-        knob(0,"SHAPE",chord.selected+1);
-        knob(1,"VOICE",cur+1);
-        knob(2,"SEMITONES",shape.count?shape.offset[cur]:0);
-        knob(3,"TRANSPOSE",s->track().transpose);
+        if (learning) {
+            label(10,158,"NOTES ARE STORED RELATIVE TO THE FIRST KEY    /    DRUM CANCEL",Dim,1);
+            knob(0,"LEARN",0,"KEYS");
+            knob(1,"ROOT",0,shape.count?noteName(shape.reference):"--");
+            knob(2,"NOTES",shape.count);
+            knob(3,"CLICK",0,shape.count?"STORE":"WAIT");
+        } else {
+            label(10,158,"CLICK   ON/OFF          REMOVE VOICE     ADD VOICE       LEARN",Dim,1);
+            knob(0,"SHAPE",chord.selected+1);
+            knob(1,"VOICE",cur+1);
+            knob(2,"SEMITONES",shape.offset[cur]);
+            knob(3,"TRANSPOSE",s->track().transpose);
+        }
     }

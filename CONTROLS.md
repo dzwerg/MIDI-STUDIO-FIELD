@@ -17,7 +17,7 @@
 
 Synth öffnet auf LIVE, SEQ, REC und ARP das Setup. Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Seite.
 
-## Bedienung ab 0.10.0-a3
+## Bedienung ab 0.10.0-a4
 
 **Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen.
 
@@ -92,7 +92,7 @@ Lift und Drop wechseln die vier Ansichten. T1–T4 wählen die Spur. Die vier We
 
 | Ansicht | Blau | Ocker | Grau | Rot |
 | --- | --- | --- | --- | --- |
-| CHANNEL | Eingang 1–16, OMNI, OFF. Klick lernt den nächsten Kanal. | Ausgang 1–16. Klick wählt ALL, USB oder OS als Eingangsquelle. | Thru an/aus | Spurausgabe an/aus |
+| CHANNEL | Eingang 1–16, OMNI, OFF. Klick lernt den nächsten Kanal. | Ausgang 1–16. Klick wählt ALL, USB oder OS als Eingangsquelle. | Thru an/aus | Port A/B drehen, Spurausgabe per Klick schalten |
 | CC MAP | Regler wählen | Eingangs-CC oder OFF | Ziel-CC | Wert senden |
 | KEYS | Lokale Klaviatur | Layer auch bei anderer gewählter Spur | Erste Taste | Letzte Taste |
 | PORTS | USB oder OS NOTES | Spur auf A oder B | Clock und Transport nach A, B oder A+B | Klick löscht Zähler |
@@ -103,7 +103,7 @@ Lift und Drop wechseln die vier Ansichten. T1–T4 wählen die Spur. Die vier We
 
 ## Piano Roll · Taste 4
 
-Nach dem Schließen der Aufnahme die Spur wählen. Gold zeigt den Cursor, Grün den laufenden Transport. Weiß kennzeichnet den aktuellen Eintrag, markierte Noten tragen einen roten Rand. Ohne Markierung wirkt die Bearbeitung auf den aktuellen Eintrag.
+Nach dem Schließen der Aufnahme die Spur wählen. Synth öffnet EDIT TOOLS. Blau wählt eines von zehn Werkzeugen. Rot klicken führt es aus. Ocker transponiert, Grau ändert das Raster und Rot den Zoom. Blau klicken wechselt zwischen Noten und CC. Ocker und Grau klicken für Undo und Redo. Drum führt zurück. Gold zeigt den Cursor, Grün den laufenden Transport. Weiß kennzeichnet den aktuellen Eintrag, markierte Noten tragen einen roten Rand. Ohne Markierung wirkt die Bearbeitung auf den aktuellen Eintrag.
 
 | Geste | Blau | Ocker | Grau | Rot |
 | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ Blau klicken schaltet den Arpeggiator pro Spur, Rot klicken hält die Eingabe (H
 
 ## Chord Mode · Taste 6
 
-Blau klicken schaltet Akkorde ein oder aus. An den Encodern Form 1–8, Stimme, Intervall und Transposition einstellen. Ocker klicken entfernt die gewählte Zusatzstimme, Grau fügt eine hinzu. Der Grundton bleibt bei 0. Lift und Drop kopieren die Form, Schere setzt auf den Grundton zurück.
+Blau klicken schaltet Akkorde ein oder aus. Rot klicken, Grundton und weitere Tasten spielen, erneut Rot zum Speichern oder Drum zum Abbrechen. Die Form bleibt relativ zum Grundton. MSFP v6 merkt sich die angezeigten Notennamen. Ältere Dateien zeigen die Intervalle ab C4. An den Encodern Form 1–8, Stimme, Intervall und Transposition einstellen. Ocker klicken entfernt die gewählte Zusatzstimme, Grau fügt eine hinzu. Der Grundton bleibt bei 0. Lift und Drop kopieren die Form, Schere setzt auf den Grundton zurück.
 
 Rot klicken, zuerst den Grundton, dann bis zu 15 weitere Töne spielen und mit Rot speichern. Schere bricht das Lernen ab. Die Klaviatur löst die Form transponiert aus. Der Step-Editor schreibt die Einzeltöne. Wenn beide Modi aktiv sind, zerlegt der Arpeggiator den Akkord. Der Recorder erhält die erzeugten Noten, einschließlich Eingaben mit aktivem Thru. Zur polyphonen Wiedergabe POLY wählen.
 

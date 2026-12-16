@@ -127,3 +127,9 @@ Am Field alle acht Bereiche mit laufendem Take öffnen. Kanal, Port, Arm, beide 
 Host, Mido, tests/setup.inc und lokale Display-Simulation erfolgreich. 47164f5 bestand die GCC- und BF707-Jobs.
 
 Mit einem Test-Take REPLACE auswählen und einmal REC drücken. Abbrechen, Timeout und danach Bestätigung prüfen. Am Gerät 16 Tonhöhen im Step, Encoderbeschriftung mit Shift, CC-Eingabe, Tie und das Ausbleiben eines zusätzlichen Klicks nach gedrücktem Drehen prüfen.
+
+## 0.10.0-a4 · D2 · Editor, Akkorde und Routing
+
+Host und Mido einschließlich toolTests, Übergang MSFP 4/5/6 und lokaler Sichtprüfung der Zeichenbefehle bestanden. Beide Jobs für 883aa2d waren grün.
+
+Im Editor ein ganzes Akkordereignis markieren, transponieren, ausschneiden, einsetzen, rückgängig machen. Eine neue Form lernen, abbrechen und danach mit Rot bestätigen. Nach Laden müssen die Notennamen stimmen. Auf Seite 7 Eingang, Kanal, Thru und Port direkt ändern.

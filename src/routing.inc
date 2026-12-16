@@ -109,11 +109,7 @@
             if (k==0) routeInput(t.input+d);
             if (k==1) routeChannel(t.channel+d);
             if (k==2) routeThru(d>0);
-            if (k==3) {
-                const u32 before=audibleMask();
-                t.enabled=d>0;
-                updateAudible(before);
-            }
+            if (k==3) routeBus(d>0);
         } else if (router.tab==Controllers) {
             if (k==0) router.map=limit(router.map+d,0,3);
             int i=router.map;
@@ -165,7 +161,11 @@
                 cycleInput();
             }
             if (k==Click+2) routeThru(!track().route.thru);
-            if (k==Click+3) routeTurn(3,track().enabled?-1:1);
+            if (k==Click+3) {
+                const u32 before=audibleMask();
+                track().enabled^=1;
+                updateAudible(before);
+            }
         } else if (router.tab==Controllers) {
             if (!inputReady()) { toast("NO MIDI INPUT"); return; }
             router.map=k-Click;

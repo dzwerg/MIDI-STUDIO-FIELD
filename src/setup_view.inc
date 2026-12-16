@@ -85,6 +85,24 @@
             knob(1,"LOOP BARS",p.bars);
             knob(2,"QUANTIZE",0,p.quant ? division(p.quant-1) : "FREE");
             inputKnob(3);
+        } else if (s->page==Editor) {
+            PianoRoll& r=s->roll;
+            const char* const names[]={"MARK","CHORD","ALL","QUANTIZE","COPY","CUT","PASTE",
+                                       r.automation?"NOTES":"CC VIEW","UNDO","REDO"};
+            label(10,66,r.automation?"CC EDIT":"NOTE EDIT",Mint,1);
+            label(125,66,b.start().num(r.selected).add(" SELECTED").data,Dim,1);
+            right(468,66,"BLUE CHOOSE   RED CLICK RUN",Red,1);
+            for (int i=0;i<10;++i) {
+                int x=9+(i%5)*93, y=82+(i/5)*31;
+                bool selected=s->section==i;
+                box(x,y,90,27,selected?Blue:Panel);
+                label(x+6,y+10,names[i],selected?Bg:White,1);
+            }
+            label(10,152,"CLICK   NOTES / CC      UNDO             REDO             APPLY",Dim,1);
+            knob(0,"TOOL",0,names[s->section]);
+            knob(1,"TRANSPOSE",0,r.automation?"--":noteName(r.pitch));
+            knob(2,"GRID",0,division(r.grid));
+            knob(3,"ZOOM STEPS / RUN",4<<r.zoom);
         } else if (s->page==Arp) {
             label(10,76,"ARPEGGIATOR TIMING",Mint);
             label(10,108,"TEMPO APPLIES TO ALL TRACKS");

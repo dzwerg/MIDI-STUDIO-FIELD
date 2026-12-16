@@ -146,15 +146,22 @@
         }
     }
     void toggleChord() {
-        resetGenerators(active);
-        router.thru[active].release(out);
+        // The arpeggiator owns its running pulse and held keys. Chord
+        // changes affect its next input without clearing that performance.
+        if (!track().arp.enabled) {
+            for (InputRoot& r:performance[active].external) if (r.depth) {
+                endRoot(active,r.root);
+                r.depth=0;
+            }
+            router.thru[active].release(out);
+        }
         track().chord.enabled^=1;
     }
     void learnTone(int k) {
         int base=(track().mode==Drums?36:53)+k+track().octave*12;
         if (base<0 || base>127) { toast("OUT OF RANGE"); return; }
-        if (!chords.draft.count) { chords.root=base; chords.draft.init(); }
-        else if (!chords.draft.append(base-chords.root)) toast("DUPLICATE / LIMIT");
+        if (!chords.draft.count) { chords.draft.init(); chords.draft.reference=base; }
+        else if (!chords.draft.append(base-chords.draft.reference)) toast("DUPLICATE / LIMIT");
     }
     void chordTurn(int k,int d) {
         if (chords.learning) return;
@@ -167,9 +174,11 @@
         if (k==1) chords.index=limit(chords.index+d,0,shape.count-1);
         if (k==2 && chords.index && chords.index<shape.count) {
             int pitch=limit(shape.offset[chords.index]+d,-48,48);
-            if (!shape.contains(pitch)) shape.offset[chords.index]=pitch;
+            if (shape.contains(pitch)) toast("NOTE ALREADY PRESENT");
+            else shape.offset[chords.index]=pitch;
         }
         if (k==3) track().transpose=limit(track().transpose+d,-48,48);
+        if (k==2 && !chords.index) toast("ROOT IS FIXED");
     }
     void chordAction(int k) {
         ChordConfig& chord=track().chord;
@@ -179,22 +188,25 @@
                 chords.draft.count=0;
                 chords.learning=true;
             } else {
-                if (chords.draft.count) {
-                    shape=chords.draft;
-                    if (!chord.enabled) toggleChord();
-                    toast("CHORD STORED");
-                }
+                if (!chords.draft.count) { toast("PLAY THE ROOT FIRST"); return; }
+                shape=chords.draft;
+                if (!chord.enabled) toggleChord();
+                toast("CHORD STORED");
                 chords.learning=false; chords.index=0;
             }
             return;
         }
         if (chords.learning) { if (k==Cut) chords.learning=false; return; }
         if (k==Click) toggleChord();
-        if (k==Click+1) { shape.erase(chords.index); chords.index=0; }
+        if (k==Click+1) {
+            if (!chords.index) { toast("ROOT IS FIXED"); return; }
+            shape.erase(chords.index); chords.index=0;
+        }
         if (k==Click+2) {
             int next=1;
             while (next<48 && shape.contains(next)) ++next;
             if (shape.append(next)) chords.index=shape.count-1;
+            else toast("CHORD FULL");
         }
         if (k==Lift) { chords.clip=shape; toast("CHORD COPIED"); }
         if (k==Drop && chords.clip.count) { shape=chords.clip; chords.index=0; }

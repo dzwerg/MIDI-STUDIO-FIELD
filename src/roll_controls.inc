@@ -41,7 +41,7 @@
             if (roll.automation && k==2) roll.cc=limit(roll.cc+d,0,119);
             if (roll.automation && k==3) roll.value=limit(roll.value+d,0,127);
             if (!roll.automation && k==3) roll.velocity=limit(roll.velocity+d,1,127);
-            if (!roll.automation && shift && k==2) roll.pitch=limit(roll.pitch+d,0,127);
+            if (!roll.automation && k==2) roll.pitch=limit(roll.pitch+d,0,127);
         } else {
             const int action=shift?Transpose:k==1?MoveTime:k==2?ChangeLength:ChangeValue;
             if (roll.change(t,action,d,fine)) commitRoll(action+1);
@@ -83,5 +83,20 @@
             if (!roll.paste(t)) { toast(roll.clip.count?"NO ROOM / END OF TAKE":"CLIP EMPTY"); return; }
             commitRoll();
             toast("PASTED");
+        }
+    }
+
+    void applyTool() {
+        switch (section) {
+        case 0: rollAction(Click,false); break;
+        case 1: rollAction(Click+3,true); break;
+        case 2: rollAction(Click,true); break;
+        case 3: rollAction(Click+2,false); break;
+        case 4: rollAction(Lift,false); break;
+        case 5: rollAction(Cut,true); break;
+        case 6: rollAction(Drop,false); break;
+        case 7: rollAction(Click+1,false); break;
+        case 8: restoreRoll(false); break;
+        case 9: restoreRoll(true); break;
         }
     }

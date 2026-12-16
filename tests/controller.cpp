@@ -189,6 +189,6 @@ static void failures() {
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
     sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests(); smfTests();
-    trackIsolation(); fourTrackLoad(); engineTests(); navigationTests(); setupTests();
+    trackIsolation(); fourTrackLoad(); engineTests(); navigationTests(); setupTests(); toolTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

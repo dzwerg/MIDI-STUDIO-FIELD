@@ -144,3 +144,9 @@ Ubuntu-GCC beanstandete eine Typmischung im Farbwert für den Mixer. Korrektur o
 **feat: separate play controls from setup and guard replace recording**
 
 Synth öffnet Setup, Drum führt zurück. Der Step-Editor zeigt bis zu 16 Tonhöhen. Pattern, Timing und CC haben eigene Seiten. Der Recorder unterscheidet automatische und manuelle Spurwahl. REPLACE fragt vor dem Ersetzen belegter Takes nach.
+
+## 0.10.0-a4 · D2 · Editor, Akkorde und Routing
+
+**feat: expose edit tools, chord learning and channel routing directly**
+
+EDIT TOOLS bündelt Auswahl, CC, Raster, Zoom, Zwischenablage und Verlauf. LEARN zeigt Grundton und gespeicherte Noten. MSFP v6 sichert je Form den Referenzton. MIDI öffnet immer mit Eingangs- und Ausgangskanal, Thru und Port.

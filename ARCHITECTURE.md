@@ -72,3 +72,7 @@ Die [OS-Dispatcher-Schnittstelle](https://github.com/atticusmas/op1emu/blob/e699
 ## 0.10 · Globale Wiedergabe
 
 MSFP v5 hängt zwei Bytes an den v4-Inhalt an. engines enthält Bit 0 für Patterns und Bit 1 für Takes. manualArm aktiviert die gespeicherten Arm-Bits. Andernfalls folgt die Aufnahme der ausgewählten Spur. Bei v1–4 gelten 3 und 1. Keine Änderung der Profile oder der USB-Wörter. In der lokalen Queue liegen separate Herkunftsbytes für ausstehende Sequencer- und Take-Pakete. Beim Abschalten werden nur zurückgehaltene Daten vor der Übergabe an den Treiber entfernt. Eine Note bleibt bestehen, solange eine weitere Stimme sie beansprucht. Bereits dem OS übergebene Pakete kann das Pack nicht zurückziehen.
+
+## 0.10 · Akkordanzeige
+
+MSFP v6 ergänzt nach dem v5-Inhalt 32 Referenztöne als einzelne Bytes, nach Spur und Form sortiert. Erlaubt sind 0 bis 127. Für v1 bis v5 gilt C4 als Referenz. Die hörbare Form bleibt relativ zur gespielten Taste.

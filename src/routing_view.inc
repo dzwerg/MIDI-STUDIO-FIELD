@@ -29,12 +29,13 @@
         if (rt.tab==Channels) {
             label(10,94,r.inLink==1?"USB IN":r.inLink==2?"OS IN":"ALL IN",s->inputReady()?Blue:Red);
             label(165,94,r.thru?"THRU ON":"THRU OFF",r.thru?Mint:Dim);
-            label(351,94,"MIDI OUT",Red);
-            label(10,123,rt.learn?"PLAY MIDI TO LEARN CHANNEL":"BLUE LEARN / OCHRE INPUT",Gold);
+            right(468,94,t.enabled?"OUT ON":"OUT OFF",t.enabled?Mint:Red);
+            label(10,123,rt.learn?"PLAY MIDI TO LEARN CHANNEL":"CLICK  LEARN / SOURCE / THRU / OUTPUT",Gold,1);
+            label(10,137,"TURN RED FOR PORT A OR B    /    LIFT FOR SYSTEM AND SYNC",Dim,1);
             inputKnob(0);
             knob(1,"OUTPUT CH",t.channel+1);
             knob(2,"THRU",0,r.thru?"ON":"OFF");
-            knob(3,"OUTPUT",0,t.enabled?"ON":"OFF");
+            knob(3,"PORT / OUTPUT",0,t.bus?"B HOST2":s->out.field?"OS NOTES":s->out.link==Host1?"A HOST1":"A USB");
         } else if (rt.tab==Controllers) {
             for (int i=0;i<4;++i) {
                 int x=8+i*117;

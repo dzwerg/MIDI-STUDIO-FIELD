@@ -56,7 +56,7 @@ static void routingTests() {
     test::field=false; step(); assert(studio.out.pending);
     test::field=true; step();
     assert(test::native.size()==2 && test::native[1]==0x8f3540);
-    key(40); step(); key(19); key(Click); step();
+    key(40); step(); key(19); key(Lift); key(Click); step();
     assert(!studio.out.field && !studio.out.online && test::native.back()==0x8f3740);
     start();
     test::field=true; key(39); step(); test::usb=false; step();
