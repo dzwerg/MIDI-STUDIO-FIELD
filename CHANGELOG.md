@@ -75,3 +75,10 @@
 
 - Eigene Seiten 5 und 6 mit vier Arpeggiatoren, Akkordlernen, frei editierbaren Formen und Hold. Akkordübernahme in Steps und Aufnahme der erzeugten MIDI-Noten.
 - MSFP v4 hält Arpeggiator-Optionen und acht Akkordformen je Spur.
+
+## 2026-12-16 · 0.8.0-a1
+
+**feat: import and render standard MIDI files with independent interoperability tests**
+
+- MIDI Files in Projects mit vollständigem SMF-Import oder gezieltem Kanalimport als Take. SMF 0/1 für Takes, Pattern oder Mix.
+- Unabhängige Interoperabilitätstests mit Mido im Ubuntu-Job.

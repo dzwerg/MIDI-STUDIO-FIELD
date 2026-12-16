@@ -1,5 +1,8 @@
     void projectView() {
-        if (page==Projects) files.preview(now,running);
+        if (page!=Projects) return;
+        if (midiFiles.visible) {
+            if (midiFiles.confirm && due(now,midiFiles.until)) midiFiles.confirm=false;
+        } else files.preview(now,running);
     }
     void projectTurn(int k,int d) {
         u8 before=files.slot;

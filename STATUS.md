@@ -1,24 +1,24 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.7.0-a1 · experimentell
+Aktuelle Version: 0.8.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 7 · Arpeggiator und Chord Mode
+Aktuelle Entwicklungsphase: 8 · Standard-MIDI-Dateien
 
-Letzter dokumentierter Commit: feat: add four arpeggiators and recordable chord shapes to live and step entry (auf bb125a0)
+Letzter dokumentierter Commit: feat: import and render standard MIDI files with independent interoperability tests (auf 278f707)
 
-Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 10 · 127204 Byte · SHA-256 c54213c990cafc0265bfc4ca414c97ccdec740b083fdca14e3d422a9718fe6fd
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 11 · 144828 Byte · SHA-256 7d8bf3a09ea6b11a02dbdf10d99be9556ef902ca03bf3b9473d125e95892325f
 
-Letzter automatisierter Test: ASan/UBSan für fünf Reihenfolgen, vier unabhängige Raten, Swing, Hold, Gate, Akkordlernen, Step-Eingabe und Aufnahme generierter Noten bestanden.
+Letzter automatisierter Test: ASan/UBSan für SMF 0/1, PPQN, SMPTE, Running Status, Tempowechsel, beschädigte Dateien und vierstimmigen Mix bestanden. Mido bestätigt Ereignisbytes und Zeiten für zwei Kanäle und zwei Tempi in beiden Exportformaten.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Arpeggiator und Chord Mode implementiert, kompiliert und am Host getestet. Alle neun Ansichten erreichbar.
+Dateiaustausch im Projektmenü implementiert, für den BF707 kompiliert und am Host geprüft.
 
 ## Fertiggestellte Funktionen
 
-Arpeggiator pro Spur mit fünf Reihenfolgen, vier Oktaven, Gate, Swing und Hold. Acht Formen mit je bis zu 16 Tönen, Step- und Recorder-Integration, Zuordnung externer Thru-Noten. MSFP v4 liest v1–3.
+Vier Spuren mit getrennten Quellen, Live Play, Step, Recorder, Piano Roll, Arpeggiator, Chord Mode, Routing, Projekte und SMF-Import/-Export.
 
 ## Teilweise implementierte Funktionen
 
@@ -26,17 +26,17 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 ## Softwareseitig getestete Funktionen
 
-ASan/UBSan für fünf Reihenfolgen, vier unabhängige Raten, Swing, Hold, Gate, Akkordlernen, Step-Eingabe und Aufnahme generierter Noten bestanden. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+ASan/UBSan für SMF 0/1, PPQN, SMPTE, Running Status, Tempowechsel, beschädigte Dateien und vierstimmigen Mix bestanden. Mido bestätigt Ereignisbytes und Zeiten für zwei Kanäle und zwei Tempi in beiden Exportformaten. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.7.0-a1 liegt keine Geräteabnahme vor.
+Für 0.8.0-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.8** SMF 0 und 1, Datei-Auswahl, polyphoner Import, Export und Gegenprobe mit einem unabhängigen Reader. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.9** Vier-Spur-Lasttests, Notenfreigabe, Timing, Bedienung und Datensicherheit. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
@@ -48,8 +48,8 @@ Portverfügbarkeit, Stille am Gerät und Zeitmessung siehe [KNOWN_ISSUES.md](KNO
 
 ## Relevante Architekturentscheidungen
 
-Eingabetasten behalten die beim Anschlag erzeugten Noten. Generierte Noten werden vor der Spurtransposition gespeichert. Transportunabhängiger Live-Takt und positionsgenaue Aufnahme der erzeugten Pulse.
+Import zunächst im Arbeitsbereich. Export rendert über eigene Stimmen und Queues. Dateinamen werden vor dem Schreiben auf Existenz geprüft und neue Dateien per CRC zurückgelesen.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Standard-MIDI-Dateien ins Projekt importieren und Takes sowie Pattern als MIDI-Dateien exportieren.
+Unter Last gleichzeitige Wiedergabe, Aufnahme, Bearbeitung, Synchronisation und Freigabe auf vier Spuren prüfen und stabilisieren.

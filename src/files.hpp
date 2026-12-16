@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "project.hpp"
+#include "smf_write.hpp"
 namespace msf {
 enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=4 };
 inline u32 getLE(const u8* b) {
@@ -9,22 +9,18 @@ inline u32 getLE(const u8* b) {
 inline void putLE(u8* b,u32 word) {
     b[0]=word; b[1]=word>>8; b[2]=word>>16; b[3]=word>>24;
 }
-inline u32 checksum(const u8* b,u32 n) {
+inline u32 checksum(const u8* b,u32 n,bool header=true) {
     // Reflected CRC-32, treating the checksum field itself as zero.
     static const u32 table[]={0x00000000,0x1db71064,0x3b6e20c8,0x26d930ac,
         0x76dc4190,0x6b6b51f4,0x4db26158,0x5005713c,0xedb88320,0xf00f9344,0xd6d6a3e8,
         0xcb61b38c,0x9b64c2b0,0x86d3d2d4,0xa00ae278,0xbdbdf21c};
     u32 crc=~0u;
     for (unsigned i=0;i<n;++i) {
-        if (i<20 || i>=24) crc^=b[i];
+        if (!header || i<20 || i>=24) crc^=b[i];
         crc=(crc>>4)^table[crc&15];
         crc=(crc>>4)^table[crc&15];
     }
     return ~crc;
-}
-inline void copyName(char* dest,const char* src) {
-    for (int i=0;i<12;++i) dest[i]=src[i];
-    dest[12]=0;
 }
 inline bool printable(char c) { return c>=32 && c<=126; }
 // Symmetric, little-endian, explicitly bounded. No struct padding or pointers.
@@ -161,6 +157,9 @@ struct DiskWorkspace {
     u8 data[MaxFile];
     Project staged;
     ProjectStream stream;
+    MidiRender renderer;
+    MidiWriter writer;
+    MidiReader reader;
     u32 encode(Project& p,const char* name,unsigned slot,u32 generation) {
         stream.bytes=data; stream.at=HeaderSize; stream.end=MaxFile;
         stream.reading=false; stream.ok=true;

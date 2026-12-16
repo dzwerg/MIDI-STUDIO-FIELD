@@ -40,8 +40,11 @@ Der erste Aufruf erzeugt zwei frische Objektverzeichnisse, prüft die Relokation
 Unter Ubuntu 24.04 mit g++ 13 und Python 3 die Host-Tests ausführen.
 
 ```sh
-python3 -I tools/test.py --sanitize
+python3 -m pip install --only-binary=:all: --require-hashes --target .deps/test -r tools/midi-tests.txt
+python3 -I tools/test.py --sanitize --midi-deps .deps/test
 ```
+
+Mido erzeugt und liest austauschbare MIDI-Testdateien. Ohne `--midi-deps` läuft nur die C++-Suite. Das Pack verwendet keine Python-Bibliothek.
 
 ## GitHub Actions
 

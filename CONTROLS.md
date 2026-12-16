@@ -112,3 +112,16 @@ Blau klicken schaltet den Arpeggiator pro Spur, Rot klicken hält die Eingabe (H
 Blau klicken schaltet Akkorde ein oder aus. An den Encodern Form 1–8, Stimme, Intervall und Transposition einstellen. Ocker klicken entfernt die gewählte Zusatzstimme, Grau fügt eine hinzu. Der Grundton bleibt bei 0. Lift und Drop kopieren die Form, Schere setzt auf den Grundton zurück.
 
 Rot klicken, zuerst den Grundton, dann bis zu 15 weitere Töne spielen und mit Rot speichern. Schere bricht das Lernen ab. Die Klaviatur löst die Form transponiert aus. Der Step-Editor schreibt die Einzeltöne. Wenn beide Modi aktiv sind, zerlegt der Arpeggiator den Akkord. Der Recorder erhält die erzeugten Noten, einschließlich Eingaben mit aktivem Thru. Zur polyphonen Wiedergabe POLY wählen.
+
+## MIDI Files · Taste 8, Lift oder Drop
+
+Bei gestopptem Transport mit Lift oder Drop zwischen Projekten und MIDI-Dateien wechseln. Blau wählt eine .mid- oder .midi-Datei aus dem Ordner `midistudio`. Blau klicken liest das Verzeichnis neu. Ocker wählt die Aktion. **Zweimal Rot klicken** bestätigt innerhalb von 2,5 Sekunden.
+
+| Aktion | Inhalt |
+| --- | --- |
+| IMPORT | Grau auf ALL ersetzt das Projekt im RAM. CH 1–16 lädt den gewählten Quellkanal als REC-Take in T1–T4 auf der aktiven Spur. Projekttempo, Pattern, Transposition und Routing bleiben bei CH erhalten. |
+| TAKES | Alle Takes je einmal, unabhängig von Quelle und Mute |
+| PATTERN | Die gewählten Pattern-Bänke aller Spuren |
+| MIX | Loop-Wiedergabe mit den gewählten Quellen, Enable, Solo und Mute |
+
+Vor ALL speichern. Nach Import das Ergebnis mit SAVE sichern. Für den Export wählt Grau SMF 0 (gemeinsame Spur) oder 1 (Tempo und vier Einzelspuren). Rot wählt bei PATTERN und MIX 1–128 Takte. Export berücksichtigt die Transposition, schreibt eine neue Datei ab `studio001.mid` und liest sie zur Kontrolle zurück. Bei ENDS REPAIRED wurden offene Noten oder Pedale geschlossen.

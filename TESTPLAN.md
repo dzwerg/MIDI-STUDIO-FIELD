@@ -67,3 +67,7 @@ Bei gestopptem und nicht aufnahmebereitem Original-Tape direkte USB-Pakete und v
 ## 0.7
 
 Je Spur eine andere Arp-Rate und Tonhöhenfolge. Mit Touch, Hold, Swing und gelernter Form aufnehmen. Über REC ohne erneute Harmonisierung abspielen. Die acht Akkordspeicher nach dem Laden vergleichen. Stop muss auch bei gehaltenen Tasten alle Generatoren freigeben.
+
+## 0.8
+
+Im gesicherten Testordner eine SMF-1-Datei mit zwei Tempi und zwei Kanälen öffnen. ALL und einzelnen Kanal getrennt prüfen. MIDI-Monitor und DAW mit TAKES, PATTERN und MIX in SMF 0/1 vergleichen. Vorhandene Dateien müssen unverändert bleiben. Einen fehlgeschlagenen Import ohne Veränderung des aktuellen Projekts prüfen.

@@ -100,6 +100,19 @@ static void checkFile(const Op1fCard* c,unsigned folder,const char* name) {
     assert(test::frame.page==c && name && *name && std::strlen(name)<40);
     assert(!std::strchr(name,'/') && !std::strchr(name,'\\'));
 }
+static int op1f_list(const Op1fCard* c,unsigned f,char* names,unsigned room) {
+    checkFile(c,f,"list");
+    if (test::readMode) return test::readMode;
+    unsigned n=0;
+    for (const auto& file:test::files) {
+        const auto& name=file.first;
+        if (name.empty() || name.size()>=40 || name[0]=='.' || room<=name.size()) continue;
+        std::memcpy(names,name.c_str(),name.size()+1);
+        names+=name.size()+1; room-=name.size()+1;
+        ++n;
+    }
+    return int(n);
+}
 static int op1f_read(const Op1fCard* c,unsigned f,const char* name,void* out,unsigned limit) {
     checkFile(c,f,name); ++test::reads;
     if (test::readMode) return test::readMode;

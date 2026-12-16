@@ -29,7 +29,7 @@
             const char* const tips[]={"WRITE RAM TO SLOT","REPLACE RAM WITH SLOT","CLEAR RAM / KEEP ALL FILES",
                 "CHANGE DISK TITLE ONLY","COPY RAM TO EMPTY SLOT","REMOVE BOTH COPIES / KEEP RAM","LOAD OLDER COPY TO RAM"};
             label(10,149,tips[f.op],Dim,1);
-            right(470,149,"CLICK RED TO CONFIRM",Red,1);
+            right(470,149,"LIFT/DROP MIDI  /  RED OK",Red,1);
         }
         knob(0,"SLOT",f.slot+1);
         knob(1,"ACTION",0,fileOp(f.op));

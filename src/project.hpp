@@ -34,6 +34,10 @@ struct Track {
         for (int i=0; i<4; ++i) { cc[i] = defaults[i]; value[i] = i == 2 ? 0 : 64; }
     }
 };
+inline void copyName(char* dest,const char* src) {
+    for (int i=0;i<12;++i) dest[i]=src[i];
+    dest[12]=0;
+}
 struct Project {
     Track tracks[Tracks];
     char name[13];

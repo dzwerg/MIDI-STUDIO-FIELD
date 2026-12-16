@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "storage.hpp"
+#include "midi_files.hpp"
 #include "roll.hpp"
 namespace msf {
 struct Studio {
     Project song;
     FileDesk files;
+    MidiDesk midiFiles;
     Output out;
     Clock clock;
     u32 random;
@@ -31,7 +32,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); random=0xf17e8911u; arpRandom=0x6abdd232u; }
+    void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     bool audible(unsigned index) const {
         const Track& t = song.tracks[index];
@@ -70,6 +71,7 @@ struct Studio {
 #include "routing.inc"
 #include "roll_controls.inc"
 #include "projects.inc"
+#include "midi_files.inc"
 #include "harmony.inc"
     void leave() {
         stop();
@@ -147,6 +149,7 @@ struct Studio {
             else if (page==Recorder) recTurn(k,d);
             else if (page==Routing) routeTurn(k,d);
             else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
+            else if (page==Projects && midiFiles.visible) midiFiles.turn(k,d);
             else if (page==Projects) projectTurn(k,d);
             else if (page==Arp) arpTurn(k,d,e.shift);
             else if (page==Chord) chordTurn(k,d);
@@ -166,7 +169,7 @@ struct Studio {
             return;
         }
         if (k!=Cut) confirmClear=0;
-        if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=false;
+        if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=midiFiles.confirm=false;
         if (k == Help) { help = !help; return; }
         if (k == Stop) { stop(); toast("PANIC"); return; }
         if (help) return;
@@ -180,7 +183,12 @@ struct Studio {
             edit.tone=0; return;
         }
         if (sound>=0 && sound<=Projects) { enter(sound); return; }
-        if (page==Projects && k>=Click && k<Click+4) { projectAction(k); return; }
+        if (page==Projects && (k==Lift || k==Drop) && !e.shift) { toggleMidiFiles(); return; }
+        if (page==Projects && k>=Click && k<Click+4) {
+            if (midiFiles.visible) fileAction(k);
+            else projectAction(k);
+            return;
+        }
         if (e.shift && (k==Lift || k==Drop)) {
             if (page==Editor || page==Recorder) restoreRoll(k==Drop);
             else restore(k==Drop);

@@ -112,6 +112,7 @@ struct Display {
 #include "routing_view.inc"
 #include "roll_view.inc"
 #include "projects_view.inc"
+#include "midi_files_view.inc"
 #include "harmony_view.inc"
     void help() {
         label(10,69,"MIDI STUDIO FIELD",Mint);
@@ -125,10 +126,11 @@ struct Display {
     void draw(void* canvas, Studio& studio) {
         frame = canvas;
         s = &studio;
-        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : s->page==Routing ? "MIDI ROUTING" : s->page==Editor ? "PIANO ROLL" : s->page==Projects ? "PROJECTS" : s->page==Arp ? "ARPEGGIATOR" : s->page==Chord ? "CHORD MODE" : "LIVE PLAY");
+        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : s->page==Routing ? "MIDI ROUTING" : s->page==Editor ? "PIANO ROLL" : s->page==Projects ? (s->midiFiles.visible?"MIDI FILES":"PROJECTS") : s->page==Arp ? "ARPEGGIATOR" : s->page==Chord ? "CHORD MODE" : "LIVE PLAY");
         if (s->help) help();
         else if (s->page==Routing) routing();
         else if (s->page==Editor) pianoRoll();
+        else if (s->page==Projects && s->midiFiles.visible) midiBrowser();
         else if (s->page==Projects) projects();
         else if (s->page==Arp) arpeggiator();
         else if (s->page==Chord) chordMode();
