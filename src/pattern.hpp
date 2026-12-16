@@ -73,7 +73,7 @@ struct PatternEdit {
     Pattern scratch,clip;
     Step stepClip;
     u8 first,count,position,cursor,tone;
-    bool stepValid,patternValid,through,holding;
+    bool stepValid,through;
     void save(TrackPatterns& p,int t) {
         if (position< count) count=position;
         if (count==History) { first=(first+1)%History; --count; }

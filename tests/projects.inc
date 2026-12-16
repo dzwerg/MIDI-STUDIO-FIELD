@@ -128,7 +128,8 @@ static void projectTests() {
     tap(20); step(0); assert(studio.page==Projects && test::textIs("PROJECTS"));
     tap(Click+3); step(0); assert(!studio.files.confirm && test::writes==1);
     tap(Click+3); step(0); assert(studio.files.confirm && test::writes==1);
-    step(2600); assert(!studio.files.confirm && test::writes==1);
+    step(2600); assert(studio.files.confirm && test::writes==1);
+    tap(Stop); step(0); assert(!studio.files.confirm);
     assert(test::writes==1 && studio.files.active==0 && test::files.count("msf01a.msf"));
     auto original=test::files["msf01a.msf"];
     studio.song.bpm=117; fileOpRun(SaveSong);

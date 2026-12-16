@@ -7,11 +7,14 @@ struct Studio {
     Project song;
     SavedState saved;
     bool dirty() const { return saved.changed(song); }
-    u8 mode,returnPage,steps[Tracks];
+    u8 mode,returnPage,steps[Tracks],menuAction;
+    u32 takeTime[Tracks];
+    u8 takeZoom[Tracks];
+    bool contextFiles,returnTools;
+    u8 returnSection,returnIndex;
     bool setup;
     u8 section,replaceMask;
-    u32 replaceUntil;
-    bool replacing() const { return replaceMask && !due(now,replaceUntil); }
+    bool replacing() const { return replaceMask!=0; }
     FileDesk files;
     MidiDesk midiFiles;
     Output out;
@@ -36,13 +39,13 @@ struct Studio {
     i16 bend;
     bool help, running, recording, hasPosition;
     int residue[4];
-    u32 now, toastEnd, confirmUntil;
+    u32 now, toastEnd;
     enum EditWarning { OverwritePattern=64, DuplicatePattern, PasteShape, ResetShape };
     u8 confirmClear;
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(song); midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
+    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(song); for (u8& z:takeZoom) z=2; midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     u32 audibleMask() const {
         u32 enabled=0,solo=0;
@@ -121,7 +124,7 @@ struct Studio {
         stop(false,true);
         clear(residue);
         router.learn=0;
-        help = edit.holding = chords.learning = false;
+        help = chords.learning = false;
         files.confirm=midiFiles.confirm=false; confirmClear=replaceMask=0;
     }
     void select(unsigned i) {
@@ -139,9 +142,10 @@ struct Studio {
         centre();
         steps[active]=edit.cursor;
         active=i;
+        roll.time=takeTime[i]; roll.zoom=takeZoom[i];
         edit.cursor=limit(steps[i],0,pattern().length-1);
         edit.tone=0;
-        if (page==Editor) roll.open(track().take);
+        if (page==Editor && mode==Recorder) roll.open(track().take);
         clear(residue);
     }
     void note(int k, int v) {
@@ -156,33 +160,20 @@ struct Studio {
             beginRoot(i,performance[i].keys[k],base,t.velocity?t.velocity:v);
         }
     }
-    void liveTurn(int enc, int delta, bool shift, unsigned mods) {
-        Track& t = track();
-        if (shift) {
-            switch (enc) {
-            case 0: routeChannel(t.channel+delta); break;
-            case 1: t.velocity = limit(t.velocity + delta,0,127); break;
-            case 2: t.transpose = limit(t.transpose + delta,-48,48); break;
-            case 3: song.bpm = limit(song.bpm + delta,30,300); break;
-            }
-        } else if (mods & (1u << enc)) {
-            t.cc[enc] = limit(t.cc[enc] + delta,0,119);
-            toast("CC ASSIGN");
-        } else if ((mods & 1) && enc == 3) {
-            bend = limit(bend + delta*256,-8192,8191);
-            if (audible(active)) {
-                out.message(0xe0,t.address(), (bend+8192)&127, (bend+8192)>>7);
-                record(active,0xe0,(bend+8192)&127,(bend+8192)>>7);
-                bent=t.address()+1; bendTrack=active;
-            }
-        } else {
-            t.value[enc] = limit(t.value[enc] + delta,0,127);
-            if (audible(active)) {
-                if (t.cc[enc]==64) out.pedal(manualPedals[active],t.address(),t.value[enc]);
-                else out.cc(t.address(),t.cc[enc],t.value[enc]);
-                record(active,0xb0,t.cc[enc],t.value[enc]);
-            }
-        }
+    void liveTurn(int enc,int delta) {
+        Track& t=track();
+        t.value[enc]=limit(t.value[enc]+delta,0,127);
+        if (!audible(active)) return;
+        if (t.cc[enc]==64) out.pedal(manualPedals[active],t.address(),t.value[enc]);
+        else out.cc(t.address(),t.cc[enc],t.value[enc]);
+        record(active,0xb0,t.cc[enc],t.value[enc]);
+    }
+    void bendTurn(int d) {
+        bend=limit(bend+d*256,-8192,8191);
+        if (!audible(active)) return;
+        out.message(0xe0,track().address(),(bend+8192)&127,(bend+8192)>>7);
+        record(active,0xe0,(bend+8192)&127,(bend+8192)>>7);
+        bent=track().address()+1; bendTrack=active;
     }
 #include "navigation.inc"
     void event(const Event& e) {
@@ -190,110 +181,55 @@ struct Studio {
         if (e.kind==Midi) { incoming(e.key,e.value&255,(e.value>>8)&255,e.mods); return; }
         int k = e.key;
         Track& t = track();
-        if (e.kind == Turn) {
-            replaceMask=confirmClear=0;
-            if (k >= 4 || help) return;
-            residue[k] += limit(e.value,-131072,131072);
-            const int d = residue[k] / 1024;
-            residue[k] -= d*1024;
+        if (e.kind==Turn) {
+            if (k>=4 || e.mods || help) return;
+            residue[k]+=limit(e.value,-131072,131072);
+            const int d=residue[k]/1024;
+            residue[k]-=d*1024;
             if (!d) return;
-            if (setup) setupTurn(k,d);
-            else if (page==TrackList || page==Concert) trackTurn(k,d);
-            else if (page==Sequencer) seqTurn(k,d,e.shift,e.mods?1u<<k:0);
-            else if (page==Recorder) recorderTurn(k,d);
-            else if (page==Routing) routeTurn(k,d);
-            else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
-            else if (page==Projects && midiFiles.visible) midiFiles.turn(k,d);
-            else if (page==Projects) projectTurn(k,d);
-            else if (page==Arp) arpTurn(k,d,e.shift);
-            else if (page==Chord) chordTurn(k,d);
-            else if (page==Settings) {
-                if (e.shift) song.bpm=limit(song.bpm+d,30,300);
-                else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
-                else clockOption(k,d>0);
-            } else liveTurn(k,d,e.shift,e.mods);
+            cancelConfirm();
+            turnControl(k,d,e.shift);
             return;
         }
-        int index = pitchIndex(k);
-        if (e.kind == Up) {
-            if (soundIndex(k)==Sequencer) edit.holding=false;
-            if (index >= 0) { bool was=keyDown[index]; note(index,0); if (was) advanceStep(); }
-            if (k == Mic) releasePedal();
-            if (k == Press) centre();
+        const int index=pitchIndex(k);
+        if (e.kind==Up) {
+            if (index>=0) { bool was=keyDown[index]; note(index,0); if (was) advanceStep(); }
+            if (k==Mic) releasePedal();
+            if (k==Shift) centre();
             return;
         }
-        if (k!=Rec && !(k>=Press && k<Press+4) && replacing()) {
-            replaceMask=0;
-            message.n=0;
-            if (k==Drum) { toast("CANCELLED"); return; }
-        }
-        if (confirmClear && due(now,confirmUntil)) confirmClear=0;
-        if (k==Drum && (files.confirm || midiFiles.confirm || confirmClear)) {
-            files.confirm=midiFiles.confirm=false; confirmClear=0; toast("CANCELLED"); return;
-        }
-        if (k!=Cut && k!=Drop) confirmClear=0;
-        if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=midiFiles.confirm=false;
-        if (k==Help) { help=!help; message.n=0; return; }
-        if (k==Drum) { back(); return; }
+        if (k>=Press && k<Press+4) return;
         if (k==Stop) {
+            cancelConfirm();
             stop(false,e.shift);
             toast(e.shift?"PANIC":"STOPPED");
             return;
         }
+        if (k!=Rec) replaceMask=0;
+        if ((k!=Click+3 && confirmClear!=ResetShape && confirmClear!=PasteShape) ||
+            (confirmClear==ResetShape && k!=Click) || (confirmClear==PasteShape && k!=Drop)) confirmClear=0;
+        if (k!=Click+3) files.confirm=midiFiles.confirm=false;
         if (k>=T1 && k<=T4) { select(k-T1); return; }
-        if (k==Seq || k==Tape) return;
-        if (k==Play || k==Rec) help=false;
-        if (help && soundIndex(k)<0 && k!=Mixer && k!=Tempo) return;
-        if (k==Synth) { openSetup(); return; }
-        if (k==Mixer) { enter(page==TrackList?int(returnPage):int(TrackList)); return; }
-        if (k==Rec) { recordButton(e.shift); return; }
-        if (k==Play) {
-            if (!recording && (mode==Recorder || mode==Sequencer || mode==Concert ||
-                song.clockOut || song.transportOut)) start(e.shift);
+        if (k==Help) { help=!help; cancelConfirm(); message.n=0; return; }
+        if (k==Seq || k==Tape || k==Synth || k==Drum) return;
+        if (k==Mixer || k==Tempo) { overlay(k==Mixer?TrackList:Settings); return; }
+        if (k==Rec || k==Play) {
+            help=false;
+            if (k==Rec) recordButton(e.shift);
+            else if (!recording && (mode==Recorder || mode==Sequencer || mode==Concert ||
+                     song.clockOut || song.transportOut)) start(e.shift);
             return;
         }
-        if (k==Tempo) { enter(page==Settings?int(returnPage):int(Settings)); return; }
-        int sound=soundIndex(k);
-        if (sound>=0 && edit.holding && page==Sequencer) {
-            edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
-            edit.tone=0; return;
-        }
-        if (sound==Editor && e.shift) { enter(page==Routing?int(mode):int(Routing)); return; }
-        if (sound==Editor && mode!=Recorder) {
-            if (page!=mode) enter(mode);
-            openSetup();
-            return;
-        }
-        if (sound==Editor && page==Editor) { enter(mode); return; }
-        if (sound>=0 && sound<=Projects) {
-            enter(sound);
-            edit.holding=sound==Sequencer;
-            return;
-        }
-        if (setup && setupAction(k,e.shift)) return;
-        if ((page==TrackList || page==Concert) && k>=Click && k<Click+4) { trackClick(k-Click); return; }
-        if (page==Projects && (k==Lift || k==Drop) && !e.shift) { toggleMidiFiles(); return; }
-        if (page==Projects && k>=Click && k<Click+4) {
-            if (midiFiles.visible) fileAction(k);
-            else projectAction(k);
-            return;
-        }
-        if (e.shift && (k==Lift || k==Drop)) {
-            if (page==Editor || page==Recorder) restoreRoll(k==Drop);
-            else if (page==Sequencer) restore(k==Drop);
-            return;
-        }
-        if (!setup && k==Cut && ((page==Sequencer && edit.holding) || page==Recorder)) {
-            eraseCurrent(page==Recorder); return;
-        }
-        if (index >= 0) {
-            if (page==Chord && chords.learning) { learnTone(index); return; }
-            if (page==Editor && !setup && !keyDown[index]) {
+        const int sound=soundIndex(k);
+        if (sound>=0) { soundButton(sound,e.shift); return; }
+        if (help) return;
+        if (index>=0) {
+            if (page==Editor && mode==Chord && chords.learning) { learnTone(index); return; }
+            if (page==Editor && mode==Recorder && !setup && !keyDown[index]) {
                 if (roll.automation) { toast("CLICK RED TO INSERT CC"); return; }
                 addRoll((t.mode==Drums?36:53)+index+t.octave*12,t.velocity?t.velocity:e.value);
             }
-            if (page==Sequencer && !setup && (!edit.through || edit.holding) && !keyDown[index])
-                seqNote(index,e.value);
+            if (page==Sequencer && !edit.through && !keyDown[index]) seqNote(index,e.value);
             note(index,e.value);
             return;
         }
@@ -304,32 +240,11 @@ struct Studio {
             out.pedal(localPedals[i],dest.address(),127);
             record(i,0xb0,64,127);
         }
-        if (page==Editor) { rollAction(k,e.shift); return; }
         if (k==Left || k==Right) {
-            t.octave=limit(t.octave+(k==Right ? 1 : -1),-4,4);
-            Text value;
-            toast(value.start("OCTAVE ").num(t.octave).data);
+            arrow(k==Right?1:-1);
             return;
         }
-        if (page==Arp) { arpAction(k); return; }
-        if (page==Chord) { chordAction(k); return; }
-        if (page==Routing) { routeAction(k); return; }
-        if (page==Sequencer) { if (!setup) seqAction(k,e.shift); return; }
-        if (page==Recorder) {
-            if (k>=Click && k<Click+4) recorderClick(k-Click);
-            return;
-        }
-        if (page==Settings) {
-            if (k>=Click && k<Click+4) {
-                int n=k-Click;
-                if (e.shift && n==3) { followClock(); return; }
-                bool value=n==0?song.slave:n==1?song.clockOut:n==2?song.transportIn:song.transportOut;
-                if (!value && (n==0 || n==2) && !inputAvailable) toast("NO USB RX");
-                else clockOption(n,!value);
-            }
-            return;
-        }
-        if (k == Click+1) t.mode = t.mode == Drums ? Poly : t.mode+1;
+        buttonControl(k,e.shift);
     }
 };
 } // namespace msf

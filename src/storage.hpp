@@ -99,7 +99,7 @@ inline const char* fileOp(int op) {
 }
 struct FileDesk {
     ProjectSlot info;
-    u32 confirmUntil,refreshAt;
+    u32 refreshAt;
     char draft[13];
     u8 slot,op,position,active;
     bool confirm,refresh,available;
@@ -119,7 +119,6 @@ struct FileDesk {
         available=false;
     }
     void preview(u32 now,bool running) {
-        if (confirm && due(now,confirmUntil)) confirm=false;
         if (running || !refresh || (refreshAt && !due(now,refreshAt))) return;
         DiskWorkspace* w=workspace();
         available=w!=0;

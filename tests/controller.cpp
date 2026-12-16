@@ -140,8 +140,8 @@ static void routing() {
     start();
     key(0,OP1F_TURN,320); key(0,OP1F_TURN,704); step();
     assert(sent(packet(0xb0,74,65)));
-    key(0,OP1F_TURN,20000,true); step(); assert(studio.track().channel==15);
-    key(Press); key(3,OP1F_TURN,-1024); key(Press,OP1F_UP); step();
+    key(16,OP1F_DOWN_SHIFT,127,true); key(1,OP1F_TURN,20000); key(45); step(); assert(studio.track().channel==15);
+    key(Shift); key(3,OP1F_TURN,-1024); key(Shift,OP1F_UP); step();
     assert(sent(packet(0xef,0,62)) && sent(packet(0xef,0,64)));
     Voice v={},w={};
     test::sent.clear();

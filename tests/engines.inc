@@ -2,7 +2,7 @@
 static void controllerDefault() {
     start();
     assert(!studio.song.engines && !studio.running && !studio.recording);
-    assert(test::textIs("SEQ OFF") && test::textIs("TAKES OFF"));
+    assert(!studio.sources(0) && !test::textIs("SEQ OFF") && !test::textIs("TAKES OFF"));
     studio.step().put(44,110);
     tap(T3); tap(39); step(0);
     assert(!studio.running && sent(packet(0x92,53,100)) && sent(packet(0x82,53,64)));
@@ -50,7 +50,7 @@ static void globalSwitch() {
     for (unsigned k:{19u,20u,unsigned(Mixer),unsigned(Tempo),unsigned(Seq),unsigned(Tape)}) {
         tap(k); step(12);
         assert(studio.running && studio.sources(0)==TakeOnly && !studio.recording);
-        assert(test::textIs("SEQ OFF") && test::textIs("TAKES ON"));
+        assert(!test::textIs("SEQ OFF") && !test::textIs("TAKES ON"));
     }
     step(250); assert(test::sent.empty());
     for (int i=0;i<Tracks;++i) setSource(i,NoSource);

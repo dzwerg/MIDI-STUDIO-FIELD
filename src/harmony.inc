@@ -123,17 +123,8 @@
     }
     void arpAction(int k) {
         ArpConfig& a=track().arp;
-        if (k==Click && mode==Concert) {
-            resetGenerators(active);
-            router.thru[active].release(out);
-            a.enabled^=1;
-        }
         if (k==Click+1) {
             finishPulse(active); performance[active].started=false;
-        }
-        if (k==Click+2) {
-            performance[active].dirty=true;
-            a.order=(a.order+1)%(Played+1);
         }
         if (k==Click+3) {
             a.hold^=1;
@@ -145,18 +136,6 @@
                 if (!p.size) { finishPulse(active); p.started=false; }
             }
         }
-    }
-    void toggleChord() {
-        // The arpeggiator owns its running pulse and held keys. Chord
-        // changes affect its next input without clearing that performance.
-        if (!track().arp.enabled) {
-            for (InputRoot& r:performance[active].external) if (r.depth) {
-                endRoot(active,r.root);
-                r.depth=0;
-            }
-            router.thru[active].release(out);
-        }
-        track().chord.enabled^=1;
     }
     void learnTone(int k) {
         int base=(track().mode==Drums?36:53)+k+track().octave*12;
@@ -178,10 +157,10 @@
             if (shape.contains(pitch)) toast("NOTE ALREADY PRESENT");
             else shape.offset[chords.index]=pitch;
         }
-        if (k==3) track().transpose=limit(track().transpose+d,-48,48);
+        if (k==3) shape.transpose=limit(shape.transpose+d,-48,48);
         if (k==2 && !chords.index) toast("ROOT IS FIXED");
     }
-    void chordAction(int k) {
+    void chordAction(int k,bool shift) {
         ChordConfig& chord=track().chord;
         Shape& shape=chord.current();
         if (k==Click+3) {
@@ -196,7 +175,7 @@
             }
             return;
         }
-        if (chords.learning) { if (k==Cut) chords.learning=false; return; }
+        if (chords.learning) return;
         if (k==Click+1) {
             if (!chords.index) { toast("ROOT IS FIXED"); return; }
             shape.erase(chords.index); chords.index=0;
@@ -207,14 +186,18 @@
             if (shape.append(next)) chords.index=shape.count-1;
             else toast("CHORD FULL");
         }
-        if (k==Lift) { chords.clip=shape; toast("CHORD COPIED"); }
+        if (k==Lift) {
+            chords.clip=shape;
+            if (!shift) { shape.init(); chords.index=0; }
+            toast(shift?"CHORD COPIED":"CHORD CUT");
+        }
         if (k==Drop) {
             if (!chords.clip.count) { toast("COPY A SHAPE FIRST"); return; }
             if (shape.count>1 && !confirmEdit(PasteShape,"DROP AGAIN / REPLACE SHAPE")) return;
             shape=chords.clip; chords.index=0; toast("SHAPE PASTED");
         }
-        if (k==Cut) {
-            if (shape.count>1 && !confirmEdit(ResetShape,"CUT AGAIN / RESET SHAPE")) return;
+        if (k==Click) {
+            if (shape.count>1 && !confirmEdit(ResetShape,"BLUE AGAIN / RESET SHAPE")) return;
             shape.init(); chords.index=0; toast("SHAPE RESET");
         }
     }

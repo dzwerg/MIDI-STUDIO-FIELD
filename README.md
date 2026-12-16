@@ -1,23 +1,19 @@
 # MIDI STUDIO FIELD
 
-> **Rework 1.0, Zwischenstand a1** · 1 LIVE, 2 SEQ, 3 REC, 5 ARP, 6 CHORD, 7 PERFORMANCE. PLAY folgt dem Modus und der aktiven Spur. T1–T4 wählen ausschließlich die Spur. Nur unter 7 kombiniert man Quellen. Grau wählt die Wiedergabe und Rot die Generatoren. Blau und Ocker schalten Mute und Solo. Shift + 4 öffnet die MIDI-Konfiguration. Der folgende Text beschreibt die historische Version 0.10.0. Die neuen Ansichten und Editoren folgen in den nächsten Schritten.
+**DATENZWERG · UI-Rework 1.0 · Experimentelles Open-Field-Pack für den OP-1 Field**
 
-**DATENZWERG · 0.10.0 · Experimentelles Open-Field-Pack für den OP-1 Field**
-
-Mit MIDI STUDIO FIELD spielst du externe MIDI-Instrumente auf vier Spuren. Klaviatur, Regler, Aufnahme, Sequencer, Piano Roll und Projekte laufen auf dem Field. Das Studio hat keine eigene Klangerzeugung. Die Bedienung erfordert keine Begleit-App.
+MIDI STUDIO FIELD steuert externe Instrumente auf vier Spuren. Du kannst direkt spielen, Patterns bauen, polyphon aufnehmen und die Quellen in PERFORMANCE kombinieren. Das Studio hat keine eigene Klangerzeugung und braucht keine Begleit-App.
 
 [Experimentelle Builds](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml) enthalten das Pack und die SHA-256-Prüfsumme. Die Geräteabnahme steht aus. Lies vor einem Test [Build und Rückkehr](BUILD.md) sowie die [bekannten Einschränkungen](KNOWN_ISSUES.md).
 
 ## Schnellstart
 
-1. **Öffnen.** Auf dem normalen OP-1 die Tape-Wiedergabe und Aufnahmebereitschaft beenden. Shift halten, den blauen Encoder gedrückt halten, den roten Encoder klicken. Beide loslassen. Die gleiche Geste schließt das Studio.
-2. **Spielen.** Ein neues Projekt öffnet den Controller mit **SEQ OFF** und **TAKES OFF**. Ein externes Instrument mit passendem MIDI-Kanal verbinden. T1 bis T4 wählen anfangs Kanal 1 bis 4. Auf Seite **1** spielen, mit den Pfeilen die Oktave ändern. Für einen anderen Kanal Shift halten und Blau drehen.
-3. **Aufnehmen.** Spur wählen, **REC** drücken, spielen, **STOP** drücken, **PLAY** drücken. Nach der Aufnahme ist der Take freigegeben. Der Sequencer bleibt aus.
-4. **Steps setzen.** **2** öffnen, mit Blau einen Step wählen und eine oder mehrere Tasten spielen. Die eigene Taste **SEQ** schaltet die Patterns aller Spuren frei. **Tape** schaltet die Takes. Mit **PLAY** vom Anfang hören.
-5. **Speichern.** **STOP**, dann **8**. Mit Blau einen freien Slot wählen, **SAVE** stehen lassen und Rot klicken. **SAVE VERIFIED** bestätigt das Rücklesen. Es gibt keine automatische Speicherung.
-6. **Anhalten.** **STOP** beendet Aufnahme und Wiedergabe. **Shift + STOP** löst zusätzlich Panic auf den benutzten Kanälen aus.
-
-**1–8** öffnen Ansichten. **Synth** führt zu den Einstellungen, **Mixer** zur Spurübersicht, die **Sprechblase** zur passenden Hilfe. **Drum** geht zurück oder bricht ab.
+1. **Öffnen** · Tape-Wiedergabe und Aufnahmebereitschaft am OP-1 beenden. Shift und den blauen Encoder halten, den roten Encoder klicken und loslassen. Die gleiche Geste schließt das Studio.
+2. **Spielen** · Am externen Empfänger Kanal 1 wählen. Auf **1 LIVE** spielen. T1 bis T4 wählen die Spur mit den voreingestellten Kanälen 1 bis 4. In **Shift + 4** findest du die MIDI-Einstellungen.
+3. **Aufnehmen** · **3 REC** und die gewünschte Spur wählen. REC drücken, spielen, STOP und anschließend PLAY drücken. Die Aufnahme erscheint direkt in der Piano Roll.
+4. **Steps setzen** · **2 SEQ** drücken. Blau bewegt den Cursor. Eine oder mehrere Klaviertasten setzen Noten. Rot wählt das Pattern. PLAY spielt es direkt.
+5. **Kombinieren** · **7 PERFORMANCE** öffnen. Je Spur mit Grau SEQ, TAKE oder BOTH wählen. Mit Rot ARP oder CHORD zuschalten. Der Mixer zeigt die vier Spuren gemeinsam.
+6. **Anhalten** · STOP beendet Aufnahme, Wiedergabe und gehaltene Noten. Shift + STOP löst zusätzlich MIDI-Panic aus. Vor dem Ausschalten mit **8** speichern.
 
 ## Anleitungen und Entwicklung
 

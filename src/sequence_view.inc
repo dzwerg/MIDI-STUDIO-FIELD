@@ -3,46 +3,42 @@
         Pattern& p=s->pattern();
         Step& st=s->step();
         const int cur=s->edit.cursor;
-        b.start("P").num(t.patterns.selected+1).add(" STEP ").num(cur+1,2).ch('/').num(p.length,2);
-        label(9,65,b.data,color(s->active));
-        label(215,65,division(p.rate),White);
-        right(470,65,s->edit.through?"LIVE INPUT":"NOTE ENTRY",Mint);
-        for (int i=0;i<Steps;++i) {
+        const int rows=(p.length+15)/16, dy=88/rows;
+        for (int i=0;i<p.length;++i) {
             const Step& item=p.steps[i];
-            int x=9+(i&15)*29,y=84+(i>>4)*13;
-            Ink ink=i>=p.length?Panel:!item.count ? (i%4 ? Raised : Line) : color(s->active);
-            box(x,y,26,12,i==cur ? White : ink);
+            int x=9+(i&15)*29,y=47+(i>>4)*dy;
+            const int h=dy-4;
+            Ink ink=i<p.first() || i>=p.last()?Line:color(s->active);
+            box(x,y,25,h,i==cur?White:i%4?Panel:Raised);
+            if (i==cur) box(x+2,y+2,21,h-4,Bg);
             if (item.count) {
                 unsigned v=0;
                 for (int j=0;j<item.count;++j) if (item.tones[j].velocity>v) v=item.tones[j].velocity;
-                box(x+2,y+2,22,8,Bg);
-                box(x+2,y+2,1+(v*21)/127,8,i==cur?White:ink);
+                int level=2+(v*(h-9))/127;
+                box(x+4,y+h-4-level,17,level,ink);
+                for (int j=0;j<item.count && j<4;++j) box(x+5+j*4,y+4,2,2,Gold);
             }
-            if (item.ccOn) box(x+2,y+2,3,3,Red);
-            if (item.tie) box(x-3,y+5,9,2,Gold);
-            if (s->running && (s->sources(s->active)&PatternOnly) && i==s->lanes[s->active].head) box(x,y+10,26,3,Mint);
+            if (item.ccOn) box(x+19,y+3,3,3,Red);
+            if (item.tie) box(x-3,y+h/2,9,2,Gold);
+            if (s->running && i==s->lanes[s->active].head) box(x,y+h,25,3,Mint);
         }
-        const Tone* n=s->edit.tone<st.count ? &st.tones[s->edit.tone] : 0;
-        if (!st.count) label(10,140,"REST   /   PLAY KEYS TO ADD NOTES",Dim,1);
+        if (p.loop) {
+            box(9+(p.first()&15)*29,42+(p.first()>>4)*dy,5,4,Mint);
+            int i=p.last()-1;
+            box(29+(i&15)*29,42+(i>>4)*dy,5,4,Mint);
+        }
+        const Tone* n=s->edit.tone<st.count?&st.tones[s->edit.tone]:0;
+        if (!st.count) label(10,146,s->edit.through?"LIVE INPUT":"REST",Dim,2);
         for (int i=0;i<st.count;++i) {
             int x=9+i*29;
             const bool focus=i==s->edit.tone;
-            box(x,138,27,13,focus?Gold:Panel);
-            label(x+2,141,noteName(st.tones[i].pitch),focus?Bg:White,1);
+            box(x,141,27,22,focus?Gold:Panel);
+            label(x+2,148,noteName(st.tones[i].pitch),focus?Bg:White,1);
         }
-        if (shift) {
-            label(10,157,"SHIFT   /   PATTERN SETTINGS",Gold,1);
-            patternKnobs();
-        } else if (held) {
-            label(10,157,"PRESS AND TURN FOR TIMING    /    SYNTH FOR ALL STEP SETTINGS",Gold,1);
-            timingKnobs();
-        } else {
-            label(10,157,"CLICK   INPUT MODE      PREV NOTE       NEXT NOTE       NEXT PATTERN",Dim,1);
-            knob(0,"STEP",cur+1);
-            knob(1,"VELOCITY",n?n->velocity:0,n?0:"--");
-            knob(2,"LENGTH TICKS",n?n->length:0,n && n->length?0:"GATE");
-            knob(3,"GATE %",st.gate?st.gate:t.gate);
-        }
+        knob(0,s->edit.through?"STEP / LIVE":"STEP",cur+1);
+        knob(1,"VELOCITY",n?n->velocity:0,n?0:"--");
+        knob(2,"GATE %",st.gate?st.gate:t.gate);
+        knob(3,"PATTERN",t.patterns.selected+1);
     }
     void settings() {
         Project& p=s->song;

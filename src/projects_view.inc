@@ -26,7 +26,7 @@
             "RENAME SAVED PROJECT","COPY TO EMPTY SLOT","REMOVE BOTH COPIES / KEEP RAM",
             "OPEN OLDER COPY","RESCUE GOOD COPY TO RAM"};
         label(10,149,tips[f.op],Dim,1);
-        right(470,149,"SYNTH MIDI FILES   /   RED RUN",Red,1);
+        right(470,149,"SHIFT + 8 FILES   /   RED RUN",Red,1);
         knob(0,"SLOT",f.slot+1);
         knob(1,"ACTION",0,fileOp(f.op));
         knob(2,"POSITION",f.position+1);

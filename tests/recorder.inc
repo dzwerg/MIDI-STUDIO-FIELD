@@ -21,7 +21,7 @@ static void freeTake() {
     step(19); key(41); step(0); step(58); key(41,OP1F_UP); key(Stop); step(0);
     assert(t.count==6 && t.points[0].time==19*240);
     for (unsigned i=1;i<t.count;++i) assert(t.points[i-1].time<=t.points[i].time);
-    key(Synth); key(0,OP1F_TURN,-1024); key(2,OP1F_TURN,5120); key(Rec); step(0);
+    key(1,OP1F_TURN,-1024); key(2,OP1F_TURN,5120); key(Rec); step(0);
     assert(studio.replacing() && t.count==6 && !studio.recording);
     key(Rec); step(0);
     assert(studio.track().recMode==Replace && t.count==0);
@@ -84,7 +84,7 @@ static void reserveOff() {
     assert(!c.write(t,Point{5500,0x90,72,70,0},0));
     c.finish(t,6000);
     assert(t.count==Events && t.points[Events-1].release() && t.points[Events-1].a==73);
-    start(); studio.track().recMode=StepRecord; key(Rec); step(0);
+    start(); tap(46); key(Rec); step(0);
     key(39); key(40); key(39,OP1F_UP); step(0); assert(!studio.edit.cursor);
     key(40,OP1F_UP); step(0);
     assert(studio.edit.cursor==1 && studio.pattern().steps[0].count==2 && !studio.track().take.count);

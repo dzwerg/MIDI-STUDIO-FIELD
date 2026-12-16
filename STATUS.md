@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a2 · experimentell
+Aktuelle Version: 1.0.0-a3 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Projekt und Bereichsgrenzen
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Hauptansichten und Navigation
 
-Letzter dokumentierter Commit: feat: persist per-track recording, chord voicings and loop ranges in MSFP 7 (auf 242ee6f)
+Letzter dokumentierter Commit: feat: focus the display on one track and replace modifier gestures with contextual controls (auf 5dafdb5)
 
-Letzter erfolgreicher Build: 1.0.0-a2 · BF707 Pack 15 zweimal bytegleich · 196384 Byte · SHA-256 15ced8bb3a8c1479d6a62c59d2f3d16ba4998fe68737d35e50d493373f5099ac
+Letzter erfolgreicher Build: 1.0.0-a3 · BF707 Pack 16 zweimal bytegleich · 179080 Byte · SHA-256 a55a4733694b2e5d7b28a4e2fafe04f6c56792b3c2a94322d354d8168f541016
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934097804) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934651252) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-MSFP 7 sichert Aufnahmeart, Taktzahl und Quantisierung je Spur, Umkehrung, Oktave, Transposition und Velocity je Akkord sowie Loop-Positionen je Pattern und Aufnahme. Abspiel- und Aufnahme-Engines verwenden halboffene Bereiche. Der Anschluss an die neuen Ansichten folgt.
+LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
 
 ## Fertiggestellte Funktionen
 
@@ -23,6 +23,8 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 - Modus und Spur · 1, 2, 3, 5 und 6 spielen unmittelbar LIVE, SEQ, REC, ARP und CHORD. 7 kombiniert explizite Spureinstellungen. Moduswechsel geben Noten und HOLD frei. T1–T4 wählen die Spur. Die früheren globalen Schalter haben keine Wirkung.
 
 - Projekt und Bereichsgrenzen · MSFP 7 sichert Aufnahmeart, Taktzahl und Quantisierung je Spur, Umkehrung, Oktave, Transposition und Velocity je Akkord sowie Loop-Positionen je Pattern und Aufnahme. Abspiel- und Aufnahme-Engines verwenden halboffene Bereiche. Der Anschluss an die neuen Ansichten folgt.
+
+- Hauptansichten und Navigation · LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
 
 ## Teilweise implementierte Funktionen
 
@@ -56,4 +58,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Die neue Ansicht und Eingabe in studio.hpp, navigation.inc und display.hpp anschließen. Pattern.in/out sind Step-Indizes, Take.in/out verwenden die Zeitbasis aus take.hpp. Ein OUT von 0 folgt dem Ende. Shape.pitches enthält die Umkehrung. Erst danach die gemeinsame Piano-Roll-Bedienung und den Dateibrowser abschließen.
+SEQ EDIT zeigt noch das Step-Raster. Recorder-Editor und Clip-Funktionen auf die gemeinsame Bedienung aus §26.4 umstellen. Beide Editoren an die halboffenen Loop-Grenzen anbinden. Shift + 8 nutzt noch die ältere MIDI-Dateiseite. Dann Browser ersetzen und DJ implementieren.

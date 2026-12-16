@@ -17,9 +17,12 @@
         right(468,y,b.data,Dim);
     }
     void routing() {
+        if (s->router.tab>=4) { sourceSetup(); return; }
         Track& t=s->track();
         Route& r=t.route;
         RoutingState& rt=s->router;
+        label(10,45,"<  SETUP  >",Dim,1);
+        right(468,45,portName(t),Mint,1);
         const char* const tabs[]={"CHANNEL","CC MAP","KEYS","PORTS"};
         for (int i=0;i<4;++i) {
             int x=8+i*117;
@@ -31,7 +34,7 @@
             label(165,94,r.thru?"THRU ON":"THRU OFF",r.thru?Mint:Dim);
             right(468,94,t.enabled?"OUT ON":"OUT OFF",t.enabled?Mint:Red);
             label(10,123,rt.learn?"PLAY MIDI TO LEARN CHANNEL":"CLICK  LEARN / SOURCE / THRU / OUTPUT",Gold,1);
-            label(10,137,"TURN RED FOR PORT A OR B    /    LIFT FOR SYSTEM AND SYNC",Dim,1);
+            label(10,137,"TURN RED FOR PORT A OR B",Dim,1);
             inputKnob(0);
             knob(1,"OUTPUT CH",t.channel+1);
             knob(2,"THRU",0,r.thru?"ON":"OFF");
@@ -51,14 +54,8 @@
             knob(2,"SEND CC",t.cc[j]);
             knob(3,"VALUE",t.value[j]);
         } else if (rt.tab==Keyboard) {
-            for (int i=0;i<Tracks;++i) {
-                const Route& lane=s->song.tracks[i].route;
-                int y=86+i*16;
-                b.start("T").num(i+1);
-                label(10,y,b.data,color(i),1);
-                for (int j=0;j<Keys;++j)
-                    box(36+18*j,y,16,11,lane.plays(j,s->active==i)?color(i):Panel);
-            }
+            for (int j=0;j<Keys;++j)
+                box(12+19*j,92,16,46,r.plays(j,true)?color(s->active):Panel);
             knob(0,"LOCAL",0,r.local?"ON":"OFF");
             knob(1,"LAYER",0,r.layer?"ON":"OFF");
             knob(2,"FIRST KEY",r.low+1);
@@ -72,8 +69,8 @@
             knob(2,"CLOCK + TRANS",0,s->song.sync==1?"A":s->song.sync==2?"B":"A + B");
             knob(3,"COUNTERS",0,"RESET");
         }
-        label(10,157,rt.tab==Controllers?"LIFT/DROP  PAGE    CLICK A KNOB THEN SEND CC TO LEARN":
+        label(10,157,rt.tab==Controllers?"ARROWS  PAGE    CLICK A KNOB THEN SEND CC TO LEARN":
               rt.tab==Monitor?(s->out.field?"OS NOTES ONLY / NO CC, CLOCK OR BEND":
-              b.start("LIFT/DROP PAGE  /  RX ").add(s->inputAvailable?(s->osAvailable?"USB+OS":"USB"):(s->osAvailable?"OS":"OFF")).add("  /  ECHO CUT ").num(rt.suppressed&0xfffff).data):
-              "LIFT/DROP  PAGE    T1-T4  TRACK    SHIFT + STOP  PANIC",Dim,1);
+              b.start("ARROWS PAGE  /  RX ").add(s->inputAvailable?(s->osAvailable?"USB+OS":"USB"):(s->osAvailable?"OS":"OFF")).add("  /  ECHO CUT ").num(rt.suppressed&0xfffff).data):
+              "ARROWS  PAGE    T1-T4  TRACK    SHIFT + STOP  PANIC",Dim,1);
     }

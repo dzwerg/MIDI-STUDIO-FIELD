@@ -120,7 +120,7 @@
                 r.source[i]=next;
             }
             if (k==2) t.cc[i]=limit(t.cc[i]+d,0,119);
-            if (k==3) liveTurn(i,d,false,0);
+            if (k==3) liveTurn(i,d);
         } else if (router.tab==Keyboard) {
             if (k==0) r.local=d>0;
             if (k==1) r.layer=d>0;
@@ -145,11 +145,6 @@
         toast(!r.inLink?"INPUT / ALL":r.inLink==1?"INPUT / USB":"INPUT / OS");
     }
     void routeAction(int k) {
-        if (k==Lift || k==Drop) {
-            router.tab=(router.tab+(k==Lift?3:1))&3;
-            router.learn=0;
-            return;
-        }
         if (k<Click || k>=Click+4) return;
         if (router.tab==Channels) {
             if (k==Click) {

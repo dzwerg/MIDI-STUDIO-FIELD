@@ -39,25 +39,26 @@ static void polyphony() {
 }
 static void arrange() {
     start();
-    key(46); key(16); key(46,OP1F_UP); key(39); key(40); step();
+    tap(46); turn(0,3); key(39); key(40); step();
     assert(studio.page==Sequencer && studio.edit.cursor==3 && studio.step().count==2);
     assert(test::textIs("SEQUENCER"));
-    key(39,OP1F_UP); key(40,OP1F_UP); key(39); key(39,OP1F_UP); step();
+    key(39,OP1F_UP); key(40,OP1F_UP); tap(39); step();
     assert(studio.step().count==1 && studio.step().tones[0].pitch==55);
-    key(Lift); key(0,OP1F_TURN,1024); key(Drop); step();
+    shifted(Lift); turn(0,1); tap(Drop); step();
     assert(studio.edit.cursor==4 && studio.step().count==1);
-    key(Cut); step(); assert(!studio.step().count);
-    key(Lift,OP1F_DOWN_SHIFT,127,true); step(); assert(studio.step().count==1);
-    key(Drop,OP1F_DOWN_SHIFT,127,true); step(); assert(!studio.step().count);
-    key(0,OP1F_TURN,1024*60,true); key(1,OP1F_TURN,1024,true); step();
+    tap(Lift); step(); assert(!studio.step().count);
+    studio.restore(false); step(); assert(studio.step().count==1);
+    studio.restore(true); step(); assert(!studio.step().count);
+    shifted(16); turn(0,60); turn(1,1); step();
     assert(studio.pattern().length==64 && studio.pattern().rate==5);
-    key(Cut,OP1F_DOWN_SHIFT,127,true); step();
+    tap(Click+3); step();
     assert(studio.track().patterns.selected==1 && studio.pattern().steps[3].count==1);
-    key(0,OP1F_TURN,-1024*80,true); step();
+    turn(0,-80); step();
     assert(studio.edit.cursor==0 && studio.pattern().length==1);
-    key(39); key(39,OP1F_UP); key(2,OP1F_TURN,1024*12); step();
+    shifted(16); tap(39); turn(2,12); step();
+    assert(studio.step().gate==92);
+    shifted(16); tap(Right); tap(Right); turn(3,12); turn(1,74); turn(2,80); step();
     assert(studio.step().tones[0].length==120);
-    key(Synth); key(Drop); key(Drop); key(1,OP1F_TURN,1024*74); key(2,OP1F_TURN,1024*80); step();
     assert(studio.step().ccOn && studio.step().cc==74 && studio.step().value==80);
     key(Play); step(0); assert(sent(packet(0xb0,74,80)));
     key(45); step(); assert(studio.page==Live);

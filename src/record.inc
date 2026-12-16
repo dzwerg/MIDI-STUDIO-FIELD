@@ -30,7 +30,7 @@
     void recordButton(bool dub) {
         if (recording) { finishRecord(); return; }
         if (mode==Live) enter(Recorder);
-        stepRecording=mode==Sequencer || track().recMode==StepRecord;
+        stepRecording=mode==Sequencer;
         u32 mask=0;
         for (int i=0;i<Tracks;++i) if (armed(i)) mask|=1u<<i;
         if (!mask) { toast("ARM A TRACK / MIXER"); return; }
@@ -41,13 +41,12 @@
                 if ((mask&(1u<<i)) && song.tracks[i].take.count) occupied|=1u<<i;
             if (occupied && (!replacing() || occupied!=replaceMask)) {
                 replaceMask=occupied;
-                replaceUntil=now+3500;
                 message.n=0;
                 return;
             }
         }
         replaceMask=0;
-        if (page==Editor) enter(Recorder);
+        if (page==Editor) enter(mode);
         if (stepRecording) {
             enter(Sequencer);
             edit.through=false;
@@ -100,23 +99,16 @@
         }
     }
     void recorderTurn(int k,int d) {
-        if (k==0) select(limit(active+d,0,Tracks-1));
-        if (k==1) routeChannel(track().channel+d);
-        if (k==2 && (d>0)!=armed(active)) toggleArm(active);
-        if (k==3 && (d>0)!=bool(track().source&TakeOnly)) chooseSource(active,track().source^TakeOnly);
-    }
-    void recorderClick(int k) {
-        if (k==0) openSetup();
-        if (k==1) trackClick(3);
-        if (k==2) toggleArm(active);
-        if (k==3) chooseSource(active,track().source^TakeOnly);
-    }
-    void recTurn(int k,int d) {
-        if (recording) { toast("FINISH REC FIRST"); return; }
-        if (k==0) track().recMode=limit(track().recMode+d,0,StepRecord);
-        if (k==1) track().bars=limit(track().bars+d,1,128);
-        if (k==2) track().quant=limit(track().quant+d,0,Rates);
-        if (k==3) routeInput(track().input+d);
+        Track& t=track();
+        if (k==0) {
+            takeTime[active]=limit(int(takeTime[active])+d*int(roll.width()),0,LastTime-1);
+            roll.time=takeTime[active];
+        } else if (k==3) {
+            takeZoom[active]=limit(takeZoom[active]+d,0,4);
+            roll.zoom=takeZoom[active];
+        } else if (recording) toast("FINISH REC FIRST");
+        else if (k==1) t.recMode=limit(t.recMode+d,Replace,Loop);
+        else if (k==2) t.quant=limit(t.quant+d,0,Rates);
     }
     void advanceStep() {
         if (page!=Sequencer || setup || !recording || !stepRecording || !(recordMask&(1u<<active))) return;

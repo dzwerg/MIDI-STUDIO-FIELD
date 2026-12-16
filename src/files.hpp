@@ -142,6 +142,7 @@ struct ProjectStream {
     }
     void recorder(Track& t) {
         byte(t.recMode,StepRecord); byte(t.bars,128,1); byte(t.quant,Rates);
+        if (reading && t.recMode==StepRecord) t.recMode=Overdub; // Step entry now belongs to SEQ.
     }
     void body(Project& p,const char* name,unsigned version) {
         for (int i=0;i<12;++i) {

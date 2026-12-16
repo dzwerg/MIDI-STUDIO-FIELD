@@ -12,7 +12,7 @@
         right(469,99,b.data,Gray);
         if (m.confirm) label(10,130,read?"IMPORT":"EXPORT",Red);
         else label(10,130,read?"ALL = NEW PROJECT   /   CH = CURRENT TAKE":"WRITE NEW FILE / KEEP EXISTING FILES",Dim,1);
-        label(10,154,"LIFT/DROP  PROJECTS    BLUE CLICK  RESCAN    RED CLICK  RUN",Dim,1);
+        label(10,154,"SHIFT + 8  BACK    BLUE CLICK  RESCAN    RED CLICK  RUN",Dim,1);
         b.start().num(m.count?m.index+1:0).ch('/').num(m.count);
         knob(0,"FILE",0,b.data);
         knob(1,"ACTION",0,midiTask(m.mode));

@@ -1,8 +1,6 @@
     void projectView() {
         if (page!=Projects) return;
-        if (midiFiles.visible) {
-            if (midiFiles.confirm && due(now,midiFiles.until)) midiFiles.confirm=false;
-        } else files.preview(now,running);
+        if (!midiFiles.visible) files.preview(now,running);
     }
     void projectTurn(int k,int d) {
         u8 before=files.slot;
@@ -24,7 +22,7 @@
         hasPosition=false; clock.rewind(now); clear(lanes); clear(players); clear(edit);
         clear(capture); clear(router.thru); clear(out.echo);
         router.learn=router.map=0; recordMask=0; confirmClear=0;
-        roll.init(); clear(steps); clear(chords); preview.rewind(now); active=0;
+        roll.init(); clear(steps); clear(takeTime); for (u8& z:takeZoom) z=2; clear(chords); preview.rewind(now); active=0;
         updateProtection();
         copyName(files.draft,song.name);
         return true;
@@ -58,8 +56,8 @@
         }
         const bool destructive=f.op==EraseSong || f.op==NameSong ||
             (f.op==SaveSong && info.used()) || (f.changesRam() && dirty());
-        if (destructive && (!f.confirm || due(now,f.confirmUntil))) {
-            f.confirm=true; f.confirmUntil=now+2500;
+        if (destructive && !f.confirm) {
+            f.confirm=true;
             message.n=0;
             return;
         }

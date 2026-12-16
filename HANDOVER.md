@@ -6,11 +6,11 @@ Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.
 
 Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-**Zuletzt** · 1.0.0-a2 · feat: persist per-track recording, chord voicings and loop ranges in MSFP 7. MSFP 7 sichert Aufnahmeart, Taktzahl und Quantisierung je Spur, Umkehrung, Oktave, Transposition und Velocity je Akkord sowie Loop-Positionen je Pattern und Aufnahme. Abspiel- und Aufnahme-Engines verwenden halboffene Bereiche. Der Anschluss an die neuen Ansichten folgt.
+**Zuletzt** · 1.0.0-a3 · feat: focus the display on one track and replace modifier gestures with contextual controls. LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934097804) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934651252) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
 
-**Weiter** · Die neue Ansicht und Eingabe in studio.hpp, navigation.inc und display.hpp anschließen. Pattern.in/out sind Step-Indizes, Take.in/out verwenden die Zeitbasis aus take.hpp. Ein OUT von 0 folgt dem Ende. Shape.pitches enthält die Umkehrung. Erst danach die gemeinsame Piano-Roll-Bedienung und den Dateibrowser abschließen.
+**Weiter** · SEQ EDIT zeigt noch das Step-Raster. Recorder-Editor und Clip-Funktionen auf die gemeinsame Bedienung aus §26.4 umstellen. Beide Editoren an die halboffenen Loop-Grenzen anbinden. Shift + 8 nutzt noch die ältere MIDI-Dateiseite. Dann Browser ersetzen und DJ implementieren.
 
 ## Fehlversuche und Abhilfe
 
@@ -19,3 +19,5 @@ Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds 
 - In D4 entstand beim Verwerfen einer noch ungesendeten Pedalbetätigung ein überflüssiges CC64=0. Die Queue prüft nun den Treiberzustand. In D5 kollidierten Sustain und negative Oktav- und Transpositionswerte. Der Layouttest deckt die korrigierte Fläche ab. Die Testschrift ersetzt keine Lesbarkeitsprüfung auf dem Gerät.
 
 - 1.0.0-a1 · Alte Testgesten hielten Taste 2 ohne Key-Up oder erwarteten einen Start in LIVE. Die entsprechenden Pfade verwenden vollständige Tastendrücke und wählen zum Test des Schreibschutzes REC. Mixer nach gedrücktem Encoder unterdrückte den Folgeklick wie vorgesehen. Der Mutetest benutzt jetzt den Mixerregler.
+
+- 1.0.0-a3 · Bei der Umstellung des Setup-Tests war ein Drum-Druck irrtümlich durch 4 ersetzt worden. Der echte Test auf inaktives Synth/Drum ist wiederhergestellt. Die erste ARP-Grafik war bei Dreiklängen unnötig schmal. Verfügbare Breite jetzt auf die gespielten Noten verteilen.

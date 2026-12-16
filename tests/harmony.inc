@@ -8,8 +8,8 @@ static void playTriad() { key(28); key(39); key(41); step(0); }
 static void liftTriad() { key(28,OP1F_UP); key(39,OP1F_UP); key(41,OP1F_UP); step(0); }
 static void harmonyTests() {
     start();
-    tap(18); tap(Click+3); tap(39); tap(41); tap(28); tap(Click+3); step(0);
-    assert(studio.page==Chord && test::textIs("CHORD MODE") && studio.harmonizes(0) && !studio.track().chord.enabled);
+    tap(18); tap(16); tap(Click+3); tap(39); tap(41); tap(28); tap(Click+3); step(0);
+    assert(studio.page==Editor && test::textIs("CHORD EDIT") && studio.harmonizes(0) && !studio.track().chord.enabled);
     assert(studio.track().chord.current().count==3 && !studio.chords.learning && test::sent.empty());
     tap(Rec); key(39,OP1F_DOWN,92); step(0);
     assert((attacks()==std::vector<int>{53,57,60}));
@@ -23,16 +23,16 @@ static void harmonyTests() {
     tap(46); tap(39); tap(14); tap(28); step(0);
     assert(studio.step().count==3 && studio.step().tones[1].pitch==56);
     tap(39); tap(14); tap(28); step(0); assert(!studio.step().count);
-    shifted(Lift); shifted(Lift); shifted(Lift); step(0); assert(studio.step().count==3);
-    tap(18); tap(Lift); turn(0,6); tap(Drop); tap(Click+2); turn(2,-3); step(0);
+    studio.restore(false); studio.restore(false); studio.restore(false); step(0); assert(studio.step().count==3);
+    tap(18); tap(16); shifted(Lift); turn(0,6); tap(Drop); tap(Click+2); turn(2,-3); step(0);
     Shape& s=studio.track().chord.current();
     assert(s.count==4 && s.offset[3]==-2);
     tap(Click+1); step(0); assert(s.count==3);
-    tap(Cut); step(0); assert(s.count==3);
-    tap(Cut); step(0); assert(s.count==1);
+    tap(Click); step(0); assert(s.count==3);
+    tap(Click); step(0); assert(s.count==1);
     tap(Click+3); tap(28); tap(39); tap(41); tap(Click+3); step(0);
     assert(s.count==3 && s.offset[1]==-7 && s.offset[2]==-3);
-    tap(17); turn(0,2); turn(1,1); turn(2,2); turn(3,3); turn(0,12,true); tap(Click+3); step(0);
+    tap(17); turn(0,2); turn(1,1); turn(2,2); turn(3,3); tap(16); turn(0,12); tap(16); tap(Click+3); step(0);
     test::files.clear(); fileOpRun(SaveSong); start(); fileOpRun(LoadSong);
     const ArpConfig& a=studio.track().arp;
     assert(!a.enabled && a.hold && a.order==Mirror && a.rate==5 && a.octaves==3 && a.gate==68 && a.swing==12);
@@ -52,7 +52,7 @@ static void harmonyTests() {
         liftTriad(); step(125);
         assert(attacks().size()==5 && !studio.performance[0].sounding && !studio.performance[0].length);
     }
-    start(); tap(17); tap(Click+3); turn(2,1); turn(3,-15); turn(0,20,true);
+    start(); tap(17); tap(Click+3); turn(2,1); turn(3,-15); tap(16); turn(0,20); tap(16);
     key(39); step(0); key(39,OP1F_UP); step(74); assert(!sent(packet(0x80,53,64)));
     step(2); assert(sent(packet(0x80,53,64)));
     step(73); assert(attacks().size()==1); step(1); assert(attacks().back()==65);

@@ -23,8 +23,8 @@ static void rollTests() {
     assert(t.points[0].a==53 && t.points[1].a==57 && t.points[0].b==100);
     turn(2,2,true); step(0); assert(t.points[r.focus].a==57);
     validPairs(t,r);
-    shifted(Lift); step(0); assert(t.points[r.focus].a==55);
-    shifted(Drop); step(0); assert(t.points[r.focus].a==57);
+    studio.restoreRoll(false); step(0); assert(t.points[r.focus].a==55);
+    studio.restoreRoll(true); step(0); assert(t.points[r.focus].a==57);
     turn(0,-2); shifted(Click+3); step(0);
     assert(r.selected==2);
     turn(2,7,true); turn(3,-1); step(0);
@@ -36,13 +36,13 @@ static void rollTests() {
     key(T2); key(Drop); step(0);
     assert(studio.track().take.count==4 && t.count==6);
     key(Cut); step(0); assert(!studio.track().take.count && t.count==6);
-    shifted(Lift); step(0); assert(studio.track().take.count==4);
+    studio.restoreRoll(false); step(0); assert(studio.track().take.count==4);
     key(T1); key(Click+1); turn(0,1,true); turn(2,-3); turn(3,27); key(Click+3); step(0);
     assert(r.automation && t.count==7 && t.points[r.focus].type==0xb0);
     assert(t.points[r.focus].a==71 && t.points[r.focus].b==91);
     turn(2,-70); turn(3,60); step(0);
     assert(t.points[r.focus].a==1 && t.points[r.focus].b==127);
-    key(Press+1); turn(1,8); key(Press+1,OP1F_UP); step(0);
+    studio.turnRoll(1,8,false,2); step(0);
     assert(modulo(t.points[r.focus].time,r.width())==1000);
     key(Click+2); step(0); assert(!modulo(t.points[r.focus].time,r.width()));
     turn(3,2,true); turn(1,120,true); key(Right); step(0);
@@ -75,9 +75,9 @@ static void rollTests() {
     assert(!r.change(t,Transpose,1));
     validPairs(t,r);
     key(Cut); step(0); assert(t.count==0);
-    shifted(Lift); step(0); assert(t.count==Events);
+    studio.restoreRoll(false); step(0); assert(t.count==Events);
     validPairs(t,r);
-    key(Press); turn(0,-8); key(Press,OP1F_UP); turn(3,10,true); step(0);
+    shifted(16); turn(2,-8); turn(3,10); shifted(16); step(0);
     assert(r.grid==0 && r.span()==64u*Beat);
     start();
     t.insert(Point{0,0xc0,10,0,0}); t.insert(Point{200,0xd0,14,0,0});

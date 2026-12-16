@@ -107,7 +107,7 @@ static void smfTests() {
     test::files.clear();
     test::files["demo.MIDI"]=trackFile(phrase); test::files["text.txt"]={1,2,3};
     test::files["broken.mid"]={1,2,3}; test::files["studio001.mid"]={1,2,3};
-    tap(20); tap(Lift); step(0);
+    shifted(20); step(0);
     assert(test::textIs("MIDI FILES") && studio.midiFiles.count==3);
     tap(Click+3); tap(Click+3); step(0);
     assert(test::textIs("BAD MIDI HEADER") && studio.track().take.count==2);
@@ -116,7 +116,7 @@ static void smfTests() {
     assert(studio.active==3 && studio.track().take.count==4 && studio.song.tracks[0].take.count==2);
     tap(Click+3); step(0);
     assert(test::textIs("REPLACE CURRENT TAKE?") && studio.midiFiles.confirm);
-    tap(Drum); step(0);
+    tap(Stop); step(0);
     assert(!studio.midiFiles.confirm && studio.track().take.count==4);
     turn(2,-4); tap(Click+3); step(0);
     assert(test::textIs("DISCARD UNSAVED CHANGES?") && studio.active==3);
@@ -137,7 +137,7 @@ static void smfTests() {
     assert(studio.midiFiles.count==128 && sameName(studio.midiFiles.target.data,"studio006.mid"));
     tap(Click+3); step(0);
     assert(test::files["studio006.mid"].size()>60 && test::files["Studio005.MID"].size()==2);
-    tap(Drop); step(0); assert(test::textIs("PROJECTS"));
+    shifted(20); step(0); assert(test::textIs("LIVE PLAY"));
     independentMidi(w);
     std::puts("PASS SMF: format 0/1, VLQ, running status, PPQ/SMPTE, tempo map, limits, import, render, export");
 }

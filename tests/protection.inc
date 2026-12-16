@@ -2,13 +2,13 @@ static void protectionTests() {
     start(); test::files.clear();
     tap(20); tap(Click+3); step(0);
     assert(test::textIs("SAVE VERIFIED") && !studio.dirty() && !studio.files.confirm);
-    tap(45); turn(3,30,true); tap(20); turn(1,NewSong); tap(Click+3); step(0);
+    tap(Tempo); turn(3,30,true); tap(20); turn(1,NewSong); tap(Click+3); step(0);
     assert(studio.files.confirm && studio.song.bpm==150 && test::textIs("DISCARD UNSAVED CHANGES?"));
-    tap(Drum); step(0);
+    tap(Stop); step(0);
     assert(studio.page==Projects && !studio.files.confirm && studio.dirty());
     turn(1,LoadSong-NewSong); tap(Click+3); step(0);
     assert(test::textIs("RED LOAD SLOT 01") && studio.dirty());
-    step(2501); tap(Click+3); step(0);
+    step(2501);
     assert(studio.files.confirm && studio.song.bpm==150);
     tap(Click+3); step(0);
     assert(!studio.dirty() && studio.song.bpm==120);
@@ -21,7 +21,7 @@ static void protectionTests() {
     assert(!studio.files.confirm && test::writes==writes+1);
     turn(1,EraseSong-CopySong); tap(Click+3); step(0);
     assert(test::textIs("DELETE BOTH COPIES?"));
-    tap(Drum); step(0); assert(test::files.count("msf02a.msf"));
+    tap(Stop); step(0); assert(test::files.count("msf02a.msf"));
     fileOpRun(SaveSong,0);
     test::files["msf01b.msf"].back()^=1;
     start(); fileOpRun(RecoverSong,0);
@@ -29,13 +29,14 @@ static void protectionTests() {
     assert(test::textIs("RECOVERED / COPY TO EMPTY SLOT"));
     fileOpRun(CopySong,2); assert(test::files.count("msf03a.msf"));
     start();
-    tap(46); tap(39); tap(Click+3); tap(40); shifted(Click+3); shifted(Cut); step(0);
+    tap(46); tap(39); turn(3,1); tap(40); turn(3,-1); shifted(16); tap(Click+3); step(0);
     assert(!studio.track().patterns.selected && studio.confirmClear);
-    tap(Drum); step(0); assert(!studio.confirmClear && studio.page==Sequencer);
-    shifted(Cut); shifted(Cut); step(0);
+    tap(Stop); step(0); assert(!studio.confirmClear && studio.page==Routing);
+    tap(Click+3); step(8000); assert(studio.confirmClear);
+    tap(Click+3); step(0);
     assert(studio.track().patterns.selected==1 && studio.step().tones[0].pitch==53);
-    tap(18); tap(Lift); turn(0,1); tap(Drop); step(0);
+    tap(18); shifted(Lift); turn(0,1); tap(Drop); step(0);
     assert(studio.track().chord.current().offset[1]==3);
     tap(Drop); step(0); assert(studio.track().chord.current().offset[1]==4);
-    std::puts("PASS protection: safe single actions, destructive prompts, cancel, expiry, recovery and paste");
+    std::puts("PASS protection: safe single actions, destructive prompts, cancel, unlimited wait, recovery and paste");
 }

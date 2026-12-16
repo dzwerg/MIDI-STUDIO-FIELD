@@ -208,3 +208,11 @@ tests/engines.inc prüft alte Schalterwerte, Moduswechsel, PLAY, HOLD, Quellenbe
 MSFP 7 sichert Aufnahmeart, Taktzahl und Quantisierung je Spur, Umkehrung, Oktave, Transposition und Velocity je Akkord sowie Loop-Positionen je Pattern und Aufnahme. Abspiel- und Aufnahme-Engines verwenden halboffene Bereiche. Der Anschluss an die neuen Ansichten folgt.
 
 tests/ranges.inc prüft Bereichswiedergabe, einmaligen Durchlauf, Aufnahme über die Grenze, Umkehrung, Rücklesen und Ablehnung ungültiger Grenzen. Ältere MSFP-Leser übernehmen die Aufnahmewerte für alle vier Spuren. Der v6-Test prüft die frühere Dateilänge separat.
+
+## 1.0.0-a3 · Hauptansichten und Navigation
+
+**feat: focus the display on one track and replace modifier gestures with contextual controls**
+
+LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
+
+Hostprüfung mit 3.003 Anschlägen in 96.000 Bedienaktionen. tests/interface.inc prüft Grenzen, Kollisionen und sichtbare Regler, tests/navigation.inc Rückkehr, T1–T4 und Akkordumkehrungen. Zwei lokale Übersichtsbilder aus den Zeichenaufrufen mit Ersatzschrift gesichtet. Kein Gerätebild.

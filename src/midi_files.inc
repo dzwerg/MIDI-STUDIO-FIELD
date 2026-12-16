@@ -23,8 +23,8 @@
         if (k!=Click+3) return;
         if (!m.available || (m.mode==ImportMidi && !m.count)) { toast("NO MIDI FILE"); return; }
         const bool destructive=m.mode==ImportMidi && (m.filter ? track().take.count!=0 : dirty());
-        if (destructive && (!m.confirm || due(now,m.until))) {
-            m.confirm=true; m.until=now+2500;
+        if (destructive && !m.confirm) {
+            m.confirm=true;
             message.n=0; return;
         }
         m.confirm=false;

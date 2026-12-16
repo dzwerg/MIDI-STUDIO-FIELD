@@ -13,30 +13,58 @@
     bool harmonizes(unsigned i) const {
         return mode==Concert ? song.tracks[i].chord.enabled!=0 : mode==Chord && i==active;
     }
+    void cancelConfirm() {
+        files.confirm=midiFiles.confirm=false;
+        replaceMask=confirmClear=0;
+    }
     void enter(int target) {
-        if (target<=Concert && target!=Editor && mode!=target) {
-            stop();
+        const bool main=target<=Concert && target!=Editor;
+        if (main && mode!=target) {
+            stop(); centre();
             hasPosition=false;
             mode=target;
         }
-        if (target==Projects) { files.open(song); midiFiles.visible=midiFiles.confirm=false; }
-        if (target==Routing) router.tab=Channels;
-        if (target==Editor) {
-            if (recording) { toast("FINISH REC FIRST"); return; }
-            roll.open(track().take);
+        if (target==Editor && recording && (mode==Recorder || mode==Sequencer)) {
+            toast("FINISH REC FIRST"); return;
         }
-        files.confirm=midiFiles.confirm=false;
-        setup=false; section=replaceMask=0;
-        if ((target==Settings || target==TrackList) && page<=Projects) returnPage=page;
+        if (target==Projects) { files.open(song); midiFiles.visible=false; }
+        if (target==Routing) router.tab=(mode==Sequencer || mode==Recorder)?4:int(Channels);
+        if (target==Editor && mode==Recorder && page!=Editor) {
+            roll.time=takeTime[active]; roll.zoom=takeZoom[active];
+            roll.automation=false; roll.open(track().take);
+        }
+        if (main) {
+            returnPage=mode;
+            roll.time=takeTime[active]; roll.zoom=takeZoom[active];
+        }
+        cancelConfirm();
+        setup=false; section=menuAction=0;
         chords.learning=false; chords.index=0;
-        help=false;
-        page=target;
+        help=false; page=target;
         router.learn=0;
-        edit.holding=false;
         clear(residue);
         edit.cursor=limit(edit.cursor,0,pattern().length-1);
-        edit.tone=0;
+        if (edit.tone>=step().count) edit.tone=0;
         message.n=0;
+    }
+    void rememberView() {
+        if (page!=Editor && page!=mode) return;
+        returnPage=page;
+        returnTools=setup;
+        returnSection=section;
+        returnIndex=chords.index;
+    }
+    void overlay(int target) {
+        if (page==target) {
+            if (returnPage==Editor && !recording) {
+                cancelConfirm(); page=Editor; setup=returnTools; help=false;
+                chords.index=limit(returnIndex,0,track().chord.current().count-1);
+                section=returnSection; message.n=0; clear(residue); router.learn=0;
+            } else enter(mode);
+            return;
+        }
+        rememberView();
+        enter(target);
     }
     void chooseSource(int i,int next) {
         Track& t=song.tracks[i];
@@ -50,13 +78,12 @@
         toast(title.start("T").num(i+1).add(" / ").add(sourceName(next)).data);
     }
     bool confirmEdit(u8 token,const char* prompt) {
-        if (confirmClear==token && !due(now,confirmUntil)) {
+        if (confirmClear==token) {
             confirmClear=0;
             return true;
         }
-        confirmClear=token; confirmUntil=now+2500;
+        confirmClear=token;
         toast(prompt);
-        toastEnd=confirmUntil;
         return false;
     }
     bool populated(const Pattern& p) const {
@@ -69,7 +96,7 @@
     void eraseCurrent(bool take) {
         if (recording) { toast("FINISH REC FIRST"); return; }
         const u8 token=1+active*(Banks+1)+(take?int(Banks):int(track().patterns.selected));
-        if (!confirmEdit(token,take?"CUT AGAIN / CLEAR TAKE":"CUT AGAIN / CLEAR PATTERN")) return;
+        if (!confirmEdit(token,take?"RED AGAIN / CLEAR TAKE":"RED AGAIN / CLEAR PATTERN")) return;
         if (take) {
             players[active].end(out);
             roll.log.save(track().take,active,now);
@@ -233,76 +260,73 @@
             else if (existing<0) edit.tone=st.put(pitches[j],t.velocity?t.velocity:v);
         }
     }
-    void seqTurn(int enc,int d,bool shift,unsigned mods) {
-        Pattern& p=pattern();
-        if (shift && enc==3) { chooseBank(track().patterns.selected+d); return; }
-        if (!shift && !mods && !enc) {
-            edit.cursor=limit(edit.cursor+d,0,p.length-1);
-            edit.tone=0;
-            return;
-        }
-        if (!shift && (mods & (1u<<enc)) && enc==3) {
-            track().transpose=limit(track().transpose+d,-48,48);
-            return;
-        }
+    void seqTurn(int k,int d) {
         Step& st=step();
-        if (!shift && !mods && !(setup && section==2) && (enc==1 || enc==2) && !st.count) {
-            toast("ADD A NOTE FIRST"); return;
+        if (k==0) { edit.cursor=limit(edit.cursor+d,0,pattern().length-1); edit.tone=0; }
+        if (k==1) {
+            if (edit.tone>=st.count) { toast("ADD A NOTE FIRST"); return; }
+            snapshot();
+            Tone& t=st.tones[edit.tone];
+            t.velocity=limit(t.velocity+d,1,127);
         }
-        snapshot();
-        if (shift) {
-            if (enc==0) {
+        if (k==2) { snapshot(); st.gate=limit((st.gate?st.gate:track().gate)+d,1,100); }
+        if (k==3) chooseBank(track().patterns.selected+d);
+    }
+    void patternTurn(int k,int d) {
+        Pattern& p=pattern();
+        Step& st=step();
+        if (router.tab==4) {
+            if (k==3) { menuAction=limit(menuAction+d,0,1); return; }
+            snapshot();
+            if (k==0) {
                 p.resize(p.length+d);
                 if (edit.cursor>=p.length) { edit.cursor=p.length-1; edit.tone=0; }
             }
-            if (enc==1) p.rate=limit(p.rate+d,0,Rates-1);
-            if (enc==2) p.swing=limit(p.swing+d,0,50);
-        } else if (mods & (1u<<enc)) {
-            if (enc==0) st.micro=limit(st.micro+d,-24,24);
-            if (enc==1) st.chance=limit(st.chance+d,0,100);
-            if (enc==2) st.repeat=limit(st.repeat+d,1,8);
-        } else if (setup && section==2 && (enc==1 || enc==2)) {
-            st.ccOn=1;
-            if (enc==1) st.cc=limit(st.cc+d,0,119);
-            else st.value=limit(st.value+d,0,127);
-        } else if (enc==3) st.gate=limit(st.gate+d,0,100);
-        else if (st.count && edit.tone<st.count) {
-            Tone& n=st.tones[edit.tone];
-            if (enc==1) n.velocity=limit(n.velocity+d,1,127);
-            if (enc==2) n.length=limit(n.length+d*10,0,65535);
+            if (k==1) p.rate=limit(p.rate+d,0,Rates-1);
+            if (k==2) p.swing=limit(p.swing+d,0,50);
+        } else if (router.tab==5) {
+            snapshot();
+            if (k==0) st.micro=limit(st.micro+d,-24,24);
+            if (k==1) st.chance=limit(st.chance+d,0,100);
+            if (k==2) st.repeat=limit(st.repeat+d,1,8);
+            if (k==3) st.tie=d>0;
+        } else if (router.tab==6) {
+            if (k==0) { track().transpose=limit(track().transpose+d,-48,48); return; }
+            snapshot();
+            if (k==1) { st.ccOn=1; st.cc=limit(st.cc+d,0,119); }
+            if (k==2) { st.ccOn=1; st.value=limit(st.value+d,0,127); }
+            if (k==3 && edit.tone<st.count) {
+                Tone& n=st.tones[edit.tone];
+                n.length=limit(n.length+d*10,0,65535);
+            }
         }
+    }
+    void patternButton(int k) {
+        if (router.tab==4 && k==Click+3) {
+            if (menuAction) { eraseCurrent(false); return; }
+            int target=track().patterns.selected+1;
+            if (target>=Banks) { toast("LAST PATTERN"); return; }
+            if (populated(track().patterns.banks[target]) &&
+                !confirmEdit(DuplicatePattern,"RED AGAIN / REPLACE NEXT PATTERN")) return;
+            edit.clip=pattern(); chooseBank(target); snapshot();
+            pattern()=edit.clip; edit.cursor=edit.tone=0;
+            toast("COPIED TO NEXT PATTERN");
+        }
+        if (router.tab==5 && k==Click+3) { snapshot(); step().tie^=1; }
+        if (router.tab==6 && k==Click+3) { snapshot(); step().ccOn^=1; }
     }
     void seqAction(int k,bool shift) {
         Step& st=step();
         if (k==Click) { edit.through=!edit.through; toast(edit.through?"LIVE INPUT":"NOTE ENTRY"); }
-        if (k==Click+1 && st.count) edit.tone=edit.tone?edit.tone-1:st.count-1;
-        if (k==Click+2 && st.count) edit.tone=(edit.tone+1>=st.count) ? 0 : edit.tone+1;
-        if (k==Click+3) chooseBank((track().patterns.selected+(shift?Banks-1:1))%Banks);
-        if (k==Cut && !shift) {
-            snapshot(); st.init(); edit.tone=0;
-        } else if (k==Cut && shift) {
-            if (track().patterns.selected+1>=Banks) { toast("LAST BANK"); return; }
-            if (populated(track().patterns.banks[track().patterns.selected+1]) &&
-                !confirmEdit(DuplicatePattern,"SHIFT CUT AGAIN / REPLACE NEXT PATTERN")) return;
-            edit.clip=pattern();
-            edit.patternValid=true;
-            chooseBank(track().patterns.selected+1);
-            snapshot();
-            pattern()=edit.clip;
-            edit.cursor=edit.tone=0;
-            toast("DUPLICATED TO NEXT");
+        if (k==Click+1 && st.count) edit.tone=(edit.tone+1>=st.count)?0:edit.tone+1;
+        if (k==Click+2 && st.gate) { snapshot(); st.gate=0; }
+        if (k==Lift) {
+            edit.stepClip=st; edit.stepValid=true;
+            if (!shift) { snapshot(); st.init(); edit.tone=0; }
+            toast(shift?"STEP COPIED":"STEP CUT");
         }
-        if (k==Lift && !shift) {
-            if (edit.holding) { edit.clip=pattern(); edit.patternValid=true; toast("PATTERN COPIED"); }
-            else { edit.stepClip=st; edit.stepValid=true; toast("STEP COPIED"); }
-        }
-        if (k==Drop && !shift) {
-            if (edit.holding && edit.patternValid) {
-                if (populated(pattern()) && !confirmEdit(OverwritePattern,"DROP AGAIN / REPLACE PATTERN")) return;
-                snapshot(); lanes[active].release(out); pattern()=edit.clip; edit.cursor=0;
-                toast("PATTERN PASTED");
-            } else if (!edit.holding && edit.stepValid) { snapshot(); st=edit.stepClip; }
-            else { toast("CLIP EMPTY"); return; }
-            edit.tone=0;
+        if (k==Drop) {
+            if (!edit.stepValid) { toast("CLIP EMPTY"); return; }
+            snapshot(); st=edit.stepClip; edit.tone=0;
         }
     }

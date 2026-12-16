@@ -45,6 +45,7 @@ static int capture(const Op1fInput& e) {
         if (!down) device.shift = 0;
         if (!mine) return 0;
         if (down) device.shift = 1;
+        else if (!device.closing) enqueue(Event{device.tick,0,Up,Shift,0,0});
         return 1;
     }
     const bool shift = device.shift || e.shift || e.what == OP1F_DOWN_SHIFT;
@@ -134,7 +135,7 @@ static void frame(const Op1fFrame& f) {
         device.visible = 1;
         device.active = 1;
         studio.now = now;
-        studio.toast("MIDI STUDIO FIELD");
+        studio.message.n=0;
     }
     if (device.closing) { studio.out.flush(); return; }
     studio.out.now=now;
@@ -157,7 +158,6 @@ static void frame(const Op1fFrame& f) {
     studio.out.flush();
     studio.projectView();
     display.shift=device.shift || f.shift;
-    display.held=device.mods;
     display.draw(f.canvas,studio);
 }
 } // namespace msf

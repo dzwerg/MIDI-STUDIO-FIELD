@@ -40,13 +40,13 @@ static void sourceTests() {
     assert(test::sent.size()==4);
     for(int i=0;i<Tracks;++i) assert(test::sent[i]==packet(0x90+i,70+i,80));
     step(50); assert(test::sent.size()==8);
-    key(Stop); key(47); key(Cut); step(0); assert(studio.track().take.count==2);
-    key(Cut); step(0);
+    tap(Stop); tap(47); shifted(16); tap(Click+3); step(0); assert(studio.track().take.count==2);
+    tap(Click+3); step(0);
     assert(!studio.track().take.count && studio.pattern().steps[0].count==1);
-    key(T2); key(46); key(Cut); step(0); assert(studio.pattern().steps[0].count==1);
-    key(Cut); key(46,OP1F_UP); step(0);
+    tap(T2); tap(46); shifted(16); turn(3,1); tap(Click+3); step(0); assert(studio.pattern().steps[0].count==1);
+    tap(Click+3); step(0);
     assert(!studio.pattern().steps[0].count && studio.track().take.count==2);
-    key(Lift,OP1F_DOWN_SHIFT,127,true); step(0);
+    studio.restore(false); step(0);
     assert(studio.pattern().steps[0].count==1 && studio.track().take.count==2);
     start();
     setSource(0,NoSource);

@@ -2,8 +2,8 @@
 // modifiers, long values, help and destructive-action overlays.
 static void expectControls() {
     step(0);
-    assert(test::textIs("T4 CH16") && test::textIs((studio.sources(3)&PatternOnly)?"SEQ ON":"SEQ OFF") &&
-           test::textIs((studio.sources(3)&TakeOnly)?"TAKES ON":"TAKES OFF"));
+    assert(test::textIs("T4") && !test::textIs("SEQ ON") && !test::textIs("TAKES OFF"));
+    if (studio.page!=TrackList) assert(!test::textIs("T1") && !test::textIs("T2") && !test::textIs("T3"));
     if (studio.help) {
         for (const char* c:{"BLUE","OCHRE","GRAY","RED"}) assert(test::textIs(c));
         return;
@@ -15,7 +15,8 @@ static void expectControls() {
         if (r.y==181) captions|=1u<<i;
         else values|=1u<<i;
     }
-    assert(captions==15 && values==15);
+    unsigned expected=studio.page==Routing && studio.router.tab==4 && studio.mode==Recorder ? 9 : 15;
+    assert(captions==expected && values==expected);
 }
 static void checkView() {
     expectControls();
@@ -25,14 +26,15 @@ static void checkView() {
 }
 static void interfaceTests() {
     start();
-    assert(test::textIs("CONTROLLER") && !test::textIs("BOTH"));
+    assert(test::textIs("CC 74") && !test::textIs("BOTH"));
     tap(46); tap(39); step(0);
     for (unsigned k:{45u,17u,18u,19u,20u,unsigned(Tempo),unsigned(Mixer)}) {
         tap(k); shifted(Lift); step(0);
         assert(studio.step().count==1);
     }
-    tap(46); shifted(Lift); step(0); assert(!studio.step().count);
-    shifted(Drop); step(0); assert(studio.step().count==1);
+    tap(46); shifted(Lift); step(0); assert(studio.step().count==1);
+    tap(Lift); step(0); assert(!studio.step().count);
+    tap(Drop); step(0); assert(studio.step().count==1);
     tap(Help); tap(Play); step(0);
     assert(studio.running && !studio.help && studio.out.refs[0][53]);
     tap(Help); tap(Stop); step(0);
@@ -54,29 +56,30 @@ static void interfaceTests() {
     t.arp.enabled=t.chord.enabled=1;
     t.route.local=0;
     test::sent.clear();
-    for (unsigned k:{45u,46u,47u,16u,17u,18u,19u,20u,unsigned(Tempo),unsigned(Mixer)}) {
+    for (unsigned k:{45u,46u,47u,17u,18u,19u}) {
         tap(k); checkView();
-        if (k==Mixer || k==Tempo) continue;
-        tap(Synth); checkView();
-        if (k==46 || k==19) {
-            tap(Drop); checkView();
-            tap(Drop); checkView();
-        }
-        if (k==16) { tap(Click); checkView(); tap(Drum); checkView(); }
-        if (k==20) { tap(Click+3); expectControls(); assert(studio.midiFiles.confirm); }
+        tap(16); checkView();
+        if (k==45) { tap(Right); checkView(); }
+        if (k==47) { shifted(16); checkView(); shifted(16); }
+        if (k==18) { tap(Click+3); checkView(); }
+        tap(16); shifted(16); checkView();
+        for (int j=1;j<(k==46?7:k==47?5:4);++j) { tap(Right); checkView(); }
+        shifted(16); checkView();
     }
+    tap(Tempo); checkView(); tap(Mixer); checkView();
+    shifted(20); checkView(); tap(Click+3); expectControls(); assert(studio.midiFiles.confirm);
     tap(20); turn(1,NewSong); tap(Click+3); expectControls();
-    assert(studio.files.confirm && test::textIs("DRUM CANCEL"));
-    tap(Drum); tap(47); step(0);
+    assert(studio.files.confirm && test::textIs("STOP TO CANCEL"));
+    tap(Stop); tap(47); step(0);
     studio.track().recMode=Replace;
     t.take.insert(Point{0,0x90,60,127,0}); t.take.insert(Point{Beat,0x80,60,64,0}); t.take.duration=Beat;
-    tap(Rec); expectControls(); assert(studio.replacing()); tap(Drum); step(0);
+    tap(Rec); expectControls(); assert(studio.replacing()); tap(Stop); step(0);
     assert(!studio.running && !studio.recording && test::sent.empty());
     // NEW must land directly on LIVE, even after using a non-default gate.
     tap(20); turn(1,NewSong); tap(Click+3); step(0);
     assert(studio.files.confirm);
     tap(Click+3); step(0);
-    assert(studio.page==Live && test::textIs("CONTROLLER") && !studio.song.engines && !studio.dirty());
+    assert(studio.page==Live && test::textIs("CC 74") && !studio.song.engines && !studio.dirty());
     test::rx=false; openRouting(); turn(0,15); step(0);
     assert(test::textIs("IN CH / OFFLINE") && test::textIs("16"));
     test::rx=true;
