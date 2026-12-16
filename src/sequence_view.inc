@@ -3,15 +3,13 @@
         Pattern& p=s->pattern();
         Step& st=s->step();
         const int cur=s->edit.cursor;
-        b.start("P").num(t.patterns.selected+1).ch(' ').num(cur+1,2).ch('/').num(p.length,2);
+        b.start("P").num(t.patterns.selected+1).add(" STEP ").num(cur+1,2).ch('/').num(p.length,2);
         label(9,65,b.data,color(s->active));
-        label(147,65,division(p.rate),White);
-        b.start("SW ").num(p.swing);
-        label(241,65,b.data,Dim);
-        right(470,65,s->edit.through ? "PLAY" : s->edit.automation ? "CC EDIT" : "STEP",Mint);
+        label(215,65,division(p.rate),White);
+        right(470,65,s->edit.through?"LIVE INPUT":"NOTE ENTRY",Mint);
         for (int i=0;i<Steps;++i) {
             const Step& item=p.steps[i];
-            int x=9+(i&15)*29,y=86+(i>>4)*15;
+            int x=9+(i&15)*29,y=84+(i>>4)*13;
             Ink ink=i>=p.length?Panel:!item.count ? (i%4 ? Raised : Line) : color(s->active);
             box(x,y,26,12,i==cur ? White : ink);
             if (item.count) {
@@ -25,19 +23,26 @@
             if (s->running && (s->song.engines&t.source&PatternOnly) && i==s->lanes[s->active].head) box(x,y+10,26,3,Mint);
         }
         const Tone* n=s->edit.tone<st.count ? &st.tones[s->edit.tone] : 0;
-        b.start("NOTE ").num(n ? s->edit.tone+1 : 0).ch('/').num(st.count)
-            .add("  CHANCE ").num(st.chance).add("%  REP ").num(st.repeat).add("  OFFSET ").num(st.micro);
-        label(9,154,b.data,Dim,1);
-        right(470,154,st.tie ? "TIE" : !st.count ? "REST" : "NOTE",st.tie ? Gold : Mint,1);
-        knob(0,"STEP",cur+1);
-        if (s->edit.automation) {
-            knob(1,"CC",st.cc,st.ccOn ? 0 : "OFF");
-            knob(2,"VALUE",st.value);
-        } else {
-            knob(1,"VELOCITY",n?n->velocity:0,n?0:"--");
-            knob(2,"TICKS",n?n->length:0,n && n->length?0:"GATE");
+        if (!st.count) label(10,140,"REST   /   PLAY KEYS TO ADD NOTES",Dim,1);
+        for (int i=0;i<st.count;++i) {
+            int x=9+i*29;
+            const bool focus=i==s->edit.tone;
+            box(x,138,27,13,focus?Gold:Panel);
+            label(x+2,141,noteName(st.tones[i].pitch),focus?Bg:White,1);
         }
-        knob(3,"GATE %",st.gate?st.gate:t.gate);
+        if (shift) {
+            label(10,157,"SHIFT   /   PATTERN SETTINGS",Gold,1);
+            patternKnobs();
+        } else if (held) {
+            label(10,157,"PRESS AND TURN FOR TIMING    /    SYNTH FOR ALL STEP SETTINGS",Gold,1);
+            timingKnobs();
+        } else {
+            label(10,157,"CLICK   INPUT MODE      PREV NOTE       NEXT NOTE       NEXT PATTERN",Dim,1);
+            knob(0,"STEP",cur+1);
+            knob(1,"VELOCITY",n?n->velocity:0,n?0:"--");
+            knob(2,"LENGTH TICKS",n?n->length:0,n && n->length?0:"GATE");
+            knob(3,"GATE %",st.gate?st.gate:t.gate);
+        }
     }
     void settings() {
         Project& p=s->song;

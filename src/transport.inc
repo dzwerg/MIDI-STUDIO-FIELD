@@ -8,7 +8,7 @@
             roll.open(track().take);
         }
         files.confirm=midiFiles.confirm=false;
-        setup=false;
+        setup=false; section=replaceMask=0;
         if ((target==Settings || target==TrackList) && page<=Projects) returnPage=page;
         chords.learning=false; chords.index=0;
         help=false;
@@ -102,6 +102,7 @@
         playTo(clock.position);
     }
     void stop(bool external=false,bool panic=false) {
+        replaceMask=0;
         finishRecord();
         if (running && !external && song.transportOut) out.realtime(0xfc);
         running = recording = chords.learning = false;
@@ -192,7 +193,9 @@
         toast(redo ? "REDO" : "UNDO");
     }
     void chooseBank(int id) {
-        track().patterns.selected=limit(id,0,Banks-1);
+        int selected=limit(id,0,Banks-1);
+        if (selected==track().patterns.selected) return;
+        track().patterns.selected=selected;
         edit.cursor=limit(edit.cursor,0,pattern().length-1);
         edit.tone=0;
         lanes[active].release(out);
@@ -227,6 +230,9 @@
             return;
         }
         Step& st=step();
+        if (!shift && !mods && !(setup && section==2) && (enc==1 || enc==2) && !st.count) {
+            toast("ADD A NOTE FIRST"); return;
+        }
         snapshot();
         if (shift) {
             if (enc==0) {
@@ -239,7 +245,7 @@
             if (enc==0) st.micro=limit(st.micro+d,-24,24);
             if (enc==1) st.chance=limit(st.chance+d,0,100);
             if (enc==2) st.repeat=limit(st.repeat+d,1,8);
-        } else if (edit.automation && (enc==1 || enc==2)) {
+        } else if (setup && section==2 && (enc==1 || enc==2)) {
             st.ccOn=1;
             if (enc==1) st.cc=limit(st.cc+d,0,119);
             else st.value=limit(st.value+d,0,127);
@@ -252,13 +258,10 @@
     }
     void seqAction(int k,bool shift) {
         Step& st=step();
-        if (k==Click) edit.through=!edit.through;
-        if (k==Click+1) { snapshot(); st.tie^=1; }
+        if (k==Click) { edit.through=!edit.through; toast(edit.through?"LIVE INPUT":"NOTE ENTRY"); }
+        if (k==Click+1 && st.count) edit.tone=edit.tone?edit.tone-1:st.count-1;
         if (k==Click+2 && st.count) edit.tone=(edit.tone+1>=st.count) ? 0 : edit.tone+1;
-        if (k==Click+3) {
-            if (shift) { snapshot(); st.ccOn=0; }
-            else edit.automation=!edit.automation;
-        }
+        if (k==Click+3) chooseBank((track().patterns.selected+(shift?Banks-1:1))%Banks);
         if (k==Cut && !shift) {
             snapshot(); st.init(); edit.tone=0;
         } else if (k==Cut && shift) {

@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.10.0-a2 · experimentell
+Aktuelle Version: 0.10.0-a3 · experimentell
 
-Aktuelle Entwicklungsphase: C · Status und Navigation
+Aktuelle Entwicklungsphase: D1 · Live, Step, Recorder und Arp
 
-Letzter dokumentierter Commit: fix: preserve Ink type in track overview under GCC (auf c18dc08)
+Letzter dokumentierter Commit: feat: separate play controls from setup and guard replace recording (auf 47164f5)
 
-Letzter erfolgreicher Build: 0.10.0-a2 · BF707 Pack 12 zweimal bytegleich · 162744 Byte · SHA-256 01891a1652f0bf59a98d888228a9302c438c0f419ac6274d0e8cf6ead5d91063
+Letzter erfolgreicher Build: 0.10.0-a3 · BF707 Pack 12 zweimal bytegleich · 177452 Byte · SHA-256 21e06a25524550e5e497ea3cf55ddd59979d7cb349760ec79a868fb9c26d3b70
 
-Letzter automatisierter Test: GCC meldete in c18dc08 eine Typmischung. Korrigiert. Host, Mido und lokaler Doppelbuild erfolgreich, dieselbe Pack-Prüfsumme.
+Letzter automatisierter Test: Host, Mido, tests/setup.inc und lokale Display-Simulation erfolgreich. 47164f5 bestand die GCC- und BF707-Jobs. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Gemeinsame Kopfzeile mit Port, Clock, Transport, Quellen, Arm und Änderungsstern. Mixer öffnet vier Spurzeilen, Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Ansicht einschließlich der MIDI-Unterseiten.
+Synth öffnet Setup, Drum führt zurück. Der Step-Editor zeigt bis zu 16 Tonhöhen. Pattern, Timing und CC haben eigene Seiten. Der Recorder unterscheidet automatische und manuelle Spurwahl. REPLACE fragt vor dem Ersetzen belegter Takes nach.
 
 ## Fertiggestellte Funktionen
 
@@ -32,7 +32,7 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.10.0-a2 liegt keine Geräteabnahme vor.
+Für 0.10.0-a3 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Phase D · Setup-Seiten und direkte Bedienung der acht Bereiche. Zuerst Live, Sequencer, Recorder und Replace-Schutz, dann Editor, Arp, Chord, MIDI und Projekte.
+Phase D2 · Editorwerkzeuge, Akkorddialog und direktes MIDI-Routing. Danach Projektwarnungen, Dokumentation und Abnahme.

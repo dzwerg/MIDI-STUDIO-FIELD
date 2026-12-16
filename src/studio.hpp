@@ -9,6 +9,9 @@ struct Studio {
     bool dirty() const { return saved.changed(song); }
     u8 returnPage;
     bool setup;
+    u8 section,replaceMask;
+    u32 replaceUntil;
+    bool replacing() const { return replaceMask && !due(now,replaceUntil); }
     FileDesk files;
     MidiDesk midiFiles;
     Output out;
@@ -111,7 +114,7 @@ struct Studio {
         clear(residue);
         router.learn=0;
         help = edit.holding = chords.learning = false;
-        files.confirm=midiFiles.confirm=false; confirmClear=0;
+        files.confirm=midiFiles.confirm=false; confirmClear=replaceMask=0;
     }
     void select(unsigned i, bool shift, unsigned mods) {
         router.learn=0;
@@ -180,14 +183,16 @@ struct Studio {
         int k = e.key;
         Track& t = track();
         if (e.kind == Turn) {
+            replaceMask=confirmClear=0;
             if (k >= 4 || help) return;
             residue[k] += limit(e.value,-131072,131072);
             const int d = residue[k] / 1024;
             residue[k] -= d*1024;
             if (!d) return;
-            if (page==TrackList) trackTurn(k,d);
-            else if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
-            else if (page==Recorder) recTurn(k,d);
+            if (setup) setupTurn(k,d);
+            else if (page==TrackList) trackTurn(k,d);
+            else if (page==Sequencer) seqTurn(k,d,e.shift,e.mods?1u<<k:0);
+            else if (page==Recorder) recorderTurn(k,d);
             else if (page==Routing) routeTurn(k,d);
             else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
             else if (page==Projects && midiFiles.visible) midiFiles.turn(k,d);
@@ -209,6 +214,11 @@ struct Studio {
             if (k == Press) centre();
             return;
         }
+        if (k!=Rec && !(k>=Press && k<Press+4) && replacing()) {
+            replaceMask=0;
+            message.n=0;
+            if (k==Drum) { toast("CANCELLED"); return; }
+        }
         if (k==Drum && (files.confirm || midiFiles.confirm || confirmClear)) {
             files.confirm=midiFiles.confirm=false; confirmClear=0; toast("CANCELLED"); return;
         }
@@ -223,6 +233,7 @@ struct Studio {
         }
         if (k==Seq || k==Tape) { toggleEngine(k==Seq?PatternOnly:TakeOnly); return; }
         if (help && soundIndex(k)<0 && k!=Mixer && k!=Tempo) return;
+        if (k==Synth) { openSetup(); return; }
         if (k==Mixer) { enter(page==TrackList?int(returnPage):int(TrackList)); return; }
         if (k==Rec) { recordButton(e.shift); return; }
         if (k==Play) { if (!recording) start(e.shift); return; }
@@ -237,6 +248,7 @@ struct Studio {
             edit.holding=sound==Sequencer;
             return;
         }
+        if (setup && setupAction(k,e.shift)) return;
         if (page==TrackList && k>=Click && k<Click+4) { trackClick(k-Click); return; }
         if (page==Projects && (k==Lift || k==Drop) && !e.shift) { toggleMidiFiles(); return; }
         if (page==Projects && k>=Click && k<Click+4) {
@@ -249,7 +261,7 @@ struct Studio {
             else restore(k==Drop);
             return;
         }
-        if (k==Cut && ((page==Sequencer && edit.holding) || page==Recorder)) {
+        if (!setup && k==Cut && ((page==Sequencer && edit.holding) || page==Recorder)) {
             eraseCurrent(page==Recorder); return;
         }
         if (index >= 0) {
@@ -258,7 +270,7 @@ struct Studio {
                 if (roll.automation) { toast("CLICK RED TO INSERT CC"); return; }
                 addRoll((t.mode==Drums?36:53)+index+t.octave*12,t.velocity?t.velocity:e.value);
             }
-            if (page==Sequencer && (!edit.through || edit.holding) && !keyDown[index])
+            if (page==Sequencer && !setup && (!edit.through || edit.holding) && !keyDown[index])
                 seqNote(index,e.value);
             note(index,e.value);
             return;
@@ -276,9 +288,9 @@ struct Studio {
         if (page==Arp) { arpAction(k); return; }
         if (page==Chord) { chordAction(k); return; }
         if (page==Routing) { routeAction(k); return; }
-        if (page==Sequencer) { seqAction(k,e.shift); return; }
+        if (page==Sequencer) { if (!setup) seqAction(k,e.shift); return; }
         if (page==Recorder) {
-            if (k==Click+3) toggleArm(active);
+            if (k>=Click && k<Click+4) recorderClick(k-Click);
             return;
         }
         if (page==Settings) {

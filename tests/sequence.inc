@@ -57,7 +57,7 @@ static void arrange() {
     assert(studio.edit.cursor==0 && studio.pattern().length==1);
     key(39); key(39,OP1F_UP); key(2,OP1F_TURN,1024*12); step();
     assert(studio.step().tones[0].length==120);
-    key(Click+3); key(1,OP1F_TURN,1024*74); key(2,OP1F_TURN,1024*80); step();
+    key(Synth); key(Drop); key(Drop); key(1,OP1F_TURN,1024*74); key(2,OP1F_TURN,1024*80); step();
     assert(studio.step().ccOn && studio.step().cc==74 && studio.step().value==80);
     key(Play); step(0); assert(sent(packet(0xb0,74,80)));
     key(45); step(); assert(studio.page==Live);

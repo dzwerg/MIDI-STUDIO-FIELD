@@ -15,7 +15,8 @@
             box(x,150-h,2,h,p.sounding && p.note==n?White:p.length && p.velocity[n]?color(s->active):Raised);
             if (!(n%12)) box(x,151,2,3,Line);
         }
-        label(10,160,"CLICK BLUE ON/OFF   RED HOLD   SHIFT + TURN  SWING  BPM  TRANSPOSE  VEL",Dim,1);
+        label(10,160,"BLUE ON/OFF   OCHRE RESTART   GRAY ORDER   RED HOLD   SYNTH SETUP",Dim,1);
+        if (shift) { arpSetupKnobs(); return; }
         knob(0,"ORDER",0,arpName(a.order));
         knob(1,"RATE",0,division(a.rate));
         knob(2,"OCTAVES",a.octaves);

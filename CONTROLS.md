@@ -1,6 +1,6 @@
 # Bedienung
 
-## Bedienmatrix für 0.10.0 · Entwurf
+## Bedienmatrix für 0.10.0
 
 | Taste | Vorgesehene Funktion |
 |---|---|
@@ -15,9 +15,9 @@
 | Sprechblase | Hilfe zur aktuellen Seite |
 | Farbige Encoder | Drehen ändert den angezeigten Wert. Rot bestätigt Dialoge, Drum bricht ab. |
 
-**Ab 0.10.0-a1** gelten SEQ, Tape, 1–8, STOP und Shift + STOP sowie die automatische Aufnahmespur. Mixer und Drum sind ab a2 verfügbar. Das Synth-Setup folgt in Phase D.
+Synth öffnet auf LIVE, SEQ, REC und ARP das Setup. Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Seite.
 
-## Bedienung ab 0.10.0-a1
+## Bedienung ab 0.10.0-a3
 
 **Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen.
 
@@ -53,6 +53,8 @@ Oben stehen Bereich, Spur, Ausgangskanal, Port, Transport und BPM. Der Stern mel
 
 Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nicht. Gerätelautstärke, Netzschalter und vorrangige Systemdialoge verbleiben beim Betriebssystem. Panic kann auch andere Stimmen desselben externen MIDI-Kanals beenden.
 
+Im Live-Setup drehen für Kanal, Velocity, Transposition und Tempo. Klicken für Port, Modus, lokale Tastatur und Zurück.
+
 ## Wiedergabequellen
 
 Neue Projekte beginnen mit SEQ OFF und TAKES OFF. SEQ schaltet alle Patterns, Tape alle Takes. Die Spurwahl OFF, SEQ, REC oder BOTH filtert diese Freigaben zusätzlich. Die Aufnahme schaltet nach einem aufgenommenen Ereignis die Take-Wiedergabe für Play frei, sofern Tape während REC nicht von Hand umgeschaltet wurde. Die Klaviatur bleibt unabhängig spielbar.
@@ -70,8 +72,8 @@ Neue Projekte beginnen mit SEQ OFF und TAKES OFF. SEQ schaltet alle Patterns, Ta
 | Drehen | Step, Velocity, Länge in Ticks (0 verwendet Gate), Gate in Prozent |
 | Shift + Drehen | Länge 1–64, Auflösung, Swing, Pattern 1–8 |
 | Jeweils drücken und drehen | Microtiming in Prozent, Wahrscheinlichkeit, Wiederholungen, Transposition |
-| Klicken | Eingabe oder Live, Tie, nächste Akkordnote, CC-Bearbeitung |
-| CC-Bearbeitung | Ocker wählt CC, Grau den Wert. Shift + Rot klicken entfernt den CC. |
+| Klicken | Eingabe oder Live, vorherige Note, nächste Note, nächstes Pattern. Shift + Rot klickt zurück. |
+| Synth | Lift / Drop wechseln Pattern, Timing und CC. Auf Timing Blau für Tie klicken. Auf CC Ocker für Nummer, Grau für Wert, Rot klicken für an/aus. |
 | Schere | Step leeren. Shift + Schere dupliziert ins folgende Pattern und ersetzt dessen Inhalt. |
 | Lift / Drop | Step kopieren / einsetzen. Mit gehaltener 2 das ganze Pattern. |
 | Shift + Lift / Drop | Rückgängig / Wiederholen |
@@ -82,7 +84,7 @@ Neue Projekte beginnen mit SEQ OFF und TAKES OFF. SEQ schaltet alle Patterns, Ta
 
 Im neuen Projekt folgt REC der Auswahl T1–T4. Grau halten und T1–T4 drücken wechselt zur manuellen Auswahl. REC beginnt die Aufnahme und startet bei Bedarf den Transport. Ein zweites REC schließt den Take bei laufender Wiedergabe. Stop schließt ihn und hält an. Shift + REC wählt Overdub.
 
-Blau wählt den Modus, Ocker die Loop-Länge von 1–128 Takten, Grau die Quantisierung (FREE für Originalabstände) und Rot den Eingangskanal. Rot klicken schaltet die aktuelle Spur aufnahmebereit. **Replace ersetzt die Takes der scharfen Spuren**, Overdub ergänzt, Loop schichtet pro Durchlauf, Step öffnet den Sequencer und rückt nach dem Loslassen des Akkords weiter. Pro Spur stehen 4096 Ereignisse zur Verfügung. Events, die eine Freigabe erfordern, reservieren dafür einen zweiten Platz.
+Blau wählt die Spur, Ocker den Ausgangskanal, Grau die Aufnahmebereitschaft und Rot die lokale Take-Freigabe. Ocker klicken stellt die automatische Spurwahl wieder her. Synth öffnet Modus, Loop-Länge, Quantisierung und Eingangsfilter. Rot klicken wechselt die Eingangsquelle. REPLACE bei belegten Takes innerhalb von 3,5 Sekunden mit REC bestätigen oder mit Drum abbrechen. Overdub ergänzt, Loop schichtet, Step öffnet die Step-Eingabe. Pro Spur bis 4096 Events.
 
 ## MIDI Routing · Taste 7
 
@@ -131,7 +133,7 @@ Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatisch
 
 ## Arpeggiator · Taste 5
 
-Blau klicken schaltet den Arpeggiator pro Spur, Rot klicken hält die Eingabe (Hold). Ocker klicken startet die Folge neu, Grau klicken wechselt die Reihenfolge. Drehen stellt Reihenfolge, Auflösung, 1–4 Oktaven und Gate ein. Shift + Drehen ändert Swing, BPM, Transposition und Velocity. UP/DOWN lässt die beiden Randnoten einmal erklingen. PLAYED folgt der Eingabereihenfolge. Mit Hold ersetzt die erste neue Taste nach dem Loslassen die gehaltene Gruppe. Stop beendet auch gehaltene Folgen. Im internen Takt läuft der Arpeggiator ohne Play.
+Blau klicken schaltet den Arpeggiator pro Spur, Rot klicken hält die Eingabe (Hold). Ocker klicken startet die Folge neu, Grau klicken wechselt die Reihenfolge. Drehen stellt Reihenfolge, Auflösung, 1–4 Oktaven und Gate ein. Synth öffnet das Setup. Dort drehen oder im Hauptbereich Shift + Drehen ändert Swing, BPM, Transposition und Velocity. UP/DOWN lässt die beiden Randnoten einmal erklingen. PLAYED folgt der Eingabereihenfolge. Mit Hold ersetzt die erste neue Taste nach dem Loslassen die gehaltene Gruppe. Stop beendet auch gehaltene Folgen. Im internen Takt läuft der Arpeggiator ohne Play.
 
 ## Chord Mode · Taste 6
 

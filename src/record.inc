@@ -32,8 +32,20 @@
         u32 mask=0;
         for (int i=0;i<Tracks;++i) if (armed(i)) mask|=1u<<i;
         if (!mask) { toast("ARM A TRACK / GRAY + T"); return; }
-        if (page==Editor) enter(Recorder);
         if (dub) song.recMode=Overdub;
+        if (song.recMode==Replace) {
+            u8 occupied=0;
+            for (int i=0;i<Tracks;++i)
+                if ((mask&(1u<<i)) && song.tracks[i].take.count) occupied|=1u<<i;
+            if (occupied && (!replacing() || occupied!=replaceMask)) {
+                replaceMask=occupied;
+                replaceUntil=now+3500;
+                message.n=0;
+                return;
+            }
+        }
+        replaceMask=0;
+        if (page==Editor) enter(Recorder);
         if (song.recMode==StepRecord) {
             enter(Sequencer);
             edit.through=false;
@@ -82,6 +94,18 @@
             toast("TAKE FULL");
         }
     }
+    void recorderTurn(int k,int d) {
+        if (k==0) select(limit(active+d,0,Tracks-1),false,0);
+        if (k==1) routeChannel(track().channel+d);
+        if (k==2 && (d>0)!=armed(active)) toggleArm(active);
+        if (k==3 && (d>0)!=bool(track().source&TakeOnly)) chooseSource(active,track().source^TakeOnly);
+    }
+    void recorderClick(int k) {
+        if (k==0) openSetup();
+        if (k==1) trackClick(3);
+        if (k==2) toggleArm(active);
+        if (k==3) chooseSource(active,track().source^TakeOnly);
+    }
     void recTurn(int k,int d) {
         if (recording) { toast("FINISH REC FIRST"); return; }
         if (k==0) song.recMode=limit(song.recMode+d,0,StepRecord);
@@ -90,7 +114,7 @@
         if (k==3) routeInput(track().input+d);
     }
     void advanceStep() {
-        if (!recording || song.recMode!=StepRecord || !(recordMask&(1u<<active))) return;
+        if (page!=Sequencer || setup || !recording || song.recMode!=StepRecord || !(recordMask&(1u<<active))) return;
         for(int k=0;k<Keys;++k) if (keyDown[k]) return;
         edit.cursor=edit.cursor+1<pattern().length ? edit.cursor+1 : 0;
         edit.tone=0;

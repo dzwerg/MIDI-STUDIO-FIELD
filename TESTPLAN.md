@@ -121,3 +121,9 @@ Am Gerät SEQ während eines Akkords mit Ratchets und CC abschalten. Take, Live 
 Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs für a78f997 waren grün.
 
 Am Field alle acht Bereiche mit laufendem Take öffnen. Kanal, Port, Arm, beide Schalter, Tempo und Transport müssen sichtbar bleiben. Mixer, T1–4, Drum und Hilfe prüfen. Navigieren allein darf keinen Stern erzeugen.
+
+## 0.10.0-a3 · D1 · Live, Step, Recorder und Arp
+
+Host, Mido, tests/setup.inc und lokale Display-Simulation erfolgreich. 47164f5 bestand die GCC- und BF707-Jobs.
+
+Mit einem Test-Take REPLACE auswählen und einmal REC drücken. Abbrechen, Timeout und danach Bestätigung prüfen. Am Gerät 16 Tonhöhen im Step, Encoderbeschriftung mit Shift, CC-Eingabe, Tie und das Ausbleiben eines zusätzlichen Klicks nach gedrücktem Drehen prüfen.

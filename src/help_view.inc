@@ -14,11 +14,38 @@
         label(10,208,"STOP FINISH   SHIFT + STOP PANIC   MIXER TRACKS   1-8 PAGES",Dim,1);
     }
     void help() {
+        if (s->setup) {
+            if (s->page==Live)
+                guide("CHANNEL / CLICK PORT","VELOCITY / CLICK MODE","TRANSPOSE / CLICK LOCAL","TEMPO / CLICK BACK",
+                      "VELOCITY ZERO FOLLOWS KEY TOUCH   /   LOCAL OFF DISABLES KEYS",
+                      "PORT A USB OR HOST 1   /   B HOST 2","DRUM RETURNS TO LIVE");
+            if (s->page==Sequencer) {
+                if (!s->section)
+                    guide("PATTERN LENGTH","RATE","SWING","PATTERN / CLICK NEXT PAGE",
+                          "SHORT PATTERNS RETAIN HIDDEN STEPS","LIFT OR DROP CHANGE PAGE","DRUM RETURNS TO NOTE ENTRY");
+                else if (s->section==1)
+                    guide("OFFSET / CLICK TIE","PROBABILITY","RATCHETS","TRANSPOSE / CLICK NEXT PAGE",
+                          "OFFSET IS A PERCENTAGE OF ONE STEP   /   TIE HOLDS THE LAST NOTES",
+                          "LIFT OR DROP CHANGE PAGE","DRUM RETURNS TO NOTE ENTRY");
+                else guide("STEP","CC NUMBER","VALUE","GATE / CLICK CC ON OR OFF",
+                      "TURN OCHRE OR GRAY TO ENABLE CC FOR THIS STEP","LIFT OR DROP CHANGE PAGE","DRUM RETURNS TO NOTE ENTRY");
+            }
+            if (s->page==Recorder)
+                guide("RECORD MODE","LOOP LENGTH IN BARS","QUANTIZE OR FREE","CHANNEL / CLICK INPUT SOURCE",
+                      "REPLACE ASKS BEFORE ERASING   OVERDUB ADDS NOTES   LOOP REPEATS",
+                      "STEP RECORDS INTO THE PATTERN   /   FINISH RECORDING BEFORE SETUP",
+                      "DRUM RETURNS TO RECORD");
+            if (s->page==Arp)
+                guide("SWING","TEMPO","TRANSPOSE","VELOCITY / CLICK BACK",
+                      "TEMPO IS SHARED   /   OTHER VALUES APPLY TO THIS TRACK",
+                      "VELOCITY ZERO FOLLOWS THE KEYS","DRUM RETURNS TO ARP");
+            return;
+        }
         switch (s->page) {
         case Live:
             guide("CC 1 / SHIFT CHANNEL","CC 2 / CLICK MODE","CC 3 / SHIFT TRANSPOSE","CC 4 / SHIFT TEMPO",
                   "PRESS + TURN TO ASSIGN A CC   /   HOLD BLUE + TURN RED TO BEND",
-                  "T1-4 TRACK   ARROWS OCTAVE   MIC SUSTAIN   SHIFT + OCHRE VELOCITY",
+                  "T1-4 TRACK   ARROWS OCTAVE   MIC SUSTAIN   SYNTH SETUP",
                   "EXIT STUDIO   HOLD SHIFT AND BLUE THEN CLICK RED"); break;
         case TrackList:
             guide("CHANNEL / CLICK MUTE","PORT / CLICK SOLO","SOURCES / CLICK ARM","ARP AND CHORD / CLICK AUTO",
@@ -26,14 +53,14 @@
                   "GRAY ON IN SEQ OR TAKE MEANS THE GLOBAL SWITCH IS OFF",
                   "MIXER OR DRUM RETURNS TO THE PREVIOUS PAGE"); break;
         case Sequencer:
-            guide("STEP / CLICK INPUT","VELOCITY / CLICK TIE","LENGTH / CLICK NEXT NOTE","GATE / CLICK CC",
+            guide("STEP / CLICK INPUT","VELOCITY / PREVIOUS NOTE","LENGTH / NEXT NOTE","GATE / NEXT PATTERN",
                   "PLAY A KEY TO ADD OR REMOVE   /   CUT STEP   /   LIFT AND DROP COPY",
                   "SHIFT + TURN LENGTH, RATE, SWING, BANK   /   HOLD 2 + 1-8 SELECT STEP",
-                  "PRESS + TURN OFFSET, CHANCE, REPEAT, TRANSPOSE   SHIFT + LIFT UNDO"); break;
+                  "SYNTH FOR PATTERN, TIMING AND CC   SHIFT + LIFT UNDO"); break;
         case Recorder:
-            guide("RECORD MODE","LOOP LENGTH IN BARS","QUANTIZE OR FREE","INPUT / CLICK ARM",
+            guide("TRACK / CLICK SETUP","CHANNEL / CLICK AUTO ARM","ARM","THIS TRACK TAKE ON OR OFF",
                   "T1-4 CHOOSE TRACK   REC START   PLAY NOTES   STOP CLOSE   PLAY LISTEN",
-                  "GRAY + T MANUAL ARM   MIXER THEN RED CLICK FOR AUTO   SHIFT + REC OVERDUB",
+                  "GRAY MANUAL ARM   OCHRE CLICK AUTO ARM   SYNTH SETUP   SHIFT + REC OVERDUB",
                   "CUT TWICE CLEAR TAKE   SHIFT + LIFT UNDO   SHIFT + DROP REDO"); break;
         case Editor:
             guide("EVENT / CLICK SELECT","POSITION / CLICK CC","LENGTH / CLICK QUANTIZE","VELOCITY / CLICK ADD",
@@ -43,7 +70,7 @@
         case Arp:
             guide("ORDER / CLICK ON OR OFF","RATE / CLICK RESTART","OCTAVES / CLICK ORDER","GATE / CLICK HOLD",
                   "PLAY KEYS TO START   /   HOLD KEEPS NOTES AFTER RELEASE",
-                  "SHIFT + TURN SWING, TEMPO, TRANSPOSE, VELOCITY",
+                  "SYNTH SETUP FOR SWING, TEMPO, TRANSPOSE AND VELOCITY",
                   "REC CAPTURES THE GENERATED NOTES   /   STOP RELEASES THEM"); break;
         case Chord:
             guide("SHAPE / CLICK ON OR OFF","VOICE / CLICK REMOVE","INTERVAL / CLICK ADD","TRANSPOSE / CLICK LEARN",

@@ -15,6 +15,8 @@ inline Ink color(int i) {
 struct Display {
     void* frame;
     Studio* s;
+    bool shift;
+    unsigned held;
     Text b;
     void box(int x,int y,int w,int h,unsigned ink) {
         if (w>0 && h>0) op1f_paint_box(frame,x,y,w,h,ink);
@@ -38,15 +40,18 @@ struct Display {
         while (text[n]) ++n;
         label(x+6,n>8?199:197,text,White,n>8?1:2);
     }
+    const char* noteName(unsigned pitch) {
+        static const char* const names[]={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};
+        return b.start(names[pitch%12]).num(int(pitch/12)-1).data;
+    }
     void live() {
         Track& t = s->track();
         static const char* const modes[] = {"POLY","MONO","DRUM"};
         label(9,70,modes[t.mode],color(s->active));
         b.start("OCT ").num(t.octave).add("  TR ").num(t.transpose);
         label(79,70,b.data,White);
-        const Port& port=s->out.bus(t.address());
-        label(297,70,port.online?(port.field?"OS":t.bus?"H2":port.link==Host1?"H1":"USB"):"OFF",port.online?Mint:Red);
-        if (s->localPedals[s->active] || s->manualPedals[s->active]) label(344,73,"SUS",Gold,1);
+        label(279,70,t.route.local?"KEYS ON":"KEYS OFF",t.route.local?Mint:Red);
+        if (s->localPedals[s->active] || s->manualPedals[s->active]) label(243,73,"SUS",Gold,1);
         b.start("V ").num(t.velocity);
         right(470,70,t.velocity ? b.data : "TOUCH",Gray);
         // F to E, two octaves. Sharps overlay the white key boundaries.
@@ -63,30 +68,44 @@ struct Display {
                 box(x+2,96,17,33,s->keyDown[n] ? color(s->active) : Raised);
             }
         }
+        if (shift) {
+            liveSetupKnobs();
+            label(9,159,"SHIFT   /   RELEASE FOR DIRECT CC CONTROL",Gold,1);
+            return;
+        }
         for (int i=0; i<4; ++i) {
             Text tag;
             tag.start("CC ").num(t.cc[i]);
-            knob(i,tag.data,t.value[i]);
+            if (held&(1u<<i)) knob(i,"ASSIGN CC",t.cc[i]);
+            else if ((held&1) && i==3) knob(i,"PITCH BEND",s->bend);
+            else knob(i,tag.data,t.value[i]);
         }
-        label(9,159,"MIC SUSTAIN   /   SHIFT: CH  VEL  TRANSPOSE  TEMPO   /   HELP",Dim,1);
+        label(9,159,"MIC SUSTAIN    ARROWS OCTAVE    SHIFT + BLUE CHANNEL    OCHRE MODE",Dim,1);
     }
+#include "setup_view.inc"
     void recorder() {
         Project& p=s->song;
-        const char* const mode[]={"REPLACE","OVERDUB","LOOP","STEP"};
+        label(9,68,s->recording?"RECORDING":s->running?"PLAYING":"READY",s->recording?Red:Mint);
+        label(160,68,recordMode(),Gold);
+        right(470,71,p.manualArm?"MANUAL ARM":"ARM FOLLOWS TRACK",Dim,1);
         for (int i=0;i<Tracks;++i) {
             Track& t=p.tracks[i];
-            int y=66+i*26;
-            b.start("T").num(i+1).ch(' ').add(s->recordMask & (1u<<i) ? "REC" : s->armed(i) ? "ARM" : "   ");
-            label(9,y,b.data,color(i));
-            box(100,y,200,14,Panel);
-            box(100,y,(t.take.count*200)>>12,14,color(i));
-            b.start().num(t.take.count).add(" EV");
-            right(469,y,b.data,White);
+            int y=88+i*17;
+            if (i==s->active) box(8,y-2,464,16,Panel);
+            b.start("T").num(i+1);
+            label(12,y,b.data,color(i));
+            label(53,y+3,s->recordMask & (1u<<i) ? "REC" : s->armed(i) ? "ARM" : "---",s->armed(i)?Red:Dim,1);
+            box(100,y+3,210,7,Raised);
+            if (t.take.count) box(100,y+3,1+((t.take.count*209)>>12),7,color(i));
+            b.start().num(t.take.count).add(" EVENTS");
+            right(467,y+3,t.take.count?b.data:"EMPTY",t.take.count?White:Dim,1);
         }
-        knob(0,"MODE",0,mode[p.recMode]);
-        knob(1,"LOOP BARS",p.bars);
-        knob(2,"QUANTIZE",0,p.quant ? division(p.quant-1) : "FREE");
-        inputKnob(3);
+        label(9,158,s->recording?"REC FINISH TAKE   /   STOP FINISH AND STOP":
+              "REC   PLAY THE KEYS   STOP   PLAY      /      SYNTH RECORD SETUP",Mint,1);
+        knob(0,"TRACK / SETUP",s->active+1);
+        knob(1,"OUTPUT CH / AUTO",s->track().channel+1);
+        knob(2,"ARM",0,s->armed(s->active)?"ON":"OFF");
+        knob(3,"TRACK TAKE",0,s->track().source&TakeOnly?"ON":"OFF");
     }
 #include "sequence_view.inc"
 #include "routing_view.inc"
@@ -100,6 +119,7 @@ struct Display {
         s = &studio;
         header();
         if (s->help) help();
+        else if (s->setup) setupView();
         else if (s->page==TrackList) tracks();
         else if (s->page==Routing) routing();
         else if (s->page==Editor) pianoRoll();
@@ -111,6 +131,11 @@ struct Display {
         else if (s->page==Settings) settings();
         else if (s->page==Recorder) recorder();
         else live();
+        if (s->replacing()) {
+            b.start("REPLACE TAKE");
+            for (int i=0;i<Tracks;++i) if (s->replaceMask&(1u<<i)) b.add(" T").num(i+1);
+            dialog(b.data,"REC AGAIN TO REPLACE");
+        }
     }
 };
 } // namespace msf

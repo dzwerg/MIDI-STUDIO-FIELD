@@ -2,17 +2,13 @@
 
 Vor jedem Arbeitsabschnitt main prüfen. AGENTS.md und den UI-Auftrag am Ende von LASTENHEFT.md beachten.
 
-## C · Status und Navigation · 0.10.0-a2
+## D1 · Live, Step, Recorder und Arp · 0.10.0-a3
 
-feat: show global status, track matrix, contextual controls and unsaved edits (auf a78f997). Gemeinsame Kopfzeile mit Port, Clock, Transport, Quellen, Arm und Änderungsstern. Mixer öffnet vier Spurzeilen, Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Ansicht einschließlich der MIDI-Unterseiten.
+feat: separate play controls from setup and guard replace recording (auf 47164f5). Synth öffnet Setup, Drum führt zurück. Der Step-Editor zeigt bis zu 16 Tonhöhen. Pattern, Timing und CC haben eigene Seiten. Der Recorder unterscheidet automatische und manuelle Spurwahl. REPLACE fragt vor dem Ersetzen belegter Takes nach.
 
-Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs für a78f997 waren grün. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
+Host, Mido, tests/setup.inc und lokale Display-Simulation erfolgreich. 47164f5 bestand die GCC- und BF707-Jobs. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
 
-**Als Nächstes** · Phase D · Setup-Seiten und direkte Bedienung der acht Bereiche. Zuerst Live, Sequencer, Recorder und Replace-Schutz, dann Editor, Arp, Chord, MIDI und Projekte.
-
-[Lauf 49842471889](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49842471889) scheiterte unter GCC an Ink gemischt mit unsigned in status_view.inc. Farbwert als Ink belassen, keine Warnungen abschalten.
-
-Beim ersten Statusentwurf fehlten die nicht gewählten Quellen. Die Kopfzeile zeigt wieder alle vier. Im Navigationstest das Testlaufwerk vor der Vorschau leeren. Ein Löschen danach löst absichtlich SLOT CHANGED aus.
+**Als Nächstes** · Phase D2 · Editorwerkzeuge, Akkorddialog und direktes MIDI-Routing. Danach Projektwarnungen, Dokumentation und Abnahme.
 
 Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.
 

@@ -138,3 +138,9 @@ Gemeinsame Kopfzeile mit Port, Clock, Transport, Quellen, Arm und Änderungsster
 **fix: preserve Ink type in track overview under GCC**
 
 Ubuntu-GCC beanstandete eine Typmischung im Farbwert für den Mixer. Korrektur ohne Änderungen der Pack-Bytes oder der Warnstufen.
+
+## 0.10.0-a3 · D1 · Live, Step, Recorder und Arp
+
+**feat: separate play controls from setup and guard replace recording**
+
+Synth öffnet Setup, Drum führt zurück. Der Step-Editor zeigt bis zu 16 Tonhöhen. Pattern, Timing und CC haben eigene Seiten. Der Recorder unterscheidet automatische und manuelle Spurwahl. REPLACE fragt vor dem Ersetzen belegter Takes nach.

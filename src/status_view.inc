@@ -1,6 +1,12 @@
     const char* title() const {
         static const char* const names[]={"LIVE PLAY","SEQUENCER","RECORDER","PIANO ROLL",
             "ARPEGGIATOR","CHORD MODE","MIDI ROUTING","PROJECTS","CLOCK","TRACKS"};
+        if (s->setup) {
+            if (s->page==Live) return "LIVE SETUP";
+            if (s->page==Sequencer) return "SEQ SETUP";
+            if (s->page==Recorder) return "REC SETUP";
+            if (s->page==Arp) return "ARP SETUP";
+        }
         if (s->page==Projects && s->midiFiles.visible) return "MIDI FILES";
         return names[s->page];
     }
@@ -49,7 +55,10 @@
         } else {
             const bool toast=s->message.n && !due(s->now,s->toastEnd);
             label(9,51,toast?s->message.data:s->page==TrackList?"T1-4 SELECT   /   DRUM BACK":
-                  s->page==Settings?"DRUM BACK   /   SHIFT + TURN TEMPO":"MIXER TRACKS   /   DRUM BACK",toast?Gold:Dim,1);
+                  s->page==Settings?"DRUM BACK   /   SHIFT + TURN TEMPO":
+                  s->setup?"DRUM BACK   /   MIXER TRACKS":
+                  s->page==Projects?"SYNTH MIDI FILES   /   MIXER TRACKS":
+                  s->page==Editor || s->page==Chord?"MIXER TRACKS   /   DRUM BACK":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
             label(299,51,t.arp.enabled?"ARP":"",Mint,1);
             label(325,51,t.chord.enabled?"CHORD":"",Mint,1);
             label(361,51,!t.route.local?"NO KEYS":!s->audible(s->active)?"MUTED":"",Red,1);

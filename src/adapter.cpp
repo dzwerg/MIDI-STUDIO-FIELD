@@ -50,7 +50,7 @@ static int capture(const Op1fInput& e) {
     const bool shift = device.shift || e.shift || e.what == OP1F_DOWN_SHIFT;
     if (!turn && down && k>=Press && k<Press+4)
         device.usedKnobs &= ~(1u<<(k-Press));
-    if (mine && !turn && down && k>=T1 && k<=T4) device.usedKnobs|=device.mods;
+    if (mine && (turn || (down && k>=T1 && k<=T4))) device.usedKnobs|=device.mods;
     if (mine && !turn && k>=Click && k<Click+4 && (device.usedKnobs&(1u<<(k-Click)))) {
         if (!down) device.usedKnobs&=~(1u<<(k-Click));
         return 1;
@@ -156,6 +156,8 @@ static void frame(const Op1fFrame& f) {
     studio.tickTo(now,true);
     studio.out.flush();
     studio.projectView();
+    display.shift=device.shift || f.shift;
+    display.held=device.mods;
     display.draw(f.canvas,studio);
 }
 } // namespace msf

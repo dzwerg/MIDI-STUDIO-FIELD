@@ -21,7 +21,9 @@ static void freeTake() {
     step(19); key(41); step(0); step(58); key(41,OP1F_UP); key(Stop); step(0);
     assert(t.count==6 && t.points[0].time==19*240);
     for (unsigned i=1;i<t.count;++i) assert(t.points[i-1].time<=t.points[i].time);
-    key(0,OP1F_TURN,-1024); key(2,OP1F_TURN,5120); key(Rec); step(0);
+    key(Synth); key(0,OP1F_TURN,-1024); key(2,OP1F_TURN,5120); key(Rec); step(0);
+    assert(studio.replacing() && t.count==6 && !studio.recording);
+    key(Rec); step(0);
     assert(studio.song.recMode==Replace && t.count==0);
     step(85); key(39); step(0); step(121); key(39,OP1F_UP); key(Stop); step(0);
     assert(t.count==2 && t.points[0].time==30000 && t.points[1].time==60000);

@@ -140,6 +140,14 @@
             }
         }
     }
+    void cycleInput() {
+        router.thru[active].release(out);
+        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
+        router.learn=0;
+        Route& r=track().route;
+        r.inLink=(r.inLink+1)%3;
+        toast(!r.inLink?"INPUT / ALL":r.inLink==1?"INPUT / USB":"INPUT / OS");
+    }
     void routeAction(int k) {
         if (k==Lift || k==Drop) {
             router.tab=(router.tab+(k==Lift?3:1))&3;
@@ -154,12 +162,7 @@
             }
             if (k==Click+1) {
                 if (recording) { toast("FINISH REC FIRST"); return; }
-                router.thru[active].release(out);
-                if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
-                router.learn=0;
-                Route& r=track().route;
-                r.inLink=(r.inLink+1)%3;
-                toast(!r.inLink?"INPUT / ALL":r.inLink==1?"INPUT / USB":"INPUT / OS");
+                cycleInput();
             }
             if (k==Click+2) routeThru(!track().route.thru);
             if (k==Click+3) routeTurn(3,track().enabled?-1:1);
