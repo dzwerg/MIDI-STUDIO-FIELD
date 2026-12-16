@@ -4,7 +4,7 @@ Aktuelle Version: 0.8.0-a1 · experimentell
 
 Aktuelle Entwicklungsphase: 8 · Standard-MIDI-Dateien
 
-Letzter dokumentierter Commit: feat: import and render standard MIDI files with independent interoperability tests (auf 278f707)
+Letzter dokumentierter Commit: fix: quote the binary-only dependency option in GitHub Actions (auf dc7a26b)
 
 Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 11 · 144828 Byte · SHA-256 7d8bf3a09ea6b11a02dbdf10d99be9556ef902ca03bf3b9473d125e95892325f
 

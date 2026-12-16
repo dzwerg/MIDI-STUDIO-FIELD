@@ -18,7 +18,9 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I tools/audit.py
-      - run: python3 -m pip install --only-binary=:all: --require-hashes --target .deps/test -r tools/midi-tests.txt
+      - run: >-
+          python3 -m pip install --only-binary=:all: --require-hashes
+          --target .deps/test -r tools/midi-tests.txt
       - run: python3 -I tools/test.py --sanitize --midi-deps .deps/test
   blackfin:
     needs: native

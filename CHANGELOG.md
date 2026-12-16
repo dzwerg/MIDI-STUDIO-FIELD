@@ -81,4 +81,4 @@
 **feat: import and render standard MIDI files with independent interoperability tests**
 
 - MIDI Files in Projects mit vollständigem SMF-Import oder gezieltem Kanalimport als Take. SMF 0/1 für Takes, Pattern oder Mix.
-- Unabhängige Interoperabilitätstests mit Mido im Ubuntu-Job.
+- Unabhängige Interoperabilitätstests mit Mido im Ubuntu-Job. YAML-Block für die pip-Option `--only-binary` korrigiert.
