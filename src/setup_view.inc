@@ -1,5 +1,5 @@
     void dialog(const char* question,const char* action) {
-        box(7,70,466,96,Bg);
+        box(0,62,480,110,Bg);
         box(9,73,462,90,Panel);
         box(9,73,4,90,Red);
         label(24,85,question,Red);

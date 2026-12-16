@@ -6,7 +6,7 @@ namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings, TrackList };
 enum Playback { NoSource=0, PatternOnly=1, TakeOnly=2, Together=3 };
 inline const char* sourceName(unsigned source) {
-    static const char* const names[]={"OFF","SEQ","REC","BOTH"};
+    static const char* const names[]={"OFF","SEQ","TAKE","BOTH"};
     return names[source&3];
 }
 struct TrackOptions {

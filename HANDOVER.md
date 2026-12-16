@@ -2,13 +2,13 @@
 
 Vor jedem Arbeitsabschnitt main prüfen. AGENTS.md und den UI-Auftrag am Ende von LASTENHEFT.md beachten.
 
-## D4 · USB-Stau und Clock-Wechsel · 0.10.0-a6
+## D5 · Anzeige und Bedienkontext · 0.10.0-a7
 
-fix: retire queued playback by track and preserve independent clock and releases (auf 13ffd98). Bei einer blockierten Verbindung verwirft das Abschalten jetzt auch pro Spur vorgemerkte Pattern- und Take-Ereignisse. Maßgeblich für die Freigabe von Sustain und Pitch Bend sind bereits übermittelte Werte. STOP entfernt ungesendete Anschläge. Der Wechsel zwischen interner und externer Clock erhält Transportposition und aktive Stimmen.
+fix: clarify controller state and isolate edit commands with display regression tests (auf 456c271). LIVE zeigt CONTROLLER im passiven Grundzustand. Die Spurfelder berücksichtigen die globalen Schalter. Der Mixer zeigt die gespeicherte Freigabe. PLAY und REC funktionieren auch aus der Hilfe. Shift + Lift und Shift + Drop ändern nur im passenden Editor den Verlauf. Dialoge verdecken den Hintergrund vollständig.
 
-Host-Suite und Mido bestanden. Neuer Test playbackBackpressure reproduzierte zuerst ein verwaistes CC64=0. Nach Korrektur sind auch gemeinsam belegte Tonhöhen, einzelne Spuren, Bend-Rückstellung, STOP und Clock-Wechsel grün. [Actions für 13ffd98](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49846394342) bestanden. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
+Host-Suite und Mido bestanden. Neuer Layouttest reproduzierte eine Kollision von SUS mit OCT -4 TR -48. Nach Anpassung sind die geprüften Textfelder, vier Encoder je Ansicht und die Dialoge im Hostmodell frei von Überlappungen. [Actions für 456c271](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49848578000) bestanden. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
 
-**Als Nächstes** · Letzter Bedienabgleich mit Layout- und Navigationsprüfungen, danach Anleitung und Abnahmepaket.
+**Als Nächstes** · Phase E mit Schnellstart und vollständiger Bedienungsanleitung. Danach Phase F und die Geräteabnahme vorbereiten.
 
 Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.
 

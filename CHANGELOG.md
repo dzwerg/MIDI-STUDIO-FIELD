@@ -162,3 +162,9 @@ Freie Ziele und neue Exporte benötigen nur einen Klick. Vor Überschreiben, Lö
 **fix: retire queued playback by track and preserve independent clock and releases**
 
 Bei einer blockierten Verbindung verwirft das Abschalten jetzt auch pro Spur vorgemerkte Pattern- und Take-Ereignisse. Maßgeblich für die Freigabe von Sustain und Pitch Bend sind bereits übermittelte Werte. STOP entfernt ungesendete Anschläge. Der Wechsel zwischen interner und externer Clock erhält Transportposition und aktive Stimmen.
+
+## 0.10.0-a7 · D5 · Anzeige und Bedienkontext
+
+**fix: clarify controller state and isolate edit commands with display regression tests**
+
+LIVE zeigt CONTROLLER im passiven Grundzustand. Die Spurfelder berücksichtigen die globalen Schalter. Der Mixer zeigt die gespeicherte Freigabe. PLAY und REC funktionieren auch aus der Hilfe. Shift + Lift und Shift + Drop ändern nur im passenden Editor den Verlauf. Dialoge verdecken den Hintergrund vollständig.

@@ -50,9 +50,9 @@
         }
         if (learning) {
             label(10,158,"NOTES ARE STORED RELATIVE TO THE FIRST KEY    /    DRUM CANCEL",Dim,1);
-            knob(0,"LEARN",0,"KEYS");
-            knob(1,"ROOT",0,shape.count?noteName(shape.reference):"--");
-            knob(2,"NOTES",shape.count);
+            knob(0,"LEARN / LOCKED",0,"KEYS");
+            knob(1,"ROOT / LOCKED",0,shape.count?noteName(shape.reference):"--");
+            knob(2,"NOTES / LOCKED",shape.count);
             knob(3,"CLICK",0,shape.count?"STORE":"WAIT");
         } else {
             label(10,158,"CLICK   ON/OFF          REMOVE VOICE     ADD VOICE       LEARN",Dim,1);

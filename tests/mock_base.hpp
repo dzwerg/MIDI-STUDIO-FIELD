@@ -53,6 +53,31 @@ static std::vector<unsigned> portA,portB;
 static unsigned show, close, locked, drawing;
 static std::vector<unsigned> sent;
 static std::vector<std::string> labels;
+// Use the paint API's 6x7 cell metrics. Check visible text only, allowing
+// an opaque modal background to replace complete labels below it.
+struct LabelBox { int x,y,w,h; std::string text; };
+static bool checkLayout;
+static std::vector<LabelBox> visibleText;
+static void cover(int x,int y,int w,int h) {
+    for (auto it=visibleText.begin();it!=visibleText.end();) {
+        if (x<=it->x && y<=it->y && x+w>=it->x+it->w && y+h>=it->y+it->h)
+            it=visibleText.erase(it);
+        else ++it;
+    }
+}
+static void addLabel(int x,int y,int w,int h,const char* text) {
+    if (!w) return;
+    for (const auto& a:visibleText) {
+        if (x>=a.x+a.w || y>=a.y+a.h || x+w<=a.x || y+h<=a.y) continue;
+        std::fprintf(stderr,"Overlap %s at %d/%d and %s at %d/%d\n",a.text.c_str(),a.x,a.y,text,x,y);
+        assert(false);
+    }
+    if (y>=173 && y!=181 && y!=197 && y!=199) {
+        // Help uses full-width lines instead of the four turn controls.
+        assert(y==196 || y==208);
+    }
+    visibleText.push_back(LabelBox{x,y,w,h,text});
+}
 static bool textIs(const char* line) {
     for (const auto& t:labels) if (t==line) return true;
     return false;
@@ -151,6 +176,7 @@ static void op1f_page_close(const Op1fCard* c) {
 static void op1f_paint_box(void* canvas,int x,int y,int w,int h,unsigned) {
     assert(!test::locked && test::drawing && canvas);
     assert(x>=0 && y>=0 && w>0 && h>0 && x+w<=480 && y+h<=224);
+    if (test::checkLayout) test::cover(x,y,w,h);
 }
 static int op1f_paint_text(void* canvas,int x,int y,const char* t,unsigned,int scale) {
     assert(canvas && !test::locked && test::drawing);
@@ -159,6 +185,7 @@ static int op1f_paint_text(void* canvas,int x,int y,const char* t,unsigned,int s
         std::fprintf(stderr,"Clipped text at %d/%d: %s\n",x,y,t);
         assert(false);
     }
+    if (test::checkLayout) test::addLabel(x,y,w,7*scale,t);
     test::labels.emplace_back(t);
     return w;
 }

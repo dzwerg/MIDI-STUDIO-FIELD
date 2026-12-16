@@ -56,6 +56,10 @@
         u8 tx=s->song.sync==2?s->out.second.command:s->out.command;
         right(468,125,tx==0xfa?"TX START":tx==0xfb?"TX CONT":tx==0xfc?"TX STOP":"TX --",tx?Mint:Dim);
         label(9,154,"SHIFT + TURN  BPM   /   SHIFT + RED CLICK  TRANSPORT FOLLOWS CLOCK",Dim,1);
+        if (shift) {
+            for (int i=0;i<4;++i) knob(i,i==3?"TEMPO / AUTO":"TEMPO",p.bpm);
+            return;
+        }
         knob(0,"CLOCK IN",0,p.slave?"ON":"OFF");
         knob(1,"CLOCK OUT",0,p.clockOut?"ON":"OFF");
         knob(2,"TRANSPORT IN",0,p.transportIn?"ON":"OFF");

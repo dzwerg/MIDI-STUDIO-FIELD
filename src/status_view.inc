@@ -47,11 +47,12 @@
             unsigned fg=selected?Bg:color(i);
             label(x+3,28,b.start("T").num(i+1).data,fg,1);
             label(x+20,28,!lane.enabled?"-":lane.mute?"M":lane.solo?"S":s->armed(i)?"R":"",fg,1);
-            label(x+3,38,sourceName(lane.source),fg,1);
+            label(x+3,38,sourceName(lane.source&p.engines),fg,1);
         }
         if (s->help) {
             label(9,51,"HELP",Gold,1);
-            label(49,51,"SPEECH BUBBLE OR DRUM TO CLOSE",Dim,1);
+            const bool action=s->message.n && !due(s->now,s->toastEnd);
+            label(49,51,action?s->message.data:"SPEECH BUBBLE OR DRUM TO CLOSE",action?Gold:Dim,1);
             right(470,51,Version,Dim,1);
         } else {
             const bool toast=s->message.n && !due(s->now,s->toastEnd);
@@ -59,7 +60,8 @@
                   s->page==Settings?"DRUM BACK   /   SHIFT + TURN TEMPO":
                   s->setup?"DRUM BACK   /   MIXER TRACKS":
                   s->page==Projects?(s->midiFiles.visible?"DRUM PROJECTS   /   BLUE RESCAN":"SYNTH MIDI FILES   /   MIXER TRACKS"):
-                  s->page==Chord?"RED LEARN   /   DRUM CANCEL":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
+                  s->page==Chord?"RED LEARN   /   DRUM CANCEL":
+                  s->page==Routing?"SYNTH CC MAP   /   MIXER TRACKS":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
             label(299,51,t.arp.enabled?"ARP":"",Mint,1);
             label(325,51,t.chord.enabled?"CHORD":"",Mint,1);
             label(361,51,!t.route.local?"NO KEYS":!s->audible(s->active)?"MUTED":"",Red,1);

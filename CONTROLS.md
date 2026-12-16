@@ -23,11 +23,13 @@ Synth öffnet auf LIVE, SEQ, REC und ARP das Setup. Drum kehrt zurück. Die Spre
 
 ## Status und Spuren
 
-Oben stehen Bereich, Spur, Ausgangskanal, Port, Transport und BPM. Der Stern meldet ungespeicherte Änderungen. SEQ und TAKES sind globale Schalter. Rechts daneben stehen die lokalen Freigaben OFF, SEQ, REC und BOTH für T1–4. R zeigt Aufnahmebereitschaft, M Mute, S Solo. Ein ausgeschalteter globaler Schalter hat Vorrang.
+Oben stehen Bereich, Spur, Ausgangskanal, Port, Transport und BPM. Der Stern meldet ungespeicherte Änderungen. SEQ und TAKES sind globale Schalter. Rechts daneben stehen die nach den globalen Schaltern wirksamen Quellen OFF, SEQ, TAKE und BOTH für T1–4. R zeigt Aufnahmebereitschaft, M Mute, S Solo. Ein ausgeschalteter globaler Schalter hat Vorrang.
 
-**Mixer** zeigt alle vier Spuren. T1–4 wählt die Zeile. Drehen stellt Kanal, Port, Wiedergabequellen und Arp/Akkord ein. Klicken schaltet Mute, Solo und Aufnahmebereitschaft. Rot klicken setzt die automatische Aufnahmespur zurück. Drum oder Mixer kehrt zurück. Die Sprechblase zeigt die aktuelle Belegung.
+**Mixer** zeigt alle vier Spuren und die gespeicherten Freigaben. Grau bedeutet global abgeschaltet. T1–4 wählt die Zeile. Drehen stellt Kanal, Port, Wiedergabequellen und Arp/Akkord ein. Klicken schaltet Mute, Solo und Aufnahmebereitschaft. Rot klicken setzt die automatische Aufnahmespur zurück. Drum oder Mixer kehrt zurück. Die Sprechblase zeigt die aktuelle Belegung.
 
 ## Live Play
+
+CONTROLLER zeigt den Grundzustand ohne laufenden Transport, Wiedergabequellen, Generatoren oder externe Synchronisation. PLAY bei SEQ OFF und TAKES OFF startet nur den Transport. PLAY und REC schließen die Hilfe. STOP bleibt überall verfügbar.
 
 | Bedienung | Wirkung |
 | --- | --- |

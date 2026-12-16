@@ -44,6 +44,13 @@ struct Display {
         static const char* const names[]={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};
         return b.start(names[pitch%12]).num(int(pitch/12)-1).data;
     }
+    bool controller() const {
+        const Project& p=s->song;
+        if (s->running || s->recording || p.engines || p.clockOut || p.slave ||
+            p.transportIn || p.transportOut) return false;
+        for (const Track& t:p.tracks) if (t.arp.enabled || t.chord.enabled) return false;
+        return true;
+    }
     void live() {
         Track& t = s->track();
         static const char* const modes[] = {"POLY","MONO","DRUM"};
@@ -51,7 +58,7 @@ struct Display {
         b.start("OCT ").num(t.octave).add("  TR ").num(t.transpose);
         label(79,70,b.data,White);
         label(279,70,t.route.local?"KEYS ON":"KEYS OFF",t.route.local?Mint:Red);
-        if (s->localPedals[s->active] || s->manualPedals[s->active]) label(243,73,"SUS",Gold,1);
+        if (s->localPedals[s->active] || s->manualPedals[s->active]) label(252,73,"SUS",Gold,1);
         b.start("V ").num(t.velocity);
         right(470,70,t.velocity ? b.data : "TOUCH",Gray);
         // F to E, two octaves. Sharps overlay the white key boundaries.
@@ -80,7 +87,8 @@ struct Display {
             else if ((held&1) && i==3) knob(i,"PITCH BEND",s->bend);
             else knob(i,tag.data,t.value[i]);
         }
-        label(9,159,"MIC SUSTAIN    ARROWS OCTAVE    SHIFT + BLUE CHANNEL    OCHRE MODE",Dim,1);
+        if (controller()) label(9,159,"CONTROLLER",Mint,1);
+        label(81,159,"MIC SUSTAIN   ARROWS OCTAVE   SHIFT + BLUE CHANNEL   OCHRE MODE",Dim,1);
     }
 #include "setup_view.inc"
     void recorder() {

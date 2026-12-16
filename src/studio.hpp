@@ -227,6 +227,7 @@ struct Studio {
             message.n=0;
             if (k==Drum) { toast("CANCELLED"); return; }
         }
+        if (confirmClear && due(now,confirmUntil)) confirmClear=0;
         if (k==Drum && (files.confirm || midiFiles.confirm || confirmClear)) {
             files.confirm=midiFiles.confirm=false; confirmClear=0; toast("CANCELLED"); return;
         }
@@ -240,6 +241,7 @@ struct Studio {
             return;
         }
         if (k==Seq || k==Tape) { toggleEngine(k==Seq?PatternOnly:TakeOnly); return; }
+        if (k==Play || k==Rec) help=false;
         if (help && soundIndex(k)<0 && k!=Mixer && k!=Tempo) return;
         if (k==Synth) { openSetup(); return; }
         if (k==Mixer) { enter(page==TrackList?int(returnPage):int(TrackList)); return; }
@@ -266,7 +268,7 @@ struct Studio {
         }
         if (e.shift && (k==Lift || k==Drop)) {
             if (page==Editor || page==Recorder) restoreRoll(k==Drop);
-            else restore(k==Drop);
+            else if (page==Sequencer) restore(k==Drop);
             return;
         }
         if (!setup && k==Cut && ((page==Sequencer && edit.holding) || page==Recorder)) {
@@ -292,7 +294,12 @@ struct Studio {
             record(i,0xb0,64,127);
         }
         if (page==Editor) { rollAction(k,e.shift); return; }
-        if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);
+        if (k==Left || k==Right) {
+            t.octave=limit(t.octave+(k==Right ? 1 : -1),-4,4);
+            Text value;
+            toast(value.start("OCTAVE ").num(t.octave).data);
+            return;
+        }
         if (page==Arp) { arpAction(k); return; }
         if (page==Chord) { chordAction(k); return; }
         if (page==Routing) { routeAction(k); return; }

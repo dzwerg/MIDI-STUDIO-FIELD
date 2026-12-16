@@ -112,6 +112,7 @@
         clock.lastPulse=clock.stamp=now;
         running=true;
         if (!external && song.transportOut) out.realtime(resume ? 0xfb : 0xfa);
+        if (!song.engines) toast("TRANSPORT ONLY / SEQ AND TAKES OFF");
         playTo(clock.position);
     }
     void stop(bool external=false,bool panic=false) {
