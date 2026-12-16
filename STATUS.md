@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.8.0-a1 · experimentell
+Aktuelle Version: 0.9.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 8 · Standard-MIDI-Dateien
+Aktuelle Entwicklungsphase: 9 · Mehrspur-Stabilisierung
 
-Letzter dokumentierter Commit: fix: quote the binary-only dependency option in GitHub Actions (auf dc7a26b)
+Letzter dokumentierter Commit: fix: isolate track releases and sustain across simultaneous playback and recording (auf 0ba27a3)
 
-Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 11 · 144828 Byte · SHA-256 7d8bf3a09ea6b11a02dbdf10d99be9556ef902ca03bf3b9473d125e95892325f
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 12 · 146412 Byte · SHA-256 a8591f079aacbd4c92322ba8c988aaaed15a2e2b58490749024696629cf1558b
 
-Letzter automatisierter Test: ASan/UBSan für SMF 0/1, PPQN, SMPTE, Running Status, Tempowechsel, beschädigte Dateien und vierstimmigen Mix bestanden. Mido bestätigt Ereignisbytes und Zeiten für zwei Kanäle und zwei Tempi in beiden Exportformaten.
+Letzter automatisierter Test: ASan/UBSan und Mido bestanden. Im Host-Modell 64 Takte bei 300 BPM, vier Spuren mit je 16 Sequencer-Stimmen, Loop-Overdub, Bearbeitung und 6144 Clock-Pulsen. Alle 262208 Sequencer-Anschläge freigegeben, keine Queue-Verluste.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Dateiaustausch im Projektmenü implementiert, für den BF707 kompiliert und am Host geprüft.
+Mute, Solo und Abschalten einer Spur beenden gezielt deren Noten, Generatoren und Controller. BF707-Build und Software-Lasttest erfolgreich.
 
 ## Fertiggestellte Funktionen
 
@@ -26,17 +26,17 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 ## Softwareseitig getestete Funktionen
 
-ASan/UBSan für SMF 0/1, PPQN, SMPTE, Running Status, Tempowechsel, beschädigte Dateien und vierstimmigen Mix bestanden. Mido bestätigt Ereignisbytes und Zeiten für zwei Kanäle und zwei Tempi in beiden Exportformaten. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+ASan/UBSan und Mido bestanden. Im Host-Modell 64 Takte bei 300 BPM, vier Spuren mit je 16 Sequencer-Stimmen, Loop-Overdub, Bearbeitung und 6144 Clock-Pulsen. Alle 262208 Sequencer-Anschläge freigegeben, keine Queue-Verluste. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.8.0-a1 liegt keine Geräteabnahme vor.
+Für 0.9.0-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.9** Vier-Spur-Lasttests, Notenfreigabe, Timing, Bedienung und Datensicherheit. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.9** Sync-Wechsel und Warteschlangen, Bedienung und Datensicherheit. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
@@ -48,8 +48,8 @@ Portverfügbarkeit, Stille am Gerät und Zeitmessung siehe [KNOWN_ISSUES.md](KNO
 
 ## Relevante Architekturentscheidungen
 
-Import zunächst im Arbeitsbereich. Export rendert über eigene Stimmen und Queues. Dateinamen werden vor dem Schreiben auf Existenz geprüft und neue Dateien per CRC zurückgelesen.
+Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur genutzte Quellkanäle. Der Lasttest simuliert einen aufnahmebereiten USB-Treiber.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Unter Last gleichzeitige Wiedergabe, Aufnahme, Bearbeitung, Synchronisation und Freigabe auf vier Spuren prüfen und stabilisieren.
+Clock-Phasen bei CONTINUE, Wechsel der Sync-Quelle, Überlast und Abziehen des MIDI-Ports gezielt prüfen.

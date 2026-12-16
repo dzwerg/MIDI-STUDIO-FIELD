@@ -16,6 +16,7 @@
     void routeChannel(int v) {
         int ch=limit(v,0,15);
         if (ch==track().channel) return;
+        releaseControls(active);
         router.thru[active].release(out);
         if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
         // Local and sequenced notes carry their original output address.
@@ -98,7 +99,11 @@
             if (k==0) routeInput(t.input+d);
             if (k==1) routeChannel(t.channel+d);
             if (k==2) routeThru(d>0);
-            if (k==3) { t.enabled=d>0; if (!t.enabled) silence(); }
+            if (k==3) {
+                const u32 before=audibleMask();
+                t.enabled=d>0;
+                updateAudible(before);
+            }
         } else if (router.tab==Controllers) {
             if (k==0) router.map=limit(router.map+d,0,3);
             int i=router.map;
@@ -120,6 +125,7 @@
             if (k==1) {
                 router.thru[active].release(out);
                 if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
+                releaseControls(active);
                 players[active].end(out);
                 lanes[active].release(out);
                 t.bus=d>0;

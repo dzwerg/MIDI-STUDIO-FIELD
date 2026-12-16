@@ -66,7 +66,7 @@ struct Display {
         label(79,70,b.data,White);
         const Port& port=s->out.bus(t.address());
         label(297,70,port.online?(port.field?"OS":t.bus?"H2":port.link==Host1?"H1":"USB"):"OFF",port.online?Mint:Red);
-        if (s->sustain) label(344,73,"SUS",Gold,1);
+        if (s->localPedals[s->active] || s->manualPedals[s->active]) label(344,73,"SUS",Gold,1);
         b.start("V ").num(t.velocity);
         right(470,70,t.velocity ? b.data : "TOUCH",Gray);
         // F to E, two octaves. Sharps overlay the white key boundaries.

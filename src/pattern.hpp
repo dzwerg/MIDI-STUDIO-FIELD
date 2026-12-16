@@ -94,12 +94,13 @@ struct TimedVoice { Voice voice; u32 until; };
 struct Lane {
     TimedVoice playing[128];
     Step repeatStep;
-    u32 start,next,repeatAt,gap;
+    u32 start,next,repeatAt,gap,pedals;
     u8 index,head,repeats;
     bool first;
     void rewind(u32 at=0) { start=next=at; first=true; index=0; head=255; repeats=0; }
     void release(Output& out) {
         for (unsigned i=0;i<128;++i) out.off(playing[i].voice);
+        out.lift(pedals);
         repeats=0;
     }
     void expire(Output& out,u32 t) {
@@ -107,7 +108,10 @@ struct Lane {
             out.off(playing[i].voice);
     }
     template<class T> void trigger(Output& out,const T& track,const Step& st,u32 at,u32 span,bool tied) {
-        if (st.ccOn) out.cc(track.address(),st.cc,st.value);
+        if (st.ccOn) {
+            if (st.cc==64) out.pedal(pedals,track.address(),st.value);
+            else out.cc(track.address(),st.cc,st.value);
+        }
         if (track.mode==Mono && st.count) {
             for (int n=0;n<128;++n) out.off(playing[n].voice);
         }

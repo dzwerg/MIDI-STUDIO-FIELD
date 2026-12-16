@@ -82,3 +82,10 @@
 
 - MIDI Files in Projects mit vollständigem SMF-Import oder gezieltem Kanalimport als Take. SMF 0/1 für Takes, Pattern oder Mix.
 - Unabhängige Interoperabilitätstests mit Mido im Ubuntu-Job. YAML-Block für die pip-Option `--only-binary` korrigiert.
+
+## 2026-12-16 · 0.9.0-a1
+
+**fix: isolate track releases and sustain across simultaneous playback and recording**
+
+- Mute, Solo und Enable lassen weiter hörbare Spuren samt Live-Tasten, Sequencer, Recorder, Thru und Arpeggiator laufen. Stop bleibt global.
+- Getrennte Haltepedale für gemeinsam benutzte Ziele, Freigabe für CC64-Automation und Vier-Spur-Lasttest.

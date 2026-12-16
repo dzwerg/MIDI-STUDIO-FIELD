@@ -23,7 +23,8 @@ struct Studio {
     RoutingState router;
     bool inputAvailable,osAvailable;
     u8 keyDown[Keys], active, page;
-    u32 sustain, bent;
+    u32 localPedals[Tracks], manualPedals[Tracks];
+    u8 bent,bendTrack;
     i16 bend;
     bool help, running, recording;
     int residue[4];
@@ -34,12 +35,16 @@ struct Studio {
     // The loader zeros the static card once. Do not clear the undo buffers again.
     void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
-    bool audible(unsigned index) const {
-        const Track& t = song.tracks[index];
-        if (!t.enabled || t.mute) return false;
-        for (int i=0; i<Tracks; ++i) if (song.tracks[i].solo && !t.solo) return false;
-        return true;
+    u32 audibleMask() const {
+        u32 enabled=0,solo=0;
+        for (int i=0;i<Tracks;++i) {
+            const Track& t=song.tracks[i];
+            if (t.enabled && !t.mute) enabled|=1u<<i;
+            if (t.solo) solo|=1u<<i;
+        }
+        return solo ? (enabled&solo) : enabled;
     }
+    bool audible(unsigned index) const { return (audibleMask()&(1u<<index))!=0; }
     void releaseKeyboard(int k) {
         for (int i=0;i<Tracks;++i) {
             Root& root=performance[i].keys[k];
@@ -47,22 +52,45 @@ struct Studio {
         }
         keyDown[k] = 0;
     }
+    void liftLocal(int i) {
+        if (localPedals[i]) {
+            out.lift(localPedals[i]);
+            record(i,0xb0,64,0);
+        }
+    }
     void releasePedal() {
-        for (int c=0; c<Addresses; ++c) if (sustain & (1u<<c)) out.cc(c,64,0);
-        for (int i=0;i<Tracks;++i) if (sustain & (1u<<song.tracks[i].address())) record(i,0xb0,64,0);
-        sustain = 0;
+        for (int i=0;i<Tracks;++i) liftLocal(i);
     }
     void centre() {
-        for (int c=0; c<Addresses; ++c) if (bent & (1u<<c)) out.message(0xe0,c,0,64);
-        for (int i=0;i<Tracks;++i) if (bent & (1u<<song.tracks[i].address())) record(i,0xe0,0,64);
-        bent = 0;
-        bend = 0;
+        if (bent) {
+            out.message(0xe0,bent-1,0,64);
+            record(bendTrack,0xe0,0,64);
+        }
+        bent=0;
+        bend=0;
+    }
+    void silenceTrack(int i) {
+        lanes[i].release(out);
+        players[i].end(out);
+        router.thru[i].release(out);
+        resetGenerators(i);
+        releaseControls(i);
+    }
+    void releaseControls(int i) {
+        liftLocal(i);
+        if (manualPedals[i]) {
+            out.lift(manualPedals[i]);
+            record(i,0xb0,64,0);
+        }
+        if (bent && bendTrack==i) centre();
+    }
+    void updateAudible(u32 before) {
+        const u32 lost=before & ~audibleMask();
+        for (int i=0;i<Tracks;++i) if (lost & (1u<<i)) silenceTrack(i);
     }
     void silence() {
-        for (int k=0; k<Keys; ++k) releaseKeyboard(k);
-        for (int i=0;i<Tracks;++i) { lanes[i].release(out); players[i].end(out); }
-        for (int i=0;i<Tracks;++i) { router.thru[i].release(out); resetGenerators(i); }
-        releasePedal();
+        for (int i=0;i<Tracks;++i) silenceTrack(i);
+        clear(keyDown);
         centre();
         out.panic();
     }
@@ -82,8 +110,12 @@ struct Studio {
     void select(unsigned i, bool shift, unsigned mods) {
         router.learn=0;
         Track& t = song.tracks[i];
-        if (shift) { t.mute ^= 1; silence(); }
-        else if (mods & 1) { t.solo ^= 1; silence(); }
+        if (shift || (mods&1)) {
+            const u32 before=audibleMask();
+            if (shift) t.mute^=1;
+            else t.solo^=1;
+            updateAudible(before);
+        }
         else if (mods & 2) chooseSource(i,t.source^PatternOnly);
         else if (mods & 8) chooseSource(i,t.source^TakeOnly);
         else if (mods & 4) t.arm ^= 1;
@@ -124,12 +156,13 @@ struct Studio {
             if (audible(active)) {
                 out.message(0xe0,t.address(), (bend+8192)&127, (bend+8192)>>7);
                 record(active,0xe0,(bend+8192)&127,(bend+8192)>>7);
-                bent |= 1u << t.address();
+                bent=t.address()+1; bendTrack=active;
             }
         } else {
             t.value[enc] = limit(t.value[enc] + delta,0,127);
             if (audible(active)) {
-                out.cc(t.address(),t.cc[enc],t.value[enc]);
+                if (t.cc[enc]==64) out.pedal(manualPedals[active],t.address(),t.value[enc]);
+                else out.cc(t.address(),t.cc[enc],t.value[enc]);
                 record(active,0xb0,t.cc[enc],t.value[enc]);
             }
         }
@@ -212,9 +245,9 @@ struct Studio {
         if (k==Mic) for (int i=0;i<Tracks;++i) {
             Track& dest=song.tracks[i];
             if (!audible(i) || !dest.route.local || (i!=active && !dest.route.layer)) continue;
-            if (!(sustain&(1u<<dest.address()))) out.cc(dest.address(),64,127);
+            if (localPedals[i]) continue;
+            out.pedal(localPedals[i],dest.address(),127);
             record(i,0xb0,64,127);
-            sustain|=1u<<dest.address();
         }
         if (page==Editor) { rollAction(k,e.shift); return; }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);

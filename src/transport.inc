@@ -50,11 +50,12 @@
         }
     }
     void playTo(u32 position) {
+        const u32 mask=audibleMask();
         for (int i=0;i<Tracks;++i)
-            lanes[i].advance(out,song.tracks[i],audible(i) && (song.tracks[i].source&PatternOnly),position,random);
+            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (song.tracks[i].source&PatternOnly),position,random);
         for (int i=0;i<Tracks;++i) {
             Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
-            players[i].play(out,song.tracks[i],audible(i) && (song.tracks[i].source&TakeOnly),positionOf(clock),rec);
+            players[i].play(out,song.tracks[i],(mask&(1u<<i)) && (song.tracks[i].source&TakeOnly),positionOf(clock),rec);
         }
         generators(position);
     }

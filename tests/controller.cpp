@@ -179,8 +179,10 @@ static void failures() {
 #include "dispatch.inc"
 #include "harmony.inc"
 #include "smf.inc"
+#include "load.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
     sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests(); smfTests();
+    trackIsolation(); fourTrackLoad();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

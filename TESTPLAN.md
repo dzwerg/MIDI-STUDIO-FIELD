@@ -71,3 +71,7 @@ Je Spur eine andere Arp-Rate und Tonhöhenfolge. Mit Touch, Hold, Swing und gele
 ## 0.8
 
 Im gesicherten Testordner eine SMF-1-Datei mit zwei Tempi und zwei Kanälen öffnen. ALL und einzelnen Kanal getrennt prüfen. MIDI-Monitor und DAW mit TAKES, PATTERN und MIX in SMF 0/1 vergleichen. Vorhandene Dateien müssen unverändert bleiben. Einen fehlgeschlagenen Import ohne Veränderung des aktuellen Projekts prüfen.
+
+## 0.9 · Spurisolation
+
+Vier Kanäle mit unterschiedlichen Motiven spielen. Zwei Spuren mit gehaltenen Noten und Sustain überlagern. Mute, Solo, Enable und OFF/SEQ/REC/BOTH einzeln betätigen. Der Monitor darf keine unbeteiligte Note abbrechen. Bei geteiltem Ziel muss das letzte Loslassen CC64 unter 64 senden. Stop muss alle Ziele freigeben.

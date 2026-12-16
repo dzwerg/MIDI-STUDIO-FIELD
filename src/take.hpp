@@ -105,8 +105,8 @@ struct TakePlayer {
     void rewind() { next=base=0; }
     void end(Output& out) {
         for (int n=0;n<128;++n) { out.off(voices[n]); held[n]=0; }
-        for (int c=0;c<Addresses;++c) {
-            if (pedals & (1u<<c)) out.cc(c,64,0);
+        out.lift(pedals);
+        for (int c=0;bends && c<Addresses;++c) {
             if (bends & (1u<<c)) out.message(0xe0,c,0,64);
         }
         pedals=bends=0;
@@ -121,9 +121,7 @@ struct TakePlayer {
         } else if (e.release()) {
             if (held[e.a] && !--held[e.a]) out.off(voices[e.a],e.b);
         } else {
-            if (e.pedal()) {
-                if (e.b>=64) pedals|=1u<<channel; else pedals&=~(1u<<channel);
-            }
+            if (e.pedal()) { out.pedal(pedals,channel,e.b); return; }
             if (e.type==0xe0) {
                 if (e.a==0 && e.b==64) bends&=~(1u<<channel);
                 else bends|=1u<<channel;

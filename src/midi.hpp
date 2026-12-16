@@ -162,6 +162,25 @@ struct Port {
 // host ring. A voice always releases through the bus captured at attack.
 struct Output : Port {
     Port second;
+    // Each pedal source owns a bit per destination. A shared channel only
+    // receives pedal-up once the last live, thru, pattern or take owner lifts.
+    u8 pedalOwners[Addresses];
+    void pedal(u32& owner,unsigned addr,u8 value) {
+        const u32 bit=1u<<addr;
+        const bool held=(owner&bit)!=0;
+        u8& count=pedalOwners[addr];
+        if (value>=64) {
+            if (!held) { owner|=bit; ++count; }
+        } else {
+            if (held) { owner&=~bit; if (count) --count; }
+            if (count) return;
+        }
+        cc(addr,64,value);
+    }
+    void lift(u32& owner) {
+        for (int c=0;owner && c<Addresses;++c)
+            if (owner&(1u<<c)) pedal(owner,c,0);
+    }
     u8 sync;
     Port& bus(unsigned addr) { return addr>=16?second:*static_cast<Port*>(this); }
     bool queued() const { return head!=tail || second.head!=second.tail; }
@@ -202,7 +221,7 @@ struct Output : Port {
     bool echoed(u32 word,u32 stamp) {
         return protect && (echo.take(word,stamp) || second.echo.take(word,stamp));
     }
-    void panic() { Port::panic(); second.panic(); }
+    void panic() { clear(pedalOwners); Port::panic(); second.panic(); }
     void recover() { Port::recover(); second.recover(); }
     void flush() {
         second.now=now;
