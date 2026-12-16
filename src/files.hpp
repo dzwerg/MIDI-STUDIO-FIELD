@@ -2,7 +2,7 @@
 #pragma once
 #include "smf_write.hpp"
 namespace msf {
-enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=4 };
+enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=5 };
 inline u32 getLE(const u8* b) {
     return u32(b[0])|(u32(b[1])<<8)|(u32(b[2])<<16)|(u32(b[3])<<24);
 }
@@ -150,6 +150,13 @@ struct ProjectStream {
         }
         if (version>=3) for (int i=0;i<Tracks;++i) byte(p.tracks[i].route.inLink,2);
         if (version>=4) for (int i=0;i<Tracks && ok;++i) harmony(p.tracks[i]);
+        if (version>=5) {
+            byte(p.engines,Together); byte(p.manualArm,1);
+        } else if (reading) {
+            // Previous files stored only per-track masks and explicit arming.
+            p.engines=Together;
+            p.manualArm=1;
+        }
     }
 };
 enum FileState { Missing, Valid, Damaged, Future, UnknownFile, IoError };

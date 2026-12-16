@@ -122,3 +122,9 @@
 **docs: map Field controls and plan the 0.10.0 usability work**
 
 - Pflichtenheft übernommen. Globales Schalten, Projektstart, Aufnahme, Hilfe und Panic als Bedienkonflikte erfasst. Matrix für die belegten OP-1-Tasten entworfen. Laufzeit unverändert.
+
+## 0.10.0-a1 · B · Engine-Isolation
+
+**feat: isolate global sequencer and take playback with controller defaults**
+
+Neue Projekte öffnen als Controller. SEQ und Tape schalten Wiedergabe unabhängig von der Seite. Das Ausschalten verwirft ausstehende Anschläge und erhält gemeinsam gehaltene Noten. STOP beendet den Transport, Shift + STOP löst Panic aus. MSFP v5 speichert beide Schalter und die automatische oder manuelle Spurwahl. v1–4 behalten beide globalen Quellen und ihre manuellen Aufnahmespuren.

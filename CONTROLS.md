@@ -15,7 +15,9 @@
 | Sprechblase | Hilfe zur aktuellen Seite |
 | Farbige Encoder | Drehen ändert den angezeigten Wert. Rot bestätigt Dialoge, Drum bricht ab. |
 
-## Gültige Belegung 0.9.3-a1
+**Ab 0.10.0-a1** gelten SEQ, Tape, 1–8, STOP und Shift + STOP sowie die automatische Aufnahmespur. Mixer, Synth und Drum folgen in Phase C.
+
+## Bedienung ab 0.10.0-a1
 
 **Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen.
 
@@ -38,40 +40,41 @@
 | Encoder drücken und drehen | CC-Nummer 0–119 zuweisen |
 | Shift + Blau / Ocker / Grau / Rot drehen | Kanal 1–16, Velocity (0 folgt der Taste), Transposition in Halbtönen, Tempo 30–300 |
 | Sprechblase | Hilfe öffnen und schließen. Loslassen klingender Töne bleibt aktiv. |
-| Stop | Panic für die von Studio benutzten Kanäle |
+| Stop | Wiedergabe und Aufnahme beenden, Noten freigeben |
+| Shift + Stop | Panic für die von Studio benutzten Kanäle |
 
 **USB** kennzeichnet eine konfigurierte USB-Geräteverbindung. **H1** und **H2** zeigen die beiden möglichen MIDI-Ausgänge im Host-Modus des Field. **OFF** kennzeichnet einen nicht bereiten Ausgang.
 
-Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nicht. Gerätelautstärke, Netzschalter und vorrangige Systemdialoge verbleiben beim Betriebssystem. Stop kann auch andere Stimmen desselben externen MIDI-Kanals beenden.
+Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nicht. Gerätelautstärke, Netzschalter und vorrangige Systemdialoge verbleiben beim Betriebssystem. Panic kann auch andere Stimmen desselben externen MIDI-Kanals beenden.
 
 ## Wiedergabequellen
 
-Der Spurkopf zeigt **OFF**, **SEQ**, **REC** oder **BOTH**. Ab Werk sind beide Quellen an. Für einen isolierten Recorder-Test Ocker halten und T drücken, bis REC angezeigt wird. Aufnahmescharf schalten erfolgt separat mit Grau + T. OFF lässt Live Play und Aufnahme verfügbar. Alle Spuren folgen demselben Transport. Nach dem Einschalten einer Quelle erklingt das nächste fällige Ereignis.
+Neue Projekte beginnen mit SEQ OFF und TAKES OFF. SEQ schaltet alle Patterns, Tape alle Takes. Die Spurwahl OFF, SEQ, REC oder BOTH filtert diese Freigaben zusätzlich. Die Aufnahme schaltet nach einem aufgenommenen Ereignis die Take-Wiedergabe für Play frei, sofern Tape während REC nicht von Hand umgeschaltet wurde. Die Klaviatur bleibt unabhängig spielbar.
 
-**Löschen** · Sequencer öffnen, Seq gedrückt halten und zweimal Schere drücken, um nur das aktuelle Pattern zu leeren. Im Recorder zweimal Schere leert nur den Take der ausgewählten Spur. Bestätigungszeit 1,8 Sekunden. Während der Aufnahme ist beides gesperrt.
+**Löschen** · Sequencer öffnen, 2 gedrückt halten und zweimal Schere drücken, um nur das aktuelle Pattern zu leeren. Im Recorder zweimal Schere leert nur den Take der ausgewählten Spur. Bestätigungszeit 1,8 Sekunden. Während der Aufnahme ist beides gesperrt.
 
 ## Sequencer und Transport
 
-**1** öffnet Live Play, **2** oder **Seq** den Sequencer und das **Metronom** die Clock-Einstellungen. Play startet ab Anfang, Shift + Play setzt fort. Ohne gespeicherte Position beginnt CONTINUE am Anfang und berücksichtigt den Versatz des ersten Steps. Stop beendet die Wiedergabe und sendet Panic.
+**1** öffnet Live Play, **2** den Sequencer und das **Metronom** die Clock-Einstellungen. Play startet ab Anfang, Shift + Play setzt fort. Ohne gespeicherte Position beginnt CONTINUE am Anfang und berücksichtigt den Versatz des ersten Steps. Stop beendet die Wiedergabe und gibt die Noten frei. Für Panic Shift + Stop drücken.
 
 | Sequencer | Funktion |
 | --- | --- |
 | Klaviatur | Note im gewählten Step ein- oder ausschalten. Mehrere Tasten ergeben einen Akkord. |
-| Seq halten + 1–8 | Step innerhalb der aktuellen Achtergruppe direkt wählen und halten |
+| 2 halten + 1–8 | Step innerhalb der aktuellen Achtergruppe direkt wählen und halten |
 | Drehen | Step, Velocity, Länge in Ticks (0 verwendet Gate), Gate in Prozent |
 | Shift + Drehen | Länge 1–64, Auflösung, Swing, Pattern 1–8 |
 | Jeweils drücken und drehen | Microtiming in Prozent, Wahrscheinlichkeit, Wiederholungen, Transposition |
 | Klicken | Eingabe oder Live, Tie, nächste Akkordnote, CC-Bearbeitung |
 | CC-Bearbeitung | Ocker wählt CC, Grau den Wert. Shift + Rot klicken entfernt den CC. |
 | Schere | Step leeren. Shift + Schere dupliziert ins folgende Pattern und ersetzt dessen Inhalt. |
-| Lift / Drop | Step kopieren / einsetzen. Mit gehaltenem Seq das ganze Pattern. |
+| Lift / Drop | Step kopieren / einsetzen. Mit gehaltener 2 das ganze Pattern. |
 | Shift + Lift / Drop | Rückgängig / Wiederholen |
 
 **Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt. Transport Out folgt zunächst Clock Out (AUTO). Rot schaltet explizit ON/OFF. Shift + Rot klicken setzt AUTO. TX START, TX CONT und TX STOP zeigen das letzte an den USB-Treiber übergebene Transportpaket.
 
 ## Recorder · Taste 3
 
-Grau halten und T1–T4 drücken, um die Aufnahmespuren vorzuwählen. REC beginnt die Aufnahme und startet bei Bedarf den Transport. Ein zweites REC schließt den Take bei laufender Wiedergabe. Stop schließt ihn und hält an. Shift + REC wählt Overdub.
+Im neuen Projekt folgt REC der Auswahl T1–T4. Grau halten und T1–T4 drücken wechselt zur manuellen Auswahl. REC beginnt die Aufnahme und startet bei Bedarf den Transport. Ein zweites REC schließt den Take bei laufender Wiedergabe. Stop schließt ihn und hält an. Shift + REC wählt Overdub.
 
 Blau wählt den Modus, Ocker die Loop-Länge von 1–128 Takten, Grau die Quantisierung (FREE für Originalabstände) und Rot den Eingangskanal. Rot klicken schaltet die aktuelle Spur aufnahmebereit. **Replace ersetzt die Takes der scharfen Spuren**, Overdub ergänzt, Loop schichtet pro Durchlauf, Step öffnet den Sequencer und rückt nach dem Loslassen des Akkords weiter. Pro Spur stehen 4096 Ereignisse zur Verfügung. Events, die eine Freigabe erfordern, reservieren dafür einen zweiten Platz.
 

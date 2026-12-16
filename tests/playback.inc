@@ -11,7 +11,7 @@ static void setSource(unsigned n,unsigned target) {
     assert(studio.song.tracks[n].source==target);
 }
 static void sourceTests() {
-    start();
+    start(); key(Seq); key(Tape); step(0);
     for (int i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];
         assert(t.source==Together);
@@ -45,8 +45,8 @@ static void sourceTests() {
     key(Stop); key(47); key(Cut); step(0); assert(studio.track().take.count==2);
     key(Cut); step(0);
     assert(!studio.track().take.count && studio.pattern().steps[0].count==1);
-    key(T2); key(Seq); key(Cut); step(0); assert(studio.pattern().steps[0].count==1);
-    key(Cut); key(Seq,OP1F_UP); step(0);
+    key(T2); key(46); key(Cut); step(0); assert(studio.pattern().steps[0].count==1);
+    key(Cut); key(46,OP1F_UP); step(0);
     assert(!studio.pattern().steps[0].count && studio.track().take.count==2);
     key(Lift,OP1F_DOWN_SHIFT,127,true); step(0);
     assert(studio.pattern().steps[0].count==1 && studio.track().take.count==2);
@@ -58,7 +58,7 @@ static void sourceTests() {
     key(Stop); step(0); setSource(0,TakeOnly); key(Play); step(0);
     assert(sent(packet(0x90,53,100))); step(25); assert(sent(packet(0x80,53,64)));
     // Two independent owners of the same note must not cut each other off.
-    start(); studio.step().put(60,77);
+    start(); key(Seq); key(Tape); studio.step().put(60,77);
     studio.track().take.insert(Point{0,0x90,60,101,0});
     studio.track().take.insert(Point{24000,0x80,60,71,0});
     key(Play); step(0); assert(studio.out.refs[0][60]==2);
@@ -89,7 +89,7 @@ static void transportTests() {
     studio.start(false);
     step(0);
     for (int i=0;i<Port::Capacity-1;++i) studio.out.cc(0,1,1);
-    studio.stop();
+    studio.stop(false,true);
     assert(studio.out.dropped && studio.out.pending);
     step(0);
     assert(test::sent.at(1)==packet(0xfc) && sent(packet(0xb0,123,0)));

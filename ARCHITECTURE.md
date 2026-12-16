@@ -68,3 +68,7 @@ Die [dokumentierte USB-Schnittstelle für OS 1.7.3+0](https://github.com/atticus
 ## Zweiter Empfangsweg ab 0.6.1
 
 Die [OS-Dispatcher-Schnittstelle](https://github.com/atticusmas/op1emu/blob/e6994c87f0b3585e68badab5ea9ba60f545893b9/research/knowledge/os/midi-usb.md#L69-L70) nach dem OS-Filter erhält Status und Daten über einen Nachrichtenzeiger. Prüfsumme und Sprungstelle stimmen mit den Metadaten von [markers v114](https://github.com/hasis/field-packs-releases/blob/f8bddf3cd6d9dac6e5c931e2a05f1b1160c3e132/packs/markers.pack) überein. Bedingter Loader-Eintrag, bleibt bei markers frei. Getrennte Quellkennung für Thru. Keine Systemmeldungen oder Firmwareaufrufe bei Übernahme. MSFP v3 fügt pro Spur einen Eingangsfilter hinzu.
+
+## 0.10 · Globale Wiedergabe
+
+MSFP v5 hängt zwei Bytes an den v4-Inhalt an. engines enthält Bit 0 für Patterns und Bit 1 für Takes. manualArm aktiviert die gespeicherten Arm-Bits. Andernfalls folgt die Aufnahme der ausgewählten Spur. Bei v1–4 gelten 3 und 1. Keine Änderung der Profile oder der USB-Wörter. In der lokalen Queue liegen separate Herkunftsbytes für ausstehende Sequencer- und Take-Pakete. Beim Abschalten werden nur zurückgehaltene Daten vor der Übergabe an den Treiber entfernt. Eine Note bleibt bestehen, solange eine weitere Stimme sie beansprucht. Bereits dem OS übergebene Pakete kann das Pack nicht zurückziehen.

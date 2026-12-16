@@ -16,6 +16,7 @@ struct Studio {
     Capture capture[Tracks];
     TakePlayer players[Tracks];
     u32 recordMask;
+    bool captured,keepPlayback;
     Performance performance[Tracks];
     ChordEdit chords;
     Clock preview;
@@ -88,11 +89,11 @@ struct Studio {
         const u32 lost=before & ~audibleMask();
         for (int i=0;i<Tracks;++i) if (lost & (1u<<i)) silenceTrack(i);
     }
-    void silence() {
+    void silence(bool panic=true) {
         for (int i=0;i<Tracks;++i) silenceTrack(i);
         clear(keyDown);
         centre();
-        out.panic();
+        if (panic || out.failed()) out.panic();
     }
 #include "transport.inc"
 #include "record.inc"
@@ -102,7 +103,7 @@ struct Studio {
 #include "midi_files.inc"
 #include "harmony.inc"
     void leave() {
-        stop();
+        stop(false,true);
         clear(residue);
         router.learn=0;
         help = edit.holding = chords.learning = false;
@@ -118,7 +119,7 @@ struct Studio {
         }
         else if (mods & 2) chooseSource(i,t.source^PatternOnly);
         else if (mods & 8) chooseSource(i,t.source^TakeOnly);
-        else if (mods & 4) t.arm ^= 1;
+        else if (mods & 4) toggleArm(i);
         else {
             chords.learning=false; chords.index=0;
             active=i; centre();
@@ -195,7 +196,7 @@ struct Studio {
         }
         int index = pitchIndex(k);
         if (e.kind == Up) {
-            if (k==Seq) edit.holding=false;
+            if (soundIndex(k)==Sequencer) edit.holding=false;
             if (index >= 0) { bool was=keyDown[index]; note(index,0); if (was) advanceStep(); }
             if (k == Mic) releasePedal();
             if (k == Press) centre();
@@ -204,18 +205,26 @@ struct Studio {
         if (k!=Cut) confirmClear=0;
         if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=midiFiles.confirm=false;
         if (k == Help) { help = !help; return; }
-        if (k == Stop) { stop(); toast("PANIC"); return; }
+        if (k==Stop) {
+            stop(false,e.shift);
+            toast(e.shift?"PANIC":"STOPPED");
+            return;
+        }
+        if (k==Seq || k==Tape) { toggleEngine(k==Seq?PatternOnly:TakeOnly); return; }
         if (help) return;
         if (k==Rec) { recordButton(e.shift); return; }
         if (k==Play) { if (!recording) start(e.shift); return; }
-        if (k==Seq) { enter(Sequencer); edit.holding=true; return; }
         if (k==Tempo) { enter(Settings); return; }
         int sound=soundIndex(k);
         if (sound>=0 && edit.holding && page==Sequencer) {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
-        if (sound>=0 && sound<=Projects) { enter(sound); return; }
+        if (sound>=0 && sound<=Projects) {
+            enter(sound);
+            edit.holding=sound==Sequencer;
+            return;
+        }
         if (page==Projects && (k==Lift || k==Drop) && !e.shift) { toggleMidiFiles(); return; }
         if (page==Projects && k>=Click && k<Click+4) {
             if (midiFiles.visible) fileAction(k);
@@ -256,7 +265,7 @@ struct Studio {
         if (page==Routing) { routeAction(k); return; }
         if (page==Sequencer) { seqAction(k,e.shift); return; }
         if (page==Recorder) {
-            if (k==Click+3 && !recording) t.arm^=1;
+            if (k==Click+3) toggleArm(active);
             return;
         }
         if (page==Settings) {

@@ -42,6 +42,8 @@ struct Echo {
 struct Port {
     enum { Capacity = 4096 };
     u32 data[Capacity];
+    // Internal metadata only. The driver receives the unmodified USB words.
+    u8 owner[Capacity], producer;
     u32 head, tail, used, pending, parked[4], draining, dropped;
     Link link;
     u16 refs[16][128];
@@ -73,6 +75,7 @@ struct Port {
         if (field && (status<0x80 || status>=0xa0)) return false;
         if (head-tail >= Capacity) { fault = true; ++dropped; return false; }
         if (status < 0xf0) used |= 1u << (status & 15);
+        owner[head & (Capacity - 1)]=producer;
         data[head++ & (Capacity - 1)] = packet(status,a,b);
         return true;
     }
@@ -89,6 +92,43 @@ struct Port {
         u16& count = refs[ch][pitch];
         if (!count && !send(u8(0x90 | ch),pitch,limit(velocity,1,127))) return;
         if (count < 65535) { ++count; v.dest = ch+1; v.pitch = u8(pitch); }
+    }
+    void cancelQueued(u8 mask) {
+        if (head==tail) return;
+        // A pitch has at most one MIDI attack between two releases. Keep
+        // the latest pending attack if another owner still needs it.
+        u32 closed[16][4];
+        clear(closed);
+        for (u32 at=head;at!=tail;) {
+            unsigned i=--at & (Capacity-1);
+            const u32 word=data[i];
+            unsigned type=(word>>12)&15,ch=(word>>8)&15,p=(word>>16)&127;
+            u32& bits=closed[ch][p>>5];
+            const u32 bit=1u<<(p&31);
+            if (type==8) bits|=bit;
+            if (!(owner[i]&mask)) continue;
+            if (type==9) {
+                if ((bits&bit) || !refs[ch][p]) owner[i]=255;
+            } else if (type==11 && !(p==64 && (word>>24)<64)) data[i]=0;
+            else if (type==10 || type==12 || type==13 || type==14) data[i]=0;
+        }
+        // Remove the matching off of each unsent attack. Never remove the
+        // release of a note already submitted to the driver.
+        clear(closed);
+        u32 keep=tail;
+        for (u32 at=tail;at!=head;++at) {
+            unsigned i=at&(Capacity-1);
+            const u32 word=data[i];
+            unsigned type=(word>>12)&15,ch=(word>>8)&15,p=(word>>16)&127;
+            u32& bits=closed[ch][p>>5];
+            const u32 bit=1u<<(p&31);
+            if (type==9 && owner[i]==255) { bits|=bit; continue; }
+            if (!word) continue;
+            if (type==8 && (bits&bit)) { bits&=~bit; continue; }
+            unsigned j=keep++&(Capacity-1);
+            data[j]=word; owner[j]=owner[i];
+        }
+        head=keep;
     }
     void resetChannel(unsigned ch) {
         cc(ch,64,0);
@@ -168,6 +208,8 @@ struct Port {
 // host ring. A voice always releases through the bus captured at attack.
 struct Output : Port {
     Port second;
+    void origin(u8 value) { producer=second.producer=value; }
+    void cancel(u8 mask) { cancelQueued(mask); second.cancelQueued(mask); }
     // Each pedal source owns a bit per destination. A shared channel only
     // receives pedal-up once the last live, thru, pattern or take owner lifts.
     u8 pedalOwners[Addresses];

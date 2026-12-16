@@ -52,7 +52,7 @@ static void rollTests() {
     turn(1,-128,true); key(Left); key(Click+1); step(0);
     validPairs(t,r);
     start();
-    tap(16); tap(39); tap(40); key(Play); step(0); assert(studio.out.refs[0][53]);
+    tap(16); tap(39); tap(40); key(Tape); key(Play); step(0); assert(studio.out.refs[0][53]);
     step(30); turn(3,3); step(0);
     assert(!studio.out.refs[0][53] && !studio.out.refs[0][55] && studio.running);
     step(150); assert(nSent(packet(0x90,53,100))==2); // one audition, one player attack
@@ -87,7 +87,7 @@ static void rollTests() {
     t.duration=1200;
     key(16); turn(3,5); turn(0,1); turn(3,-2); step(0);
     assert(t.points[0].a==15 && t.points[1].a==12);
-    turn(0,2); turn(3,16); key(Play); step(0); step(6);
+    turn(0,2); turn(3,16); key(Tape); key(Play); step(0); step(6);
     assert(t.points[3].b==47 && sent(packet(0xc0,15)) && sent(packet(0xd0,12)));
     assert(sent(packet(0xb0,64,0)) && sent(packet(0xe0,0,64)));
     std::puts("PASS editor: notes, chords, CC, paired edits, paste, undo/redo, playback, 4096 events");

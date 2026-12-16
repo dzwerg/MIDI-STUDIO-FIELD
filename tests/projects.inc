@@ -99,7 +99,7 @@ static void fileCodecTests() {
     assert(!w.encode(p,p.name,0,9));
 }
 static void firstContinue() {
-    start();
+    start(); key(Seq); step(0);
     studio.step().put(60,77);
     studio.step().micro=20; // 48 ticks at the default sixteenth note
     studio.clockOption(1,true);

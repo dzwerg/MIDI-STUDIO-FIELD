@@ -1,16 +1,16 @@
-# Übergabe · 16.12.2026
+# Übergabe · 0.10.0
 
-Quellstand 2bb4165 auf main. Der nachfolgende Commit ändert nur die Dokumentation. Vor jedem Abschnitt main vergleichen. AGENTS.md und STATUS.md beachten.
+Vor jedem Arbeitsabschnitt main prüfen. AGENTS.md und den UI-Auftrag am Ende von LASTENHEFT.md beachten.
 
-## 0.10.0 · A abgeschlossen
+## B · Engine-Isolation · 0.10.0-a1
 
-Arbeitsauftrag im Anhang von LASTENHEFT.md, Bedienmatrix am Anfang von CONTROLS.md. Vorher öffnete SEQ eine Seite, beide Quellen waren standardmäßig aktiv. STOP löste Panic aus. Die Aufnahme hing an T1 und die bisherige Hilfe war statisch. Schritt B beginnt in src/studio.hpp, transport.inc, project.hpp, files.hpp und midi.hpp. Bei gesperrtem USB auch ausstehende Pattern-Pakete und gemeinsame Tonhöhen prüfen. Bestehende Tests gezielt auf ausdrücklich aktivierte Quellen umstellen. WSL war lokal gesperrt. Host-Prüfung mit vorhandenem Zig-Compiler vorbereiten.
+feat: isolate global sequencer and take playback with controller defaults (auf e7bce01). Neue Projekte öffnen als Controller. SEQ und Tape schalten Wiedergabe unabhängig von der Seite. Das Ausschalten verwirft ausstehende Anschläge und erhält gemeinsam gehaltene Noten. STOP beendet den Transport, Shift + STOP löst Panic aus. MSFP v5 speichert beide Schalter und die automatische oder manuelle Spurwahl. v1–4 behalten beide globalen Quellen und ihre manuellen Aufnahmespuren.
 
-## 0.9.3-a1
+Host-Suite mit aktiven Assertions und Mido bestanden, einschließlich tests/engines.inc für §21 und MSFP 4/5. Doppelbuild und Prüfsumme siehe STATUS.md. Die Jobs native und blackfin zum Commit prüfen. Bei grünem Lauf keine Wiederholung ohne Änderungen.
 
-[Actions 49802639879](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802639879) erfolgreich. Native Tests einschließlich firstContinue, ASan/UBSan, Mido und BF707-Doppelbuild bestanden. 146996 Byte, SHA-256 siehe STATUS.md. Die geprüften Quellen ohne relevante Änderungen nicht erneut testen. Projektformat und Open-Field-Profil unverändert.
+**Als Nächstes** · Phase C · Status, Änderungen am Projekt, Mixer-Spuransicht, Setup, Zurück und kontextbezogene Hilfe implementieren.
 
-Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. Host-Compiler lokal nicht im PATH, Sanitizer und Mido über Actions.
+Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.
 
 Als Nächstes Rückmeldungen zu #2–4 und die Matrix in TESTPLAN.md abgleichen. Zuerst Start, Stille und Rückkehr absichern. Für #4 TX-Anzeige und Messung am Empfänger getrennt festhalten. Keine Geräteinstallation durch Agenten.
 

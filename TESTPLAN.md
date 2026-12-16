@@ -109,3 +109,9 @@ Je Kriterium Datum, Commit, Pack-SHA, OS und Base, Aufbau, Soll und Ist, Messwer
 ## 0.10.0 · Abnahme der Bedienung
 
 Die Fälle aus §21 und §22 des UI-Pflichtenhefts gelten zusätzlich zur Matrix für 1.0. Zuerst globales Schalten mit laufendem Transport, Live-Noten, Take, Arp und blockiertem Ausgang prüfen. Am Gerät Menütasten und echte Schaltgesten getrennt beobachten. Für 0.10.0 liegt noch kein Hardwaretest vor.
+
+## 0.10.0-a1 · B · Engine-Isolation
+
+Host-Suite mit aktiven Assertions und Mido bestanden, einschließlich tests/engines.inc für §21 und MSFP 4/5.
+
+Am Gerät SEQ während eines Akkords mit Ratchets und CC abschalten. Take, Live und Arp müssen weiterlaufen. Bei STOP auf Freigaben ohne CC 120/123 achten. Shift + STOP muss beide Controller an benutzten USB-Kanälen senden. T3 wählen, REC, spielen, STOP, PLAY ohne Pattern prüfen.

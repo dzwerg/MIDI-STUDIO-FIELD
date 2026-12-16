@@ -194,6 +194,7 @@ struct MidiReader {
         bytes=file; size=n; first=8+head; channel=filter; parts=repaired=0; error=MidiOk;
         if (!scan(p,false)) return error;
         p.init();
+        p.engines=TakeOnly;
         if (!tempo.resolve(p,fixedBpm)) return TooLong;
         for (int i=0;i<Tracks;++i) {
             part[i]=~0u; ends[i]=0; rec[i].begin();

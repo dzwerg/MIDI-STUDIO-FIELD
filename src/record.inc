@@ -1,3 +1,15 @@
+    bool armed(int i) const {
+        return recording ? bool(recordMask&(1u<<i)) : song.manualArm ? bool(song.tracks[i].arm) : i==active;
+    }
+    void toggleArm(int i) {
+        if (recording) { toast("FINISH REC FIRST"); return; }
+        if (!song.manualArm) {
+            for (int j=0;j<Tracks;++j) song.tracks[j].arm=j==active;
+            song.manualArm=1;
+        }
+        song.tracks[i].arm^=1;
+        toast(song.tracks[i].arm?"ARMED / MANUAL":"DISARMED / MANUAL");
+    }
     void finishRecord() {
         if (!recording) return;
         for (int i=0;i<Tracks;++i) if (recordMask & (1u<<i)) {
@@ -10,6 +22,7 @@
                     ++players[i].next;
             }
         }
+        if (captured && !keepPlayback) song.engines|=TakeOnly;
         recordMask=0;
         recording=false;
         toast("TAKE CLOSED");
@@ -17,7 +30,7 @@
     void recordButton(bool dub) {
         if (recording) { finishRecord(); return; }
         u32 mask=0;
-        for (int i=0;i<Tracks;++i) if (song.tracks[i].arm) mask|=1u<<i;
+        for (int i=0;i<Tracks;++i) if (armed(i)) mask|=1u<<i;
         if (!mask) { toast("ARM A TRACK / GRAY + T"); return; }
         if (page==Editor) enter(Recorder);
         if (dub) song.recMode=Overdub;
@@ -48,6 +61,7 @@
             }
             if (!running) start(false);
         }
+        captured=keepPlayback=false;
         recording=true;
         recordMask=mask;
         toast("RECORDING");
@@ -60,6 +74,7 @@
         if (at>=LastTime) { finishRecord(); toast("TIME LIMIT"); return; }
         Point point={at,type,a,b,1};
         if (capture[i].write(take,point,song.quant)) {
+            captured=true;
             if (capture[i].lastIndex<players[i].next) ++players[i].next;
         } else if (capture[i].full) {
             finishRecord();

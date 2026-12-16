@@ -109,7 +109,7 @@ static void frame(const Op1fFrame& f) {
     studio.inputAvailable=rxInstalled();
     studio.osAvailable=dispatcherInstalled();
     if (studio.out.poll(!f.disk)) {
-        studio.stop();
+        studio.stop(false,true);
         discard();
         studio.toast("MIDI LOST");
     }
@@ -140,7 +140,7 @@ static void frame(const Op1fFrame& f) {
     studio.out.now=now;
     studio.out.recover();
     if (device.dropped != device.lost || studio.out.failed()) {
-        studio.stop();
+        studio.stop(false,true);
         discard();
         studio.toast("OVERFLOW / PANIC");
     }

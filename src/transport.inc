@@ -49,14 +49,30 @@
             toast("PATTERN CLEARED");
         }
     }
+    void toggleEngine(u8 which) {
+        song.engines^=which;
+        if (recording && which==TakeOnly) keepPlayback=true;
+        const bool on=(song.engines & which)!=0;
+        if (!on) {
+            for (int i=0;i<Tracks;++i) {
+                if (which==PatternOnly) lanes[i].release(out);
+                else players[i].end(out);
+            }
+            out.cancel(which);
+        }
+        toast(which==PatternOnly ? (on?"SEQ ON":"SEQ OFF") : (on?"TAKES ON":"TAKES OFF"));
+    }
     void playTo(u32 position) {
         const u32 mask=audibleMask();
+        out.origin(PatternOnly);
         for (int i=0;i<Tracks;++i)
-            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (song.tracks[i].source&PatternOnly),position,random);
+            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&PatternOnly),position,random);
+        out.origin(TakeOnly);
         for (int i=0;i<Tracks;++i) {
             Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
-            players[i].play(out,song.tracks[i],(mask&(1u<<i)) && (song.tracks[i].source&TakeOnly),positionOf(clock),rec);
+            players[i].play(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&TakeOnly),positionOf(clock),rec);
         }
+        out.origin(NoSource);
         generators(position);
     }
     void start(bool resume,bool external=false) {
@@ -82,12 +98,13 @@
         if (!external && song.transportOut) out.realtime(resume ? 0xfb : 0xfa);
         playTo(clock.position);
     }
-    void stop(bool external=false) {
+    void stop(bool external=false,bool panic=false) {
         finishRecord();
         if (running && !external && song.transportOut) out.realtime(0xfc);
         running = recording = chords.learning = false;
         preview.rewind(now);
-        silence();
+        silence(panic);
+        out.cancel(Together);
     }
     void tickTo(u32 ms,bool frame=false) {
         if (int(ms-now)<0 || (!frame && ms==now)) return;

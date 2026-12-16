@@ -1,6 +1,6 @@
 // Four independent playback engines, monitored inputs and live layer owners.
 static void trackIsolation() {
-    start();
+    start(); key(Seq); key(Tape); step(0);
     for (unsigned i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];
         t.route.layer=t.route.thru=1;
@@ -33,7 +33,7 @@ static void trackIsolation() {
     assert(!studio.out.refs[3][53] && !studio.out.pedalOwners[3]);
     key(Mic,OP1F_UP); key(39,OP1F_UP); key(Stop); step(0);
     // Sources that share a channel must retain the pedal while any owner holds it.
-    start();
+    start(); key(Seq); key(Tape); step(0);
     Track& t=studio.track();
     Step& s=studio.step();
     s.ccOn=1; s.cc=64; s.value=127;
@@ -51,10 +51,11 @@ static void trackIsolation() {
     key(Stop); step(0);
 }
 static void fourTrackLoad() {
-    start();
+    start(); key(Seq); key(Tape); step(0);
     const unsigned bars=64;
     studio.song.bpm=300;
     studio.clockOption(1,true);
+    studio.song.manualArm=1;
     studio.song.recMode=Loop; studio.song.bars=1;
     for (int i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];

@@ -2,7 +2,7 @@
 
 **Priorität** · Eigenständige MIDI-Ein- und Ausgabe. Bestehenden Konfliktschutz erhalten. Keine weiteren RUN4-Tests. Ergebnis von 0.3.0-a1 in [TESTPLAN.md](TESTPLAN.md) berücksichtigen.
 
-1. **0.10.0 B** Controller-Start, unabhängige Wiedergabe, MSFP-Migration und Regressionen aus §21 des UI-Pflichtenhefts.
+1. **Priorität** Phase C · Status, Änderungen am Projekt, Mixer-Spuransicht, Setup, Zurück und kontextbezogene Hilfe implementieren.
 2. **C und D** Navigation, Status, Spuransicht, Hilfe und acht Bedienbereiche.
 3. **E und F** Schnellstart, vollständige Anleitung, Softwareabnahme, experimentelles Pack und Geräteplan.
 4. **Gerät** #2 Stille, Rückkehr, isolierte Takes und vier Spuren. Danach #3 MIDI-Verbindungen und #4 Transport mit Empfängermessung.

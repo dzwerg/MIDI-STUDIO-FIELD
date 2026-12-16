@@ -20,7 +20,7 @@ static void harmonyTests() {
     for (int i=0;i<3;++i) {
         assert(t.points[i].b==92 && t.points[i+3].a==t.points[i].a && t.points[i+3].time==19200);
     }
-    tap(Seq); tap(39); step(0);
+    tap(46); tap(39); step(0);
     assert(studio.step().count==3 && studio.step().tones[1].pitch==56);
     tap(39); step(0); assert(!studio.step().count);
     shifted(Lift); step(0); assert(studio.step().count==3);

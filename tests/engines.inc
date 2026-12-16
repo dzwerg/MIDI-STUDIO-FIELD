@@ -1,0 +1,116 @@
+// UI specification sections 3-6 and 21. Drive the real input/frame callbacks.
+static void controllerDefault() {
+    start();
+    assert(!studio.song.engines && !studio.running && !studio.recording);
+    assert(test::textIs("SEQ OFF") && test::textIs("TAKES OFF"));
+    studio.step().put(44,110);
+    tap(T3); tap(39); step(0);
+    assert(!studio.running && sent(packet(0x92,53,100)) && sent(packet(0x82,53,64)));
+    tap(Rec); key(40); step(0);
+    assert(studio.recording && studio.recordMask==4 && !studio.song.engines);
+    step(60); key(40,OP1F_UP); tap(Stop); step(0);
+    assert(!studio.recording && !studio.running && studio.song.engines==TakeOnly);
+    assert(studio.track().take.count==2 && !studio.song.tracks[0].take.count);
+    assert(!sent(packet(0xb2,123,0)) && !sent(packet(0xb2,120,0)));
+    test::sent.clear(); tap(Play); step(0);
+    assert(test::sent.size()==1 && sent(packet(0x92,55,100)));
+    step(60);
+    assert(test::sent.size()==2 && sent(packet(0x82,55,64)));
+    tap(Stop); step(0); assert(test::sent.size()==2);
+    shifted(Stop); step(0);
+    assert(sent(packet(0xb2,120,0)) && sent(packet(0xb2,123,0)));
+}
+static void globalSwitch() {
+    start();
+    for (int i=0;i<Tracks;++i) {
+        Track& t=studio.song.tracks[i];
+        Pattern& p=t.patterns.current();
+        p.length=1;
+        Step& st=p.steps[0];
+        st.put(40+i,90); st.ccOn=1; st.cc=72; st.value=87; st.repeat=4;
+        t.take.insert(Point{0,0x90,u8(70+i),80,0});
+        t.take.insert(Point{2*Beat,0x80,u8(70+i),60,0});
+        t.take.duration=2*Beat;
+    }
+    tap(Seq); tap(Tape); tap(Play); key(39); step(0);
+    assert(studio.song.engines==Together && studio.page==Live);
+    for (int i=0;i<Tracks;++i) {
+        assert(studio.out.refs[i][40+i] && studio.out.refs[i][70+i]);
+        assert(sent(packet(0xb0+i,72,87)) && studio.lanes[i].repeats);
+    }
+    test::sent.clear(); tap(Seq); step(0);
+    assert(studio.running && studio.song.engines==TakeOnly && studio.out.refs[0][53]);
+    assert(test::sent.size()==4);
+    for (int i=0;i<Tracks;++i) {
+        assert(!studio.out.refs[i][40+i] && studio.out.refs[i][70+i]);
+        assert(!studio.lanes[i].repeats && sent(packet(0x80+i,40+i,64)));
+    }
+    test::sent.clear();
+    for (unsigned k:{45u,46u,47u,16u,17u,18u,19u,20u,unsigned(Tempo)}) {
+        tap(k); step(12);
+        assert(studio.running && studio.song.engines==TakeOnly && !studio.recording);
+        assert(test::textIs("SEQ OFF") && test::textIs("TAKES ON"));
+    }
+    step(250); assert(test::sent.empty());
+    tap(Tape); step(0);
+    assert(test::sent.size()==4 && studio.out.refs[0][53]);
+    for (int i=0;i<Tracks;++i) assert(!studio.out.refs[i][70+i]);
+    key(39,OP1F_UP); tap(Stop); step(0);
+    assert(!studio.out.refs[0][53] && studio.step().repeat==4 && studio.step().ccOn);
+    test::sent.clear();
+    studio.clockOption(1,true);
+    tap(Play); step(250);
+    assert(nSent(packet(0xf8))==12 && test::sent.size()==13);
+    tap(Stop); step(0);
+}
+static void pendingSteps() {
+    start(); test::busy=true;
+    Step& s=studio.step();
+    s.put(60,100); s.repeat=4; s.ccOn=1; s.cc=1; s.value=123;
+    tap(Seq); tap(Play); step(0); step(65); key(39); step(0);
+    assert(studio.out.queued() && test::sent.empty());
+    tap(Seq); step(0); test::busy=false; step(50);
+    assert(test::sent.size()==1 && sent(packet(0x90,53,100)));
+    key(39,OP1F_UP); tap(Stop); step(0);
+    assert(test::sent.size()==2 && sent(packet(0x80,53,64)));
+    start(); test::busy=true;
+    studio.step().put(53,100);
+    tap(Seq); tap(Play); key(39); tap(Seq); step(0);
+    assert(studio.out.refs[0][53]==1);
+    test::busy=false; step(0);
+    assert(test::sent.size()==1 && sent(packet(0x90,53,100)));
+    key(39,OP1F_UP); step(0); assert(nSent(packet(0x80,53,64))==1);
+}
+static void independentArp() {
+    start();
+    studio.step().put(42,80);
+    tap(17); tap(Click); key(39); tap(Seq); tap(Play); step(0);
+    assert(studio.performance[0].sounding && studio.out.refs[0][42]);
+    test::sent.clear(); tap(Seq); step(0);
+    assert(studio.performance[0].sounding && studio.running && !studio.out.refs[0][42]);
+    step(250); assert(sent(packet(0x90,53,100)) && !sent(packet(0x90,42,80)));
+    chord(); test::frame.page=nullptr; step();
+    assert(!studio.running && !studio.out.refs[0][53] && !studio.performance[0].size);
+}
+static void engineFiles() {
+    start(); test::files.clear();
+    tap(Tape); tap(T3); step(0); studio.toggleArm(0);
+    fileOpRun(SaveSong);
+    fileOpRun(NewSong);
+    assert(!studio.song.engines && !studio.song.manualArm);
+    fileOpRun(LoadSong);
+    assert(studio.song.engines==TakeOnly && studio.song.manualArm);
+    DiskWorkspace& w=*workspace();
+    u32 n=w.encode(studio.song,studio.song.name,0,1);
+    assert(n>HeaderSize+2);
+    w.data[n-2]=4;
+    putLE(w.data+20,checksum(w.data,n));
+    assert(w.decode(n,0)==Damaged);
+    n-=2;
+    w.data[4]=4; putLE(w.data+8,n); putLE(w.data+20,checksum(w.data,n));
+    assert(w.decode(n,0)==Valid && w.staged.engines==Together && w.staged.manualArm);
+}
+static void engineTests() {
+    controllerDefault(); globalSwitch(); pendingSteps(); independentArp(); engineFiles();
+    std::puts("PASS engines: controller start, Seq/Tape, shared notes, queues, clock, panic, MSFP 4/5");
+}

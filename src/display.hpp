@@ -30,10 +30,11 @@ struct Display {
     void header(const char* title) {
         box(0,0,480,224,Bg);
         label(9,8,title,White);
-        label(202,12,Version,Dim,1);
+        label(169,5,s->song.engines&PatternOnly?"SEQ ON":"SEQ OFF",s->song.engines&PatternOnly?Mint:Dim,1);
+        label(169,16,s->song.engines&TakeOnly?"TAKES ON":"TAKES OFF",s->song.engines&TakeOnly?Mint:Dim,1);
         label(267,8,s->running ? "PLAY" : "STOP",s->running ? Mint : Dim);
-        label(327,8,s->recording ? "REC" : s->track().arm ? "ARM" : "---",
-              s->recording || s->track().arm ? Red : Line);
+        label(327,8,s->recording ? "REC" : s->armed(s->active) ? "ARM" : "---",
+              s->recording || s->armed(s->active) ? Red : Line);
         b.start().num(s->song.bpm,3);
         right(441,8,b.data,White);
         label(447,14,"BPM",Dim,1);
@@ -45,7 +46,7 @@ struct Display {
             b.start("T").num(i+1).add(t.bus?" B":s->out.link==Host1?" A":" C").num(t.channel+1,2);
             label(x+6,37,b.data,fg);
             label(x+83,46,sourceName(t.source),fg,1);
-            if (t.arm) box(x+98,34,10,6,i == s->active ? Bg : Red);
+            if (s->armed(i)) box(x+98,34,10,6,i == s->active ? Bg : Red);
             if (t.mute || t.solo || !t.enabled)
                 label(x+83,34,t.mute ? "M" : t.solo ? "S" : "-",fg,1);
         }
@@ -96,7 +97,7 @@ struct Display {
         for (int i=0;i<Tracks;++i) {
             Track& t=p.tracks[i];
             int y=66+i*26;
-            b.start("T").num(i+1).ch(' ').add(s->recordMask & (1u<<i) ? "REC" : t.arm ? "ARM" : "   ");
+            b.start("T").num(i+1).ch(' ').add(s->recordMask & (1u<<i) ? "REC" : s->armed(i) ? "ARM" : "   ");
             label(9,y,b.data,color(i));
             box(100,y,200,14,Panel);
             box(100,y,(t.take.count*200)>>12,14,color(i));
@@ -115,12 +116,12 @@ struct Display {
 #include "midi_files_view.inc"
 #include "harmony_view.inc"
     void help() {
-        label(10,69,"MIDI STUDIO FIELD",Mint);
+        label(10,69,"MIDI STUDIO FIELD",Mint); right(470,69,Version,Dim,1);
         label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
         label(10,112,"BLUE + T SOLO   GRAY + T ARM");
         label(10,132,"OCHRE + T SEQ    RED + T REC");
         label(10,152,"BLUE + RED TURN  BEND");
-        label(10,172,"MIC  SUSTAIN     STOP  PANIC");
+        label(10,172,"SEQ / TAPE   SHIFT + STOP PANIC");
         label(10,199,"EXIT  SHIFT + HOLD BLUE + CLICK RED",Gold);
     }
     void draw(void* canvas, Studio& studio) {
