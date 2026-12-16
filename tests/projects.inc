@@ -98,7 +98,30 @@ static void fileCodecTests() {
     t.points[0]=Point{0,0xb0,1,0,0}; t.points[1].time=3000;
     assert(!w.encode(p,p.name,0,9));
 }
+static void firstContinue() {
+    start();
+    studio.step().put(60,77);
+    studio.step().micro=20; // 48 ticks at the default sixteenth note
+    studio.clockOption(1,true);
+    for (int pass=0;pass<2;++pass) {
+        if (pass) {
+            fileOpRun(SaveSong);
+            fileOpRun(LoadSong);
+            assert(test::textIs("PROJECT LOADED"));
+        }
+        test::sent.clear();
+        key(Play,OP1F_DOWN_SHIFT,127,true); step(0);
+        assert(test::sent.size()==1 && sent(packet(0xfb)));
+        studio.clockOption(0,false);
+        step(20);
+        assert(studio.running && !sent(packet(0xf8)) && !sent(packet(0x90,60,77)));
+        step(5);
+        assert(nSent(packet(0xf8))==1 && nSent(packet(0x90,60,77))==1);
+        key(Stop); step(0);
+    }
+}
 static void projectTests() {
+    test::files.clear(); firstContinue();
     fileCodecTests();
     test::files.clear(); test::reads=test::writes=test::removes=0;
     start(); populate(studio.song);

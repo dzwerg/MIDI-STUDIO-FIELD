@@ -35,7 +35,7 @@ Der Spurkopf zeigt **OFF**, **SEQ**, **REC** oder **BOTH**. Ab Werk sind beide Q
 
 ## Sequencer und Transport
 
-**1** öffnet Live Play, **2** oder **Seq** den Sequencer und das **Metronom** die Clock-Einstellungen. Play startet ab Anfang, Shift + Play setzt fort, Stop beendet die Wiedergabe und sendet Panic.
+**1** öffnet Live Play, **2** oder **Seq** den Sequencer und das **Metronom** die Clock-Einstellungen. Play startet ab Anfang, Shift + Play setzt fort. Ohne gespeicherte Position beginnt CONTINUE am Anfang und berücksichtigt den Versatz des ersten Steps. Stop beendet die Wiedergabe und sendet Panic.
 
 | Sequencer | Funktion |
 | --- | --- |

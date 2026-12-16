@@ -103,3 +103,10 @@
 
 - SAVE und DELETE vergleichen beschädigte Generationen einschließlich CRC-Feld vor dem Schreiben erneut. Fehlender Dateispeicher hebt die Bestätigung auf.
 - Die Exportnamensuche berücksichtigt die gesamte gelieferte Dateiliste. Der Browser zeigt weiterhin bis zu 128 Namen. Bestehende Dateien bleiben durch die letzte Leseprüfung geschützt.
+
+## 2026-12-16 · 0.9.3-a1
+
+**fix: initialize first continue after boot and project changes**
+
+- Erstes CONTINUE nach Start oder Projektwechsel sendet FB und initialisiert den ersten Step samt Microtiming. Bei unveränderter Clock-Quelle läuft die Wiedergabe weiter.
+- Regressionstest für beide Startzustände und Abnahmematrix für Abschnitt 23 ergänzt.

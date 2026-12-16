@@ -65,7 +65,9 @@
         for (int i=0;i<Tracks;++i) {
             lanes[i].release(out); finishPulse(i); performance[i].started=false;
         }
-        if (!resume) {
+        // A first CONTINUE still sends FB, but has no saved phase to resume.
+        if (!resume || !hasPosition) {
+            hasPosition=true;
             clock.rewind(now);
             for (int i=0;i<Tracks;++i) {
                 players[i].end(out); players[i].rewind();
@@ -145,6 +147,7 @@
     }
     void clockOption(unsigned k,bool enabled) {
         if (k==0) {
+            if (enabled==bool(song.slave)) return;
             if (running) stop();
             preview.rewind(now);
             for (int i=0;i<Tracks;++i) { finishPulse(i); performance[i].started=false; }

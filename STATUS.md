@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.9.2-a1 · experimentell
+Aktuelle Version: 0.9.3-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 9 · Projektverwaltung und MIDI-Dateien
+Aktuelle Entwicklungsphase: 9 · Übergang zur Geräteabnahme
 
-Letzter dokumentierter Commit: fix: recheck damaged project copies and reserve hidden MIDI filenames (auf 4aefcd0)
+Letzter dokumentierter Commit: fix: initialize first continue after boot and project changes (auf c47ad1d)
 
-Letzter erfolgreicher Build: 0.9.2-a1 · BF707 Pack 12 zweimal bytegleich · 146948 Byte · SHA-256 2e6ba470a7393675b6d15dad478ed199fa2e7111278be1ea7fa73cbbbc41ab0a
+Letzter erfolgreicher Build: 0.9.3-a1 · BF707 Pack 12 zweimal bytegleich · 146996 Byte · SHA-256 986b7ecb7afb097dcdf47f987e4746d4075fc855a93683f600af4a3fcc042245
 
-Letzter automatisierter Test: [0.9.1-a1 erfolgreich](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49801638500), einschließlich Timeout, CONTINUE und STOP nach Queue-Überlauf. Neue Dateitests im aktuellen Push prüfen.
+Letzter automatisierter Test: [0.9.2-a1 erfolgreich](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802091470), einschließlich der Dateitests. [Aktueller Lauf nach Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml) enthält zusätzlich firstContinue.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-SAVE und DELETE erkennen auch geänderte beschädigte Kopien. MIDI-Export berücksichtigt belegte Namen außerhalb der sichtbaren Liste. Externe Pulse halten den internen Clock-Termin aktuell. Timeout und Überlauf beim Panic berücksichtigen ausgehendes STOP.
+Erstes CONTINUE berücksichtigt Step-Versatz und Clock-Phase. SAVE und DELETE erkennen auch geänderte beschädigte Kopien. MIDI-Export berücksichtigt belegte Namen außerhalb der sichtbaren Liste. Externe Pulse halten den internen Clock-Termin aktuell. Timeout und Überlauf beim Panic berücksichtigen ausgehendes STOP.
 
 ## Fertiggestellte Funktionen
 
@@ -32,11 +32,11 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.9.2-a1 liegt keine Geräteabnahme vor.
+Für 0.9.3-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.9** Dateitests und Abnahmevorbereitung. Siehe [Übergabe](HANDOVER.md).
+1. **0.9.3** Actions und Abnahme nach [TESTPLAN.md](TESTPLAN.md). Siehe [Übergabe](HANDOVER.md).
 
 ## Bekannte Fehler
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Actions für 0.9.2 prüfen und ausstehende Geräteabnahmen zuordnen.
+Bei grünem Build am Gerät zunächst #2 prüfen, danach #3 und #4. Messwerte und Versionsangaben je Kriterium erfassen.

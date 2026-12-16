@@ -20,7 +20,7 @@
         song=next;
         out.sync=song.sync;
         clear(out.second.echo);
-        clock.rewind(now); clear(lanes); clear(players); clear(edit);
+        hasPosition=false; clock.rewind(now); clear(lanes); clear(players); clear(edit);
         clear(capture); clear(router.thru); clear(out.echo);
         router.learn=router.map=0; recordMask=0; confirmClear=0;
         roll.init(); clear(chords); preview.rewind(now); active=0;

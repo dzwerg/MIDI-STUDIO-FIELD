@@ -75,3 +75,33 @@ Im gesicherten Testordner eine SMF-1-Datei mit zwei Tempi und zwei Kanälen öff
 ## 0.9 · Spurisolation
 
 Vier Kanäle mit unterschiedlichen Motiven spielen. Zwei Spuren mit gehaltenen Noten und Sustain überlagern. Mute, Solo, Enable und OFF/SEQ/REC/BOTH einzeln betätigen. Der Monitor darf keine unbeteiligte Note abbrechen. Bei geteiltem Ziel muss das letzte Loslassen CC64 unter 64 senden. Stop muss alle Ziele freigeben.
+
+## Abnahmematrix für Lastenheft §23
+
+Die Nummern folgen der Reihenfolge im Lastenheft. Die Nachweise in Spalte zwei betreffen Software und Build. Für 0.9.3-a1 sind alle Gerätefelder offen. Der frühere Teilbericht bleibt oben erhalten.
+
+| Nr. und Kriterium | Nachweis | Ausstehende Abnahme |
+|---|---|---|
+| 1 Eigenständiger Modus | controller.cpp | #2 ohne weitere Controller-Packs |
+| 2 Tastenkombination | lifecycle | #2 Schritt 2 und 5 |
+| 3 Eigene Oberfläche | Display-Tests | #2 alle Seiten und Encoder |
+| 4 Native Ausführung | BF707, Base 79 | #2 Start auf OS 1.7.3 |
+| 5 Ohne Rechner | Pack und lokaler Speicher | #2 Kaltstart ohne USB |
+| 6 Interne Stille | Audio-Test | #2 Schritte 3 und 7 |
+| 7 Vier Instrumente | routing.inc, host.inc | #3 vier getrennte Kanäle abhören |
+| 8 Vier polyphone Spuren | sequence.inc, load.inc | 0.9 Spurisolation und Last |
+| 9 Live bei Wiedergabe | playback.inc, load.inc | vier Patterns und Live-Akkord |
+| 10 Echtzeitaufnahme | recorder.inc | 0.3.2 isolierte Takes |
+| 11 Editor | roll.inc | 0.4 Akkorde und CC |
+| 12 Routing und Mapping | routing.inc, dispatch.inc | #3 Learn, Filter und Thru |
+| 13 Persistenz | projects.inc, smf.inc | 0.5 und 0.8 nach Neustart |
+| 14 Arp und Akkorde | harmony.inc | 0.7 einschließlich Hold |
+| 15 Clock und Transport | playback.inc, firstContinue | #4 und Zusatzfall unten |
+| 16 Normalbetrieb | lifecycle, audio | #2 Schritte 1 und 4–7 |
+| 17 Reproduzierbarkeit | build.py --twice | Prüfsumme des Release-Kandidaten festhalten |
+| 18 Dokumentation | README und verlinkte Anleitungen | Ergebnisse und bekannte Grenzen nachtragen |
+| 19 Installierbarer Release | experimentelles Actions-Artefakt | erst nach Abnahme stabil veröffentlichen |
+
+**Zusatzfall #4** · Bei 120 BPM und Sechzehnteln den ersten Step um +20 % verschieben, Clock Out und AUTO einschalten, speichern und neu laden. Zuerst Shift + Play. FB am Empfänger prüfen. Der erste F8 ist nach einem Puls fällig, der erste Ton nach 48 von 960 Ticks. Gemeinsame USB-Frames und gemessene Zeiten festhalten. Extern 96 Pulse spielen, stoppen, auf intern wechseln, Clock Out aktivieren und fortsetzen. Keine Salve der früheren Pulse. Bei externer Clock und manuellem Transport Out ohne Transport In lokal starten und die Clock unterbrechen. Nach mehr als 750 ms muss STOP folgen.
+
+Je Kriterium Datum, Commit, Pack-SHA, OS und Base, Aufbau, Soll und Ist, Messwerte und Ergebnis dokumentieren. Unbeobachtete Fälle offen lassen. Bei Abweichungen das zugehörige Issue referenzieren.

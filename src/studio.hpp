@@ -26,7 +26,7 @@ struct Studio {
     u32 localPedals[Tracks], manualPedals[Tracks];
     u8 bent,bendTrack;
     i16 bend;
-    bool help, running, recording;
+    bool help, running, recording, hasPosition;
     int residue[4];
     u32 now, toastEnd, confirmUntil;
     u8 confirmClear;
