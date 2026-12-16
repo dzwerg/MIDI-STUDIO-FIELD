@@ -20,20 +20,22 @@ struct InputVoices {
     // OMNI keeps identical notes from different source channels independent.
     Voice notes[16][128];
     u8 depth[16][128];
-    u16 pedals, bends;
+    u32 pedals, bends;
     void release(Output& out) {
         for (int c=0;c<16;++c) {
             for (int p=0;p<128;++p) {
                 out.off(notes[c][p]);
                 depth[c][p]=0;
             }
+        }
+        for (int c=0;c<Addresses;++c) {
             if (pedals&(1u<<c)) out.cc(c,64,0);
-            if (bends&(1u<<c)) out.send(0xe0|c,0,64);
+            if (bends&(1u<<c)) out.message(0xe0,c,0,64);
         }
         pedals=bends=0;
     }
     template<class T> void forward(Output& out,T& t,u8 src,u8 type,u8 a,u8 b) {
-        const u8 dest=t.channel;
+        const u8 dest=t.address();
         if (type==0x90) {
             if (t.mode==Mono) release(out);
             if (!depth[src][a]) out.on(notes[src][a],dest,int(a)+t.transpose,t.velocity?t.velocity:b);
@@ -57,7 +59,7 @@ struct InputVoices {
                 if (p<0 || p>127) return;
                 a=u8(p);
             }
-            out.send(type|dest,a,b);
+            out.message(type,dest,a,b);
         }
     }
 };

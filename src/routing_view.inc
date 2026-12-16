@@ -64,13 +64,15 @@
             knob(3,"LAST KEY",r.high+1);
         } else {
             midiLine(89,"IN",rt.last,rt.received,rt.lastAt);
-            midiLine(118,"OUT",s->out.last,s->out.sent,s->out.lastAt);
-            knob(0,"OUT PORT",0,s->out.field?"OS NOTES":"USB");
-            knob(1,"RX HOOK",0,s->inputAvailable?"ON":"OFF");
-            knob(2,"ECHO DROPS",int(rt.suppressed&0xfffff));
+            const Port& port=s->out.bus(t.address());
+            midiLine(118,"OUT",port.last,port.sent,port.lastAt);
+            knob(0,"SYSTEM",0,s->out.field?"OS NOTES":"USB");
+            knob(1,port.online?"BUS / ON":"BUS / OFF",0,t.bus?"B HOST2":s->out.field?"A OS":s->out.link==Host1?"A HOST1":"A DEVICE");
+            knob(2,"CLOCK + TRANS",0,s->song.sync==1?"A":s->song.sync==2?"B":"A + B");
             knob(3,"COUNTERS",0,"RESET");
         }
         label(10,157,rt.tab==Controllers?"LIFT/DROP  PAGE    CLICK A KNOB THEN SEND CC TO LEARN":
-              rt.tab==Monitor?"LIFT/DROP  PAGE    OS NOTES ONLY / NO CC, CLOCK OR BEND":
+              rt.tab==Monitor?(s->out.field?"OS NOTES ONLY / NO CC, CLOCK OR BEND":
+              b.start("LIFT/DROP PAGE  /  RX ").add(s->inputAvailable?"ON":"OFF").add("  /  ECHO CUT ").num(rt.suppressed&0xfffff).data):
               "LIFT/DROP  PAGE    T1-T4  TRACK    STOP  PANIC",Dim,1);
     }

@@ -26,18 +26,13 @@ bool fieldWrite(u8 status,u8 pitch,u8 velocity) {
     else return false;
     return true;
 }
-bool usbReady() { return word(0x8401bd68u) == 1 && word(0x84009cd8u) != 0; }
-bool usbWrite(const u32* packets, unsigned count) {
-    if (!usbReady() || !count || count > 128) return false;
-    const unsigned ring = 0x849a947cu;
-    const unsigned free = word(ring + 4) + 8192u - word(ring + 0x8014);
-    if (free > 8192 || count + 512 >= free) return false;
+static void submitUsb(unsigned index,const u32* packets,unsigned count) {
     typedef void (*Send)(int,const void*,unsigned);
-    reinterpret_cast<Send>(0x8d4e5cb8u)(0,packets,count*4);
-    return true;
+    reinterpret_cast<Send>(0x8d4e5cb8u)(index,packets,count*4);
 }
 } // namespace msf
 #endif
+#include "usb.hpp"
 extern "C" const Op1fCard op1f_card_midi_studio OP1F_NAMED("op1f_card_midi_studio");
 extern "C" void msf_frame(const Op1fFrame*) OP1F_NAMED("msf_frame");
 extern "C" int msf_input(const Op1fInput*) OP1F_NAMED("msf_input");

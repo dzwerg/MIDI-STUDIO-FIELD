@@ -11,6 +11,9 @@ static void reset() {
     test::usb = test::acceptOpen = test::stage = true;
     test::busy = test::field = false;
     test::native.clear();
+    test::host=test::stalled=0;
+    clear(test::put); clear(test::queued);
+    test::portA.clear(); test::portB.clear();
     test::sent.clear();
     test::labels.clear();
     test::show = test::close = 0;
@@ -155,7 +158,7 @@ static void failures() {
     assert(studio.out.tail!=studio.out.head); test::busy=false; step();
     assert(sent(packet(0x80,53,64)));
     key(39); step();
-    for(int i=0;i<500;++i) key(1,OP1F_TURN,9);
+    for(int i=0;i<Device::Capacity*2;++i) key(1,OP1F_TURN,9);
     key(39,OP1F_UP); step();
     assert(device.lost && !studio.keyDown[0] && studio.out.tail==studio.out.head);
     for (int i=0;i<5000;++i) studio.out.cc(0,1,1);
@@ -171,8 +174,9 @@ static void failures() {
 #include "playback.inc"
 #include "roll.inc"
 #include "projects.inc"
+#include "host.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
-    sourceTests(); transportTests(); rollTests(); projectTests();
+    sourceTests(); transportTests(); rollTests(); projectTests(); hostTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

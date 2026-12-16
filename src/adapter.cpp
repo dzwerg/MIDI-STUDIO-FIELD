@@ -9,7 +9,7 @@ static const Op1fCard* const card = &op1f_card_midi_studio;
 static Studio studio;
 static Display display;
 struct Device {
-    enum { Capacity=256 };
+    enum { Capacity=1024 };
     Event input[Capacity];
     volatile u32 read, write, lost;
     volatile u32 active, opening, closing, foreign, shift, mods, hideBlue, usedKnobs;
@@ -102,19 +102,16 @@ static void frame(const Op1fFrame& f) {
         device.pendingFrames = 0;
         if (!visible) discard();
     }
-    if (!visible && !device.visible && !device.closing && studio.out.head == studio.out.tail) {
+    if (!visible && !device.visible && !device.closing && !studio.out.queued()) {
         if (f.page == card) op1f_page_close(card);
         return;
     }
     studio.inputAvailable=rxInstalled();
-    const bool online = !f.disk && studio.out.ready();
-    if (!online && studio.out.online) {
-        studio.out.online = false;
+    if (studio.out.poll(!f.disk)) {
         studio.stop();
         discard();
         studio.toast("MIDI LOST");
     }
-    studio.out.online = online;
     if (!visible) {
         device.active = 0;
         if (device.visible || device.closing) {
@@ -125,8 +122,8 @@ static void frame(const Op1fFrame& f) {
             device.closeBy = f.ms + 1600;
         }
         if (f.page == card) op1f_page_close(card);
-        if (due(f.ms,device.closeBy) && studio.out.tail != studio.out.head) {
-            studio.out.fault = true;
+        if (due(f.ms,device.closeBy) && studio.out.queued()) {
+            studio.out.fault = studio.out.second.fault = true;
             studio.out.panic();
         }
         studio.out.flush();
@@ -141,7 +138,7 @@ static void frame(const Op1fFrame& f) {
     if (device.closing) { studio.out.flush(); return; }
     studio.out.now=now;
     studio.out.recover();
-    if (device.dropped != device.lost || studio.out.fault) {
+    if (device.dropped != device.lost || studio.out.failed()) {
         studio.stop();
         discard();
         studio.toast("OVERFLOW / PANIC");

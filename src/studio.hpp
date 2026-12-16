@@ -20,7 +20,7 @@ struct Studio {
     bool inputAvailable;
     Voice held[Tracks][Keys];
     u8 keyDown[Keys], active, page;
-    u16 sustain, bent;
+    u32 sustain, bent;
     i16 bend;
     bool help, running, recording;
     int residue[4];
@@ -29,7 +29,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); roll.init(); files.init(song); random=0xf17e8911u; }
+    void init() { song.init(); out.sync=song.sync; roll.init(); files.init(song); random=0xf17e8911u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     bool audible(unsigned index) const {
         const Track& t = song.tracks[index];
@@ -46,13 +46,13 @@ struct Studio {
         keyDown[k] = 0;
     }
     void releasePedal() {
-        for (int c=0; c<16; ++c) if (sustain & (1u<<c)) out.cc(c,64,0);
-        for (int i=0;i<Tracks;++i) if (sustain & (1u<<song.tracks[i].channel)) record(i,0xb0,64,0);
+        for (int c=0; c<Addresses; ++c) if (sustain & (1u<<c)) out.cc(c,64,0);
+        for (int i=0;i<Tracks;++i) if (sustain & (1u<<song.tracks[i].address())) record(i,0xb0,64,0);
         sustain = 0;
     }
     void centre() {
-        for (int c=0; c<16; ++c) if (bent & (1u<<c)) out.send(0xe0 | c,0,64);
-        for (int i=0;i<Tracks;++i) if (bent & (1u<<song.tracks[i].channel)) record(i,0xe0,0,64);
+        for (int c=0; c<Addresses; ++c) if (bent & (1u<<c)) out.message(0xe0,c,0,64);
+        for (int i=0;i<Tracks;++i) if (bent & (1u<<song.tracks[i].address())) record(i,0xe0,0,64);
         bent = 0;
         bend = 0;
     }
@@ -108,7 +108,7 @@ struct Studio {
             int velocity=t.velocity ? t.velocity : v;
             localNote[i][k]=base+1;
             record(i,0x90,base,velocity);
-            out.on(held[i][k],t.channel,pitch,velocity);
+            out.on(held[i][k],t.address(),pitch,velocity);
         }
     }
     void liveTurn(int enc, int delta, bool shift, unsigned mods) {
@@ -126,14 +126,14 @@ struct Studio {
         } else if ((mods & 1) && enc == 3) {
             bend = limit(bend + delta*256,-8192,8191);
             if (audible(active)) {
-                out.send(0xe0 | t.channel, (bend+8192)&127, (bend+8192)>>7);
+                out.message(0xe0,t.address(), (bend+8192)&127, (bend+8192)>>7);
                 record(active,0xe0,(bend+8192)&127,(bend+8192)>>7);
-                bent |= 1u << t.channel;
+                bent |= 1u << t.address();
             }
         } else {
             t.value[enc] = limit(t.value[enc] + delta,0,127);
             if (audible(active)) {
-                out.cc(t.channel,t.cc[enc],t.value[enc]);
+                out.cc(t.address(),t.cc[enc],t.value[enc]);
                 record(active,0xb0,t.cc[enc],t.value[enc]);
             }
         }
@@ -207,9 +207,9 @@ struct Studio {
         if (k==Mic) for (int i=0;i<Tracks;++i) {
             Track& dest=song.tracks[i];
             if (!audible(i) || !dest.route.local || (i!=active && !dest.route.layer)) continue;
-            if (!(sustain&(1u<<dest.channel))) out.cc(dest.channel,64,127);
+            if (!(sustain&(1u<<dest.address()))) out.cc(dest.address(),64,127);
             record(i,0xb0,64,127);
-            sustain|=1u<<dest.channel;
+            sustain|=1u<<dest.address();
         }
         if (page==Editor) { rollAction(k,e.shift); return; }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);

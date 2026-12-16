@@ -1,7 +1,7 @@
     void updateProtection() {
         out.protect=false;
         for (unsigned i=0;i<Tracks;++i) if (song.tracks[i].route.thru) out.protect=true;
-        if (!out.protect) clear(out.echo);
+        if (!out.protect) { clear(out.echo); clear(out.second.echo); }
     }
     void routeInput(int v) {
         if (recording) { toast("FINISH REC FIRST"); return; }
@@ -28,11 +28,11 @@
         if (field && !fieldReady()) { toast("NO FIELD ROUTER"); return; }
         silence();
         out.flush();
-        if (out.tail!=out.head) { toast("WAIT FOR RELEASE"); return; }
-        u32 old=out.pending; out.pending=out.parked; out.parked=old;
+        if (out.queued()) { toast("WAIT FOR RELEASE"); return; }
+        out.online=out.second.online=false;
         out.field=field;
         song.port=field;
-        out.online=out.ready();
+        out.poll(true);
         out.recover();
         clear(out.echo);
         toast(field?"FIELD / NOTES ONLY":"USB / FULL MIDI");
@@ -45,7 +45,7 @@
         if (type<0x80 || type>=0xf0 || a>127 || b>127) return;
         if (type==0x90 && !b) type=0x80;
         if (type==0xc0 || type==0xd0) b=0;
-        if (out.protect && out.echo.take(packet(type|channel,a,b),now)) {
+        if (out.echoed(packet(type|channel,a,b),now)) {
             ++router.suppressed;
             return;
         }
@@ -98,7 +98,20 @@
             if (k==1) r.layer=d>0;
             if (k==2) r.low=limit(r.low+d,0,r.high);
             if (k==3) r.high=limit(r.high+d,r.low,Keys-1);
-        } else if (!k) routePort(d>0);
+        } else {
+            if (k==0) routePort(d>0);
+            if (k==1) {
+                router.thru[active].release(out);
+                players[active].end(out);
+                lanes[active].release(out);
+                t.bus=d>0;
+            }
+            if (k==2) {
+                if (running) { toast("STOP FIRST"); return; }
+                song.sync=limit(song.sync+d,1,3);
+                out.sync=song.sync;
+            }
+        }
     }
     void routeAction(int k) {
         if (k==Lift || k==Drop) {
@@ -123,6 +136,8 @@
             if (k==Click+1) track().route.layer^=1;
         } else {
             if (k==Click) routePort(!out.field);
-            if (k==Click+3) router.received=out.sent=router.suppressed=0;
+            if (k==Click+1) routeTurn(1,track().bus?-1:1);
+            if (k==Click+2) routeTurn(2,song.sync==3?-2:1);
+            if (k==Click+3) router.received=out.sent=out.second.sent=router.suppressed=0;
         }
     }

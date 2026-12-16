@@ -42,7 +42,7 @@ struct Display {
             int x = 8+i*117;
             unsigned fg = i == s->active ? Bg : color(i);
             box(x,30,113,28,i == s->active ? color(i) : Panel);
-            b.start("T").num(i+1).add(" C").num(t.channel+1,2);
+            b.start("T").num(i+1).add(t.bus?" B":s->out.link==Host1?" A":" C").num(t.channel+1,2);
             label(x+6,37,b.data,fg);
             label(x+83,46,sourceName(t.source),fg,1);
             if (t.arm) box(x+98,34,10,6,i == s->active ? Bg : Red);
@@ -64,7 +64,8 @@ struct Display {
         label(9,70,modes[t.mode],color(s->active));
         b.start("OCT ").num(t.octave).add("  TR ").num(t.transpose);
         label(79,70,b.data,White);
-        label(297,70,s->out.online ? (s->out.field ? "OS" : "USB") : "OFF",s->out.online ? Mint : Red);
+        const Port& port=s->out.bus(t.address());
+        label(297,70,port.online?(port.field?"OS":t.bus?"H2":port.link==Host1?"H1":"USB"):"OFF",port.online?Mint:Red);
         if (s->sustain) label(344,73,"SUS",Gold,1);
         b.start("V ").num(t.velocity);
         right(470,70,t.velocity ? b.data : "TOUCH",Gray);

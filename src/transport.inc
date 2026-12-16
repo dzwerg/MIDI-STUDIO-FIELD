@@ -72,12 +72,12 @@
         }
         clock.lastPulse=clock.stamp=now;
         running=true;
-        if (!external && song.transportOut) out.send(resume ? 0xfb : 0xfa);
+        if (!external && song.transportOut) out.realtime(resume ? 0xfb : 0xfa);
         playTo(clock.position);
     }
     void stop(bool external=false) {
         finishRecord();
-        if (running && !external && song.transportOut) out.send(0xfc);
+        if (running && !external && song.transportOut) out.realtime(0xfc);
         running = recording = false;
         silence();
     }
@@ -92,7 +92,7 @@
         if (ms-clock.stamp>500) { stop(); toast("TIMER GAP"); return; }
         const u32 end=clock.advance(ms,song.bpm);
         while (due(end,clock.clockAt)) {
-            if (song.clockOut) out.send(0xf8);
+            if (song.clockOut) out.realtime(0xf8);
             clock.clockAt+=Pulse;
         }
         playTo(end);
@@ -107,8 +107,8 @@
         }
     }
     void applyTransport(bool enabled) {
-        if (running && song.transportOut && !enabled) out.send(0xfc);
-        if (running && !song.transportOut && enabled) out.send(0xfb);
+        if (running && song.transportOut && !enabled) out.realtime(0xfc);
+        if (running && !song.transportOut && enabled) out.realtime(0xfb);
         song.transportOut=enabled;
     }
     void followClock() {

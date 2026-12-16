@@ -45,10 +45,10 @@
         label(9,97,"USB MIDI",Dim);
         label(9,125,"TEMPO",Dim);
         label(187,70,p.slave?"SLAVE":"INTERNAL");
-        label(187,97,s->out.field?"OS NOTES":!s->out.online?"OFFLINE":s->inputAvailable?"IN + OUT":"OUTPUT ONLY");
+        label(187,97,s->out.field?"OS NOTES":!s->out.online && !s->out.second.online?"OFFLINE":s->out.link==Host1?"USB HOST":s->inputAvailable?"IN + OUT":"OUTPUT ONLY");
         b.start().num(p.bpm).add(" BPM");
         label(187,125,b.data);
-        u8 tx=s->out.command;
+        u8 tx=s->song.sync==2?s->out.second.command:s->out.command;
         right(468,125,tx==0xfa?"TX START":tx==0xfb?"TX CONT":tx==0xfc?"TX STOP":"TX --",tx?Mint:Dim);
         label(9,154,"SHIFT + TURN  BPM   /   SHIFT + RED CLICK  TRANSPORT FOLLOWS CLOCK",Dim,1);
         knob(0,"CLOCK IN",0,p.slave?"ON":"OFF");

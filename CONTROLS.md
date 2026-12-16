@@ -23,7 +23,7 @@
 | Sprechblase | Hilfe öffnen und schließen. Loslassen klingender Töne bleibt aktiv. |
 | Stop | Panic für die von Studio benutzten Kanäle |
 
-**USB** kennzeichnet eine konfigurierte USB-Geräteverbindung. **OFF** bedeutet, dass kein unterstützter Empfänger verbunden ist. Ein Instrument mit USB-Host-Anschluss kann diese Rolle übernehmen. Eine reine USB-Gerätebuchse am Empfänger reicht dafür nicht.
+**USB** kennzeichnet eine konfigurierte USB-Geräteverbindung. **H1** und **H2** zeigen die beiden möglichen MIDI-Ausgänge im Host-Modus des Field. **OFF** kennzeichnet einen nicht bereiten Ausgang.
 
 Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nicht. Gerätelautstärke, Netzschalter und vorrangige Systemdialoge verbleiben beim Betriebssystem. Stop kann auch andere Stimmen desselben externen MIDI-Kanals beenden.
 
@@ -67,11 +67,11 @@ Lift und Drop wechseln die vier Ansichten. T1–T4 wählen die Spur. Die vier We
 | CHANNEL | Eingang 1–16, OMNI, OFF. Klick lernt den nächsten Kanal. | Ausgang 1–16 | Thru an/aus | Spurausgabe an/aus |
 | CC MAP | Regler wählen | Eingangs-CC oder OFF | Ziel-CC | Wert senden |
 | KEYS | Lokale Klaviatur | Layer auch bei anderer gewählter Spur | Erste Taste | Letzte Taste |
-| PORTS | USB oder OS NOTES | Empfangsfilter | Unterdrückte Echos | Klick löscht Zähler |
+| PORTS | USB oder OS NOTES | Spur auf A oder B | Clock und Transport nach A, B oder A+B | Klick löscht Zähler |
 
 **MIDI-Learn** · Auf CC MAP den gewünschten Encoder klicken und extern einen CC von 0 bis 119 senden. Dieser CC steuert jetzt die Zielnummer des Reglers. Erneut klicken bricht ab. Für einen Split T1 auf Tasten 1–12, T2 auf 13–24 setzen und beide Layer aktivieren. Thru ist zunächst aus. Rückwege am Instrument ausschalten. Der Echofilter kann identische Nachrichten innerhalb von 48 ms verwerfen.
 
-**USB** gibt Channel Voice, Clock und Transport über die USB-Geräteverbindung aus. **OS NOTES** ist ein experimenteller Notenausgang über die im OP-1 eingestellte MIDI-Route. Nur im Stop wechseln. Keine CC-, Bend- oder Clock-Ausgabe über OS NOTES. Die Anzeige OS bestätigt die Verfügbarkeit des Routers, keine physische Verbindung. Der Eingang verwendet in beiden Fällen den USB-Geräteparser.
+**USB** · A nutzt je nach Rolle den USB-Geräteanschluss oder den ersten aktiven Host-Ausgang (H1). B ist ausschließlich der zweite Host-Ausgang (H2). Das Field muss den entsprechenden Anschluss bereitstellen. Gleiche Kanäle auf A und B bleiben getrennt. Clock und Transport zunächst auf A. Portwahl, Sync-Ziel und Spurzuweisung werden gespeichert. **OS NOTES** ist ein experimenteller Notenausgang über die im OP-1 eingestellte MIDI-Route. Nur im Stop wechseln. Keine CC-, Bend- oder Clock-Ausgabe über OS NOTES. Die Anzeige OS bestätigt die Verfügbarkeit des Routers, keine physische Verbindung. Der USB-Eingang verarbeitet Kabel 0 unabhängig von der Quellkennung.
 
 ## Piano Roll · Taste 4
 

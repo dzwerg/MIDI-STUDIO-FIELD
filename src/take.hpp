@@ -99,14 +99,15 @@ struct Capture {
 };
 struct TakePlayer {
     Voice voices[128];
-    u16 held[128],pedals,bends;
+    u16 held[128];
+    u32 pedals,bends;
     unsigned next,base;
     void rewind() { next=base=0; }
     void end(Output& out) {
         for (int n=0;n<128;++n) { out.off(voices[n]); held[n]=0; }
-        for (int c=0;c<16;++c) {
+        for (int c=0;c<Addresses;++c) {
             if (pedals & (1u<<c)) out.cc(c,64,0);
-            if (bends & (1u<<c)) out.send(0xe0|c,0,64);
+            if (bends & (1u<<c)) out.message(0xe0,c,0,64);
         }
         pedals=bends=0;
     }
@@ -128,7 +129,7 @@ struct TakePlayer {
                 else bends|=1u<<channel;
             }
             if (e.type==0xa0) e.a=limit(int(e.a)+transpose,0,127);
-            out.send(e.type|channel,e.a,(e.type==0xc0 || e.type==0xd0)?0:e.b);
+            out.message(e.type,channel,e.a,(e.type==0xc0 || e.type==0xd0)?0:e.b);
         }
     }
     template<class T> void play(Output& out,T& t,bool audible,u32 position,Capture* capture) {
@@ -138,7 +139,7 @@ struct TakePlayer {
             const u32 elapsed=position-base;
             while (next<take.count && take.points[next].time<=elapsed) {
                 Point e=take.points[next++];
-                if (!e.fresh && audible) emit(out,e,t.channel,t.transpose,t.mode==Mono);
+                if (!e.fresh && audible) emit(out,e,t.address(),t.transpose,t.mode==Mono);
             }
             // An edited/imported take may finish with sustain down or bend set.
             if (!take.loop && !capture && next==take.count && elapsed>=take.duration && (pedals || bends))

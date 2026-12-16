@@ -5,15 +5,13 @@ namespace msf {
 // Called from the display thread. The target and the test harness supply these.
 bool fieldReady();
 bool fieldWrite(u8 status,u8 pitch,u8 velocity);
-bool usbReady();
-bool usbWrite(const u32* packets, unsigned count);
 
 inline u32 packet(u8 status, u8 d1 = 0, u8 d2 = 0) {
     const unsigned cin = status >= 0xf8 ? 15u : unsigned(status) >> 4;
     return cin | (u32(status) << 8) | (u32(d1 & 127) << 16) | (u32(d2 & 127) << 24);
 }
 struct Voice {
-    u8 pitch, dest;  // 0 is free, 1..16 are the channels recorded at attack
+    u8 pitch, dest;  // 0 is free, 1..32 store bus and channel at attack
 };
 // One credit per recently emitted matching packet. Never absorb clock or
 // transport. Hash collisions evict old credits, never match other messages.
@@ -41,17 +39,27 @@ struct Echo {
         return true;
     }
 };
-struct Output {
+struct Port {
     enum { Capacity = 4096 };
     u32 data[Capacity];
-    u32 head, tail, used, pending, parked, dropped;
+    u32 head, tail, used, pending, parked[4], draining, dropped;
+    Link link;
     u16 refs[16][128];
     bool fault, online, field, protect;
     u32 now, sent, last, lastAt;
     u8 command;
     Echo echo;
     u32 nativeOn[16][4];
-    bool ready() const { return field ? fieldReady() : usbReady(); }
+    bool ready() const { return field ? fieldReady() : usbReady(link); }
+    void bind(Link target,bool allowed) {
+        if (link!=target) {
+            parked[link]=pending;
+            pending=parked[target]; parked[target]=0;
+            link=target; command=0;
+            clear(echo);
+        }
+        online=allowed;
+    }
     void delivered(u32 word) {
         ++sent;
         last=word; lastAt=now;
@@ -92,7 +100,9 @@ struct Output {
     void panic() {
         if (!online || fault) {
             tail = head;
-            pending |= used;
+            pending |= used|draining;
+            if (command==0xfa || command==0xfb) pending|=1u<<16;
+            draining=0;
             clear(refs);
         } else {
             for (unsigned c=0; c<16; ++c) if (used & (1u<<c)) {
@@ -102,7 +112,8 @@ struct Output {
                 }
                 resetChannel(c);
             }
-            if (fault) { pending |= used; tail = head; }
+            draining|=used;
+            if (fault) { pending |= draining; draining=0; tail = head; }
         }
         used = 0;
         fault = false;
@@ -111,13 +122,14 @@ struct Output {
         if (!online || !pending) return;
         const u32 lost = pending;
         pending = 0;
+        if (lost & (1u<<16)) send(0xfc);
         for (unsigned c=0; c<16; ++c) if (lost & (1u<<c)) {
             if (!field) resetChannel(c);
             else for (unsigned p=0;p<128;++p)
                 if (nativeOn[c][p>>5] & (1u<<(p&31))) send(0x80|c,p,64);
         }
     }
-    void flush() {
+    void pump() {
         if (!online) return;
         if (field) {
             for (int i=0;i<256 && head!=tail;++i) {
@@ -135,10 +147,67 @@ struct Output {
         for (int i = 0; i < 16 && head != tail; ++i) {
             const unsigned at = tail & (Capacity-1);
             const unsigned count = minU(128,minU(head-tail, Capacity-at));
-            if (!usbWrite(data + at,count)) break;
+            if (!usbWrite(link,data + at,count)) break;
             for (unsigned j=0;j<count;++j) delivered(data[at+j]);
             tail += count;
         }
+    }
+    void flush() {
+        if (fault) return;
+        pump();
+        if (tail==head) draining=0;
+    }
+};
+// Address 0..15 targets the main endpoint, 16..31 the independent second
+// host ring. A voice always releases through the bus captured at attack.
+struct Output : Port {
+    Port second;
+    u8 sync;
+    Port& bus(unsigned addr) { return addr>=16?second:*static_cast<Port*>(this); }
+    bool queued() const { return head!=tail || second.head!=second.tail; }
+    bool failed() const { return fault || second.fault; }
+    bool poll(bool allowed) {
+        const Link next=field?OsNotes:primaryUsb();
+        bool mainReady=allowed && (field?fieldReady():usbReady(next));
+        bool extraReady=allowed && !field && usbReady(Host2);
+        bool lost=online && (next!=link || !mainReady);
+        bool lostExtra=second.online && !extraReady;
+        bool affected=(lost && (used || draining || head!=tail || (sync&1))) ||
+                      (lostExtra && (second.used || second.draining || second.head!=second.tail || (sync&2)));
+        if (lost) { online=false; Port::panic(); }
+        if (lostExtra) { second.online=false; second.panic(); }
+        if (!lost) bind(next,mainReady);
+        if (!lostExtra) second.bind(Host2,extraReady);
+        return affected;
+    }
+    void on(Voice& voice,unsigned addr,int pitch,int velocity) {
+        off(voice);
+        if (addr>=Addresses) return;
+        bus(addr).on(voice,addr&15,pitch,velocity);
+        if (voice.dest && addr>=16) voice.dest+=16;
+    }
+    void off(Voice& voice,u8 release=64) {
+        if (!voice.dest) return;
+        if (voice.dest>16) { voice.dest-=16; second.off(voice,release); }
+        else Port::off(voice,release);
+    }
+    void message(u8 type,unsigned addr,u8 a,u8 b) {
+        if (addr<Addresses) bus(addr).send(type|(addr&15),a,b);
+    }
+    void cc(unsigned addr,unsigned n,unsigned value) { message(0xb0,addr,n,value); }
+    void realtime(u8 status) {
+        if (sync&1) Port::send(status);
+        if (sync&2) second.send(status);
+    }
+    bool echoed(u32 word,u32 stamp) {
+        return protect && (echo.take(word,stamp) || second.echo.take(word,stamp));
+    }
+    void panic() { Port::panic(); second.panic(); }
+    void recover() { Port::recover(); second.recover(); }
+    void flush() {
+        second.now=now;
+        second.protect=protect;
+        Port::flush(); second.flush();
     }
 };
 } // namespace msf

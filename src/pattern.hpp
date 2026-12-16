@@ -107,7 +107,7 @@ struct Lane {
             out.off(playing[i].voice);
     }
     template<class T> void trigger(Output& out,const T& track,const Step& st,u32 at,u32 span,bool tied) {
-        if (st.ccOn) out.cc(track.channel,st.cc,st.value);
+        if (st.ccOn) out.cc(track.address(),st.cc,st.value);
         if (track.mode==Mono && st.count) {
             for (int n=0;n<128;++n) out.off(playing[n].voice);
         }
@@ -119,9 +119,9 @@ struct Lane {
             TimedVoice& v=playing[pitch];
             unsigned duration=tone.length ? tone.length : (span*gate)/100;
             if (st.repeat>1) duration=minU(duration,span);
-            if (!tied || !v.voice.dest || v.voice.dest!=track.channel+1) {
+            if (!tied || !v.voice.dest || v.voice.dest!=track.address()+1) {
                 out.off(v.voice);
-                out.on(v.voice,track.channel,pitch,tone.velocity);
+                out.on(v.voice,track.address(),pitch,tone.velocity);
             }
             v.until=at+(duration ? duration : 1);
             if (track.mode==Mono) break;

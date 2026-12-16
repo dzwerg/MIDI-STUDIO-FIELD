@@ -47,6 +47,8 @@ static void passUsb(unsigned,const void* p,int n) {
     if (n>0 && data) stock.insert(stock.end(),data,data+n/4);
 }
 static bool usb, busy, acceptOpen=true, stage=true;
+static unsigned host, stalled, put[3], queued[3];
+static std::vector<unsigned> portA,portB;
 static unsigned show, close, locked, drawing;
 static std::vector<unsigned> sent;
 static std::vector<std::string> labels;
@@ -64,12 +66,27 @@ bool fieldWrite(u8 status,u8 pitch,u8 velocity) {
     test::native.push_back((status<<16)|(pitch<<8)|velocity);
     return true;
 }
-bool usbReady() { return test::usb; }
-bool usbWrite(const u32* data,unsigned n) {
-    assert(!test::locked && n>0 && n<=128);
-    if (!test::usb || test::busy) return false;
-    test::sent.insert(test::sent.end(),data,data+n);
-    return true;
+static unsigned word(unsigned at) {
+    if (at==0x8401bd68u) return test::host?2:test::usb?1:0;
+    if (at==0x84009cd8u) return test::usb;
+    unsigned ring=at<0x849b1498u?0:at<0x849b94b4u?1:2;
+    unsigned offset=at-(0x849a947cu+ring*0x801cu);
+    if (offset==4) return test::put[ring]-test::queued[ring];
+    if (offset==12) return ring?0x8c09b1dc:0x8c091e40;
+    if (offset==0x8014) return test::put[ring];
+    if (offset==0x8018) return ring?(test::host>>(ring-1))&1:test::usb;
+    assert(false);
+    return 0;
+}
+static void submitUsb(unsigned index,const u32* data,unsigned n) {
+    assert(!test::locked && n>0 && n<=128 && index<2);
+    unsigned id=test::host ? 1+index : 0;
+    if (test::busy || (test::stalled&(1u<<id))) return;
+    if (id) assert(test::host & (1u<<index));
+    else assert(test::usb && !index);
+    auto& sink=id==2?test::portB:id?test::portA:test::sent;
+    sink.insert(sink.end(),data,data+n);
+    test::put[id]+=n;
 }
 }
 enum { OP1F_NO_FILE=-1, OP1F_TOO_LARGE=-2, OP1F_NOT_NOW=-3, OP1F_FAILED=-6 };

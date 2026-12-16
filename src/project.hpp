@@ -12,7 +12,8 @@ struct Track {
     TrackPatterns patterns;
     Take take;
     Route route;
-    u8 input, source;
+    u8 input, source, bus;
+    unsigned address() const { return channel+16u*bus; }
     u8 channel, mode, velocity, gate;
     i8 transpose, octave;
     u8 mute, solo, arm, enabled;
@@ -34,13 +35,13 @@ struct Project {
     Track tracks[Tracks];
     char name[13];
     u16 bpm;
-    u8 port;
+    u8 port,sync;
     u8 recMode,bars,quant;
     u8 clockOut,transportOut,slave,transportIn,transportAuto;
     void init() {
         static const char initial[]="UNTITLED    ";
         for (int i=0;i<13;++i) name[i]=initial[i];
-        port=0;
+        port=0; sync=1;
         bpm = 120;
         recMode=Overdub; bars=4; quant=0;
         clockOut=transportOut=slave=transportIn=0; transportAuto=1;

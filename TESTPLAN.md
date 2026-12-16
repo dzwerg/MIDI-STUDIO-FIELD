@@ -55,3 +55,7 @@ Akkord einspielen, einen Ton länger machen, Gruppe verschieben, in andere Spur 
 ## 0.5
 
 Zwei unterscheidbare Versionen desselben Slots speichern. Gerät regulär neu starten, LOAD und PREVIOUS vergleichen. Auf T1–4 die Quellen OFF, SEQ, REC, BOTH, unterschiedliche Pattern-Bänke, Takes, BPM und Learn-Ziele prüfen. Nur in einem Testslot mit Sicherung je eine Kopie kürzen, Rückfall prüfen. Keine Stromunterbrechung am Gerät. Schreibfehler und Speichergrenzen werden softwareseitig injiziert.
+
+## 0.6
+
+USB-Peripheriegerät mit dem Field als Host anschließen. H1 prüfen. Noten, CC, Druck, Bend, Program Change, Clock und Transport in beiden Richtungen nachweisen. Nur falls zwei Host-Ports bereitstehen, gleichen Kanal auf H1 und H2 getrennt anspielen. Keine Aussage über USB-Hubs ableiten. Bei Rollenwechsel dürfen offene Pakete nicht an das andere Ziel gehen.

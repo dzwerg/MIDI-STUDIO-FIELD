@@ -55,3 +55,10 @@
 
 - Projects auf Taste 8. 16 Slots, zwölfstellige Namen, zwei Generationen mit CRC-32, Rücklesen und Schutz gegen unbekannte Formate.
 - Alle vier Quellen, Tracks, Patterns, Takes und Einstellungen gespeichert. 2 MiB Arbeitsspeicher über die Base, weder Tape- noch Mixerzugriffe.
+
+## 2026-12-16 · 0.6.0-a1
+
+**feat: route USB MIDI across device and two host endpoints with independent queues**
+
+- USB-Geräterolle und Host-Rolle mit H1/H2. Auswahl je Spur, getrennte Puffer und gemeinsames Sync-Ziel A, B oder A+B. Quellkennung des USB-Empfangs bleibt beim Durchreichen erhalten.
+- MSFP v2 speichert Spur-Busse und Sync-Ziel. Projekte aus v1 bleiben lesbar.

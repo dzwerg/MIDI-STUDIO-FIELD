@@ -2,7 +2,7 @@
 #pragma once
 #include "project.hpp"
 namespace msf {
-enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=1 };
+enum { MaxFile=1024*1024, Slots=16, HeaderSize=24, Format=2 };
 inline u32 getLE(const u8* b) {
     return u32(b[0])|(u32(b[1])<<8)|(u32(b[2])<<16)|(u32(b[3])<<24);
 }
@@ -120,7 +120,7 @@ struct ProjectStream {
         for (int j=0;j<Banks && ok;++j) pattern(t.patterns.banks[j]);
         if (ok) take(t.take);
     }
-    void body(Project& p,const char* name) {
+    void body(Project& p,const char* name,unsigned version) {
         for (int i=0;i<12;++i) {
             char c=char(number(reading?0:u8(name[i]),1,32,126));
             if (reading) p.name[i]=c;
@@ -132,6 +132,10 @@ struct ProjectStream {
         if ((p.slave && p.clockOut) || (p.transportIn && p.transportOut) ||
             (p.transportAuto && (p.transportOut!=(p.clockOut && !p.transportIn)))) ok=false;
         for (int i=0;i<Tracks && ok;++i) track(p.tracks[i]);
+        if (version>=2) {
+            byte(p.sync,3,1);
+            for (int i=0;i<Tracks;++i) byte(p.tracks[i].bus,1);
+        }
     }
 };
 enum FileState { Missing, Valid, Damaged, Future, UnknownFile, IoError };
@@ -142,7 +146,7 @@ struct DiskWorkspace {
     u32 encode(Project& p,const char* name,unsigned slot,u32 generation) {
         stream.bytes=data; stream.at=HeaderSize; stream.end=MaxFile;
         stream.reading=false; stream.ok=true;
-        stream.body(p,name);
+        stream.body(p,name,Format);
         if (!stream.ok || slot>=Slots || !generation) return 0;
         data[0]='M';data[1]='S';data[2]='F';data[3]='P';
         putLE(data+4,Format|(HeaderSize<<16));
@@ -162,7 +166,7 @@ struct DiskWorkspace {
         staged.init();
         stream.bytes=data; stream.at=HeaderSize; stream.end=bytes;
         stream.reading=true; stream.ok=true;
-        stream.body(staged,staged.name);
+        stream.body(staged,staged.name,version);
         return stream.ok && stream.at==bytes ? Valid : Damaged;
     }
 };
