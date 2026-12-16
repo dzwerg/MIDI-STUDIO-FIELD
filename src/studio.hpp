@@ -78,9 +78,13 @@ struct Studio {
         bent=0;
         bend=0;
     }
+    void releasePlayback(int i,u8 sources) {
+        if (sources&PatternOnly) { out.origin(PatternOnly,i); lanes[i].release(out); }
+        if (sources&TakeOnly) { out.origin(TakeOnly,i); players[i].end(out); }
+        out.origin(NoSource);
+    }
     void silenceTrack(int i) {
-        lanes[i].release(out);
-        players[i].end(out);
+        releasePlayback(i,Together);
         router.thru[i].release(out);
         resetGenerators(i);
         releaseControls(i);
@@ -95,7 +99,10 @@ struct Studio {
     }
     void updateAudible(u32 before) {
         const u32 lost=before & ~audibleMask();
-        for (int i=0;i<Tracks;++i) if (lost & (1u<<i)) silenceTrack(i);
+        for (int i=0;i<Tracks;++i) if (lost & (1u<<i)) {
+            silenceTrack(i);
+            out.cancel(Together,i);
+        }
     }
     void silence(bool panic=true) {
         for (int i=0;i<Tracks;++i) silenceTrack(i);

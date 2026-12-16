@@ -23,8 +23,11 @@
     }
     void chooseSource(int i,int next) {
         Track& t=song.tracks[i];
-        if ((t.source&PatternOnly) && !(next&PatternOnly)) lanes[i].release(out);
-        if ((t.source&TakeOnly) && !(next&TakeOnly)) players[i].end(out);
+        const u8 removed=t.source&~next;
+        if (removed) {
+            releasePlayback(i,removed);
+            out.cancel(removed,i);
+        }
         t.source=next;
         Text title;
         toast(title.start("T").num(i+1).add(" / ").add(sourceName(next)).data);
@@ -69,21 +72,19 @@
         if (recording && which==TakeOnly) keepPlayback=true;
         const bool on=(song.engines & which)!=0;
         if (!on) {
-            for (int i=0;i<Tracks;++i) {
-                if (which==PatternOnly) lanes[i].release(out);
-                else players[i].end(out);
-            }
+            for (int i=0;i<Tracks;++i) releasePlayback(i,which);
             out.cancel(which);
         }
         toast(which==PatternOnly ? (on?"SEQ ON":"SEQ OFF") : (on?"TAKES ON":"TAKES OFF"));
     }
     void playTo(u32 position) {
         const u32 mask=audibleMask();
-        out.origin(PatternOnly);
-        for (int i=0;i<Tracks;++i)
-            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&PatternOnly),position,random);
-        out.origin(TakeOnly);
         for (int i=0;i<Tracks;++i) {
+            out.origin(PatternOnly,i);
+            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&PatternOnly),position,random);
+        }
+        for (int i=0;i<Tracks;++i) {
+            out.origin(TakeOnly,i);
             Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
             players[i].play(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&TakeOnly),positionOf(clock),rec);
         }
@@ -120,7 +121,7 @@
         running = recording = chords.learning = false;
         preview.rewind(now);
         silence(panic);
-        out.cancel(Together);
+        out.cancel(Together,-1,true);
     }
     void tickTo(u32 ms,bool frame=false) {
         if (int(ms-now)<0 || (!frame && ms==now)) return;
@@ -181,9 +182,9 @@
     void clockOption(unsigned k,bool enabled) {
         if (k==0) {
             if (enabled==bool(song.slave)) return;
-            if (running) stop();
-            preview.rewind(now);
-            for (int i=0;i<Tracks;++i) { finishPulse(i); performance[i].started=false; }
+            // Keep musical phase and held voices when switching the pulse
+            // source. The existing external-clock watchdog still applies.
+            clock.stamp=clock.lastPulse=preview.stamp=preview.lastPulse=now;
             song.slave=enabled;
             if (enabled) song.clockOut=0;
         }

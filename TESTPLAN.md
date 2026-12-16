@@ -139,3 +139,9 @@ Im Editor ein ganzes Akkordereignis markieren, transponieren, ausschneiden, eins
 Lokale Host-Suite, protectionTests und SMF-Tests mit Mido bestanden. Actions für bb4f71f erfolgreich.
 
 Nur mit gesicherten Testdaten arbeiten. Leeren Slot einmal speichern. Einen Regler ändern, LOAD wählen, Warnung mit Drum abbrechen und Stern kontrollieren. DELETE und IMPORT ebenfalls abbrechen. Bei einem beschädigten Testslot RECOVER und anschließend COPY in einen freien Slot testen.
+
+## 0.10.0-a6 · D4 · USB-Stau und Clock-Wechsel
+
+Host-Suite und Mido bestanden. Neuer Test playbackBackpressure reproduzierte zuerst ein verwaistes CC64=0. Nach Korrektur sind auch gemeinsam belegte Tonhöhen, einzelne Spuren, Bend-Rückstellung, STOP und Clock-Wechsel grün. [Actions für 13ffd98](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49846394342) bestanden.
+
+Gerät offen. Bei gehaltenen Live- und Take-Noten SEQ abschalten. Bereits gesendete Pedalwerte freigeben, gemeinsam gehaltene Noten bis zur letzten Freigabe weiterklingen lassen. Während PLAY zwischen interner und einer anliegenden externen Clock wechseln. Ein Ausfall externer Pulse muss weiterhin den Watchdog auslösen.

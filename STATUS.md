@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.10.0-a5 · experimentell
+Aktuelle Version: 0.10.0-a6 · experimentell
 
-Aktuelle Entwicklungsphase: D3 · Projekte und Bestätigungen
+Aktuelle Entwicklungsphase: D4 · USB-Stau und Clock-Wechsel
 
-Letzter dokumentierter Commit: feat: warn before losing edits and streamline safe saves and recovery (auf bb4f71f)
+Letzter dokumentierter Commit: fix: retire queued playback by track and preserve independent clock and releases (auf 13ffd98)
 
-Letzter erfolgreicher Build: 0.10.0-a5 · BF707 Pack 12 zweimal bytegleich · 188404 Byte · SHA-256 e83a7b1adf74ecce450123b09fced0651a3101a3dc37eb68b605f13cf0fe0c18
+Letzter erfolgreicher Build: 0.10.0-a6 · BF707 Pack 12 zweimal bytegleich · 189480 Byte · SHA-256 aed1371ca6f72b914836126bca52827f715b268864480d18a96ceed82a6dca59
 
-Letzter automatisierter Test: Lokale Host-Suite, protectionTests und SMF-Tests mit Mido bestanden. Actions für bb4f71f erfolgreich. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+Letzter automatisierter Test: Host-Suite und Mido bestanden. Neuer Test playbackBackpressure reproduzierte zuerst ein verwaistes CC64=0. Nach Korrektur sind auch gemeinsam belegte Tonhöhen, einzelne Spuren, Bend-Rückstellung, STOP und Clock-Wechsel grün. [Actions für 13ffd98](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49846394342) bestanden. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Freie Ziele und neue Exporte benötigen nur einen Klick. Vor Überschreiben, Löschen oder dem Verlust ungesicherter Änderungen nennt das Display die Aktion und das Ziel. RECOVER lädt die intakte Generation abseits des beschädigten Slots. Pattern und Akkordformen erhalten einen Ersetzungsschutz.
+Bei einer blockierten Verbindung verwirft das Abschalten jetzt auch pro Spur vorgemerkte Pattern- und Take-Ereignisse. Maßgeblich für die Freigabe von Sustain und Pitch Bend sind bereits übermittelte Werte. STOP entfernt ungesendete Anschläge. Der Wechsel zwischen interner und externer Clock erhält Transportposition und aktive Stimmen.
 
 ## Fertiggestellte Funktionen
 
@@ -32,7 +32,7 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.10.0-a5 liegt keine Geräteabnahme vor.
+Für 0.10.0-a6 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Abgleich der Bedienung und aller §21-Fälle vor Phase E. Dokumentation vereinheitlichen und Phase F samt experimentellem Paket abschließen.
+Letzter Bedienabgleich mit Layout- und Navigationsprüfungen, danach Anleitung und Abnahmepaket.

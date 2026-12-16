@@ -153,3 +153,7 @@ Bei gestopptem Transport mit Lift oder Drop zwischen Projekten und MIDI-Dateien 
 | MIX | Loop-Wiedergabe mit den gewählten Quellen, Enable, Solo und Mute |
 
 Vor ALL speichern. Nach Import das Ergebnis mit SAVE sichern. Für den Export wählt Grau SMF 0 (gemeinsame Spur) oder 1 (Tempo und vier Einzelspuren). Rot wählt bei PATTERN und MIX 1–128 Takte. Export berücksichtigt die Transposition, schreibt eine neue Datei ab `studio001.mid` und liest sie zur Kontrolle zurück. Bei ENDS REPAIRED wurden offene Noten oder Pedale geschlossen.
+
+### Clock und USB bei laufendem Spiel
+
+Ein Wechsel der Clock-Quelle behält die Transportposition. Vor CLOCK IN eine externe Clock bereitstellen. Bei ausbleibenden Impulsen stoppt die Wiedergabe nach rund 750 ms. STOP verwirft auch noch nicht übertragene Anschläge. Shift + STOP setzt zusätzlich die benutzten Kanäle zurück.

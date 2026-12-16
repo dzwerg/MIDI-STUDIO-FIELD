@@ -50,6 +50,18 @@ struct Port {
     bool fault, online, field, protect;
     u32 now, sent, last, lastAt;
     u8 command;
+    // What the driver has accepted, distinct from the pending controller state.
+    u32 sustainSent, bendSent;
+    static void rememberControls(u32 word,u32& sustain,u32& bend) {
+        const unsigned type=(word>>12)&15,bit=1u<<((word>>8)&15);
+        if (type==11 && u8(word>>16)==64) {
+            if ((word>>24)>=64) sustain|=bit;
+            else sustain&=~bit;
+        } else if (type==14) {
+            if ((word>>16)==0x4000) bend&=~bit;
+            else bend|=bit;
+        }
+    }
     Echo echo;
     u32 nativeOn[16][4];
     bool ready() const { return field ? fieldReady() : usbReady(link); }
@@ -57,7 +69,7 @@ struct Port {
         if (link!=target) {
             parked[link]=pending;
             pending=parked[target]; parked[target]=0;
-            link=target; command=0;
+            link=target; command=0; sustainSent=bendSent=0;
             clear(echo);
         }
         online=allowed;
@@ -65,6 +77,7 @@ struct Port {
     void delivered(u32 word) {
         ++sent;
         last=word; lastAt=now;
+        rememberControls(word,sustainSent,bendSent);
         u8 s=word>>8;
         if (s==0xfa || s==0xfb || s==0xfc) command=s;
         if (protect && u8(word>>8)<0xf0) echo.remember(word,now);
@@ -93,7 +106,10 @@ struct Port {
         if (!count && !send(u8(0x90 | ch),pitch,limit(velocity,1,127))) return;
         if (count < 65535) { ++count; v.dest = ch+1; v.pitch = u8(pitch); }
     }
-    void cancelQueued(u8 mask) {
+    void cancelQueued(u8 mask,bool stopping) {
+        // A producer is either a single bit or zero (live). These two tags
+        // are used only inside the queue, never in the driver data.
+        enum { Shared=255, Discard=254 };
         if (head==tail) return;
         // A pitch has at most one MIDI attack between two releases. Keep
         // the latest pending attack if another owner still needs it.
@@ -106,25 +122,32 @@ struct Port {
             u32& bits=closed[ch][p>>5];
             const u32 bit=1u<<(p&31);
             if (type==8) bits|=bit;
-            if (!(owner[i]&mask)) continue;
-            if (type==9) {
-                if ((bits&bit) || !refs[ch][p]) owner[i]=255;
-            } else if (type==11 && !(p==64 && (word>>24)<64)) data[i]=0;
-            else if (type==10 || type==12 || type==13 || type==14) data[i]=0;
+            if (type==9 && (stopping || (owner[i]&mask))) {
+                // A shared attack must be reconsidered if its remaining
+                // owner also stops while the endpoint is still blocked.
+                owner[i]=(bits&bit) || !refs[ch][p] ? Discard : Shared;
+            }
         }
         // Remove the matching off of each unsent attack. Never remove the
         // release of a note already submitted to the driver.
         clear(closed);
-        u32 keep=tail;
+        u32 keep=tail, sustain=sustainSent, bend=bendSent;
         for (u32 at=tail;at!=head;++at) {
             unsigned i=at&(Capacity-1);
             const u32 word=data[i];
             unsigned type=(word>>12)&15,ch=(word>>8)&15,p=(word>>16)&127;
             u32& bits=closed[ch][p>>5];
             const u32 bit=1u<<(p&31);
-            if (type==9 && owner[i]==255) { bits|=bit; continue; }
-            if (!word) continue;
+            if (type==9 && owner[i]==Discard) { bits|=bit; continue; }
             if (type==8 && (bits&bit)) { bits&=~bit; continue; }
+            if ((owner[i]&mask) && type>=10 && type<=14) {
+                // Drop pending automation, retaining only resets that are
+                // actually owed to an already submitted press or bend.
+                const bool lift=type==11 && p==64 && (word>>24)<64 && (sustain&(1u<<ch));
+                const bool centre=type==14 && (word>>16)==0x4000 && (bend&(1u<<ch));
+                if (!lift && !centre) continue;
+            }
+            rememberControls(word,sustain,bend);
             unsigned j=keep++&(Capacity-1);
             data[j]=word; owner[j]=owner[i];
         }
@@ -208,8 +231,14 @@ struct Port {
 // host ring. A voice always releases through the bus captured at attack.
 struct Output : Port {
     Port second;
-    void origin(u8 value) { producer=second.producer=value; }
-    void cancel(u8 mask) { cancelQueued(mask); second.cancelQueued(mask); }
+    // Two playback bits per track. Live input, realtime and emergency
+    // messages have no playback owner and survive individual gate changes.
+    void origin(u8 value,int track=0) { producer=second.producer=value<<(2*track); }
+    void cancel(u8 sources,int track=-1,bool stopping=false) {
+        const u8 mask=track<0 ? sources*0x55 : sources<<(2*track);
+        cancelQueued(mask,stopping);
+        second.cancelQueued(mask,stopping);
+    }
     // Each pedal source owns a bit per destination. A shared channel only
     // receives pedal-up once the last live, thru, pattern or take owner lifts.
     u8 pedalOwners[Addresses];

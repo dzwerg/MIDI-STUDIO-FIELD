@@ -117,7 +117,74 @@ static void engineFiles() {
     w.data[4]=4; putLE(w.data+8,n); putLE(w.data+20,checksum(w.data,n));
     assert(w.decode(n,0)==Valid && w.staged.engines==Together && w.staged.manualArm);
 }
+static void playbackBackpressure() {
+    // An unsent pedal press must not leave an orphan CC64=0 on the wire.
+    start(); test::busy=true;
+    Step& s=studio.step();
+    s.ccOn=1; s.cc=64; s.value=127;
+    tap(Seq); tap(Play); step(0); tap(Seq); step(0);
+    test::busy=false; step(0);
+    assert(test::sent.empty() && !studio.out.pedalOwners[0]);
+
+    // The same switch after delivery owes exactly one pedal-up.
+    start();
+    studio.step().ccOn=1; studio.step().cc=64; studio.step().value=127;
+    tap(Seq); tap(Play); step(0); test::busy=true;
+    tap(Seq); step(0); test::busy=false; step(0);
+    assert(test::sent.size()==2 && nSent(packet(0xb0,64,0))==1);
+
+    // Per-track gates must not discard the other track's pending attack or CC.
+    start(); test::busy=true;
+    for (unsigned i=0;i<2;++i) {
+        Step& st=studio.song.tracks[i].patterns.current().steps[0];
+        st.put(64,101); st.ccOn=1; st.cc=72; st.value=87;
+    }
+    tap(Seq); tap(Play); step(0);
+    studio.chooseSource(0,TakeOnly);
+    test::busy=false; step(0);
+    assert(test::sent.size()==2 && sent(packet(0x91,64,101)) && sent(packet(0xb1,72,87)));
+    tap(Stop); step(0);
+    assert(test::sent.size()==3 && sent(packet(0x81,64,64)));
+
+    // Two pending owners of the same pitch, turned off one after the other.
+    start(); test::busy=true; studio.step().put(60,90);
+    Take& a=studio.track().take;
+    a.insert(Point{0,0x90,60,95,0}); a.insert(Point{Beat,0x80,60,64,0}); a.duration=Beat;
+    tap(Seq); tap(Tape); tap(Play); step(0);
+    tap(Seq); step(0); tap(Tape); step(0);
+    test::busy=false; step(0);
+    assert(test::sent.empty() && !studio.out.refs[0][60]);
+
+    // A bend return already owed to the device survives cancelling the take.
+    start();
+    Take& b=studio.track().take;
+    b.insert(Point{0,0xe0,0,85,0}); b.insert(Point{Beat/2,0xe0,0,64,0}); b.duration=Beat;
+    tap(Tape); tap(Play); step(0);
+    test::busy=true; step(260); tap(Tape); step(0); test::busy=false; step(0);
+    assert(test::sent.size()==2 && sent(packet(0xe0,0,64)));
+
+    // STOP also retires any unsent key attacks, without the Panic CC batch.
+    start(); test::busy=true; key(39); step(0); tap(Stop); step(0);
+    test::busy=false; step(0);
+    assert(test::sent.empty() && !studio.out.refs[0][53]);
+}
+static void switchClockWhilePlaying() {
+    start();
+    studio.step().put(60,96,960);
+    tap(Seq); tap(Play); key(39); step(25);
+    test::sent.clear();
+    const u32 before=studio.clock.position;
+    studio.clockOption(0,true);
+    inject(0xf8); step(0);
+    assert(studio.running && studio.clock.position==before+Pulse);
+    assert(studio.out.refs[0][53] && studio.out.refs[0][60]);
+    studio.clockOption(0,false); step(30);
+    assert(studio.running && studio.clock.position>before+Pulse && test::sent.empty());
+    key(39,OP1F_UP); tap(Stop); step(0);
+    assert(test::sent.size()==2);
+}
 static void engineTests() {
+    playbackBackpressure(); switchClockWhilePlaying();
     controllerDefault(); globalSwitch(); pendingSteps(); independentArp(); engineFiles();
     std::puts("PASS engines: controller start, Seq/Tape, shared notes, queues, clock, panic, MSFP 4/5/6");
 }
