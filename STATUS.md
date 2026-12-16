@@ -1,46 +1,46 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.4.0-a1 · experimentell
+Aktuelle Version: 0.5.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 4 · Piano Roll
+Aktuelle Entwicklungsphase: 5 · Projektverwaltung
 
-Letzter dokumentierter Commit: feat: edit recorded notes and automation with a native piano roll and take history (auf 294eca8)
+Letzter dokumentierter Commit: feat: persist complete four-track projects with versioned A/B recovery and verified saves (auf 277af3e)
 
-Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 6 · 90740 Byte · SHA-256 f9916911b08a4d30100713dbf655d8970a07e1582f7d55892e60cd298ff4e219
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 7 · 105112 Byte · SHA-256 07f3dbfedf0a0162cf0f63460725dc8408e66565bf09102be91c30d083c87510
 
-Letzter automatisierter Test: ASan/UBSan für Akkorde, Notenpaare, Mehrfachauswahl, CC, Bend, Zwischenablage, Zoom, Undo/Redo und volle Takes bestanden.
+Letzter automatisierter Test: ASan/UBSan für alle 32 Patterns, 4 × 4096 Events, Quellen, Mappings, Neustart im Test, Schreibabbruch, CRC, Versionen und Slot-Wechsel bestanden.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Grafischer Take-Editor implementiert, kompiliert und am Host getestet. Die Bedienung auf dem Field ist noch zu bestätigen.
+16 Projektspeicher mit Vorgängerversion implementiert und für den BF707 gebaut. Tests mit kontrolliertem Dateisystem. Kein physischer Speichertest.
 
 ## Fertiggestellte Funktionen
 
-Vier Spuren mit Quellenwahl, Live, Sequencer, Recorder, Routing und Piano Roll. Zeit, Länge, Velocity, Tonhöhe und Controller einzeln oder gruppenweise ändern. Getrennte Historien für Takes und Patterns.
+Live, Sequencer, Recorder, Editor, MIDI-Routing und Projekte. OFF/SEQ/REC/BOTH, Mappings, Tempo und Transportoptionen im Projektformat. Neu, Laden, Speichern, Benennen, Kopieren, Löschen und Rückgriff auf vorherige Generation.
 
 ## Teilweise implementierte Funktionen
 
-Quellenwahl im internen Projekt. Persistenz folgt in 0.5. USB-Geräterolle mit Channel Voice und Realtime. OS-Ausgang nur Noten, Host und BLE offen.
+USB-Geräterolle mit Channel Voice und Realtime. OS-Ausgang nur Noten, Host und BLE offen. Weitere Projektfelder folgen mit Arp und Akkorden.
 
 ## Softwareseitig getestete Funktionen
 
-ASan/UBSan für Akkorde, Notenpaare, Mehrfachauswahl, CC, Bend, Zwischenablage, Zoom, Undo/Redo und volle Takes bestanden. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+ASan/UBSan für alle 32 Patterns, 4 × 4096 Events, Quellen, Mappings, Neustart im Test, Schreibabbruch, CRC, Versionen und Slot-Wechsel bestanden. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.4.0-a1 liegt keine Geräteabnahme vor.
+Für 0.5.0-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.5** Projektverwaltung einschließlich Wiedergabequellen und Controller-Mappings, Prüfsummen, Wiederherstellung. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.6** MIDI-Ein- und Ausgabe vertiefen, Host-Port, Thru, Learn und Rückkopplungen. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
-START/STOP am Empfänger von 0.3.0-a1 nicht beobachtet. Damals war Transport Out ab Werk aus. Die konkrete Hardwareursache ist offen.
+Transportbeobachtung #4 offen. Ein beschädigter Speicherplatz ohne gültige Generation wird gegen Überschreiben gesperrt.
 
 ## Technische Blockaden
 
@@ -48,8 +48,8 @@ Portverfügbarkeit, Stille am Gerät und Zeitmessung siehe [KNOWN_ISSUES.md](KNO
 
 ## Relevante Architekturentscheidungen
 
-Note-Off-Zuordnung je Tonhöhe in Eingangsreihenfolge. Stabile Sortierung ohne Rekursion, acht Take-Snapshots und separate Zwischenablage. Bearbeitung zwischen Aufnahmevorgängen, auch bei laufendem Transport.
+Zwei unabhängig geprüfte Dateien je Slot. Schreiben nur im Frame bei gestopptem Transport, nie im Disk-Modus. Kein Laden vor vollständiger Prüfung im separaten Arbeitsspeicher.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Versionierte Projektdateien mit zwei Generationen und Wiederherstellung im eigenen Pack-Ordner implementieren.
+Eigenständige MIDI-Routen erweitern, Mehrkanal- und Rückkopplungsfälle absichern und verfügbare Host-Übertragung prüfen.

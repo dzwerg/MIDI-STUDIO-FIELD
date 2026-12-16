@@ -170,8 +170,9 @@ static void failures() {
 #include "routing.inc"
 #include "playback.inc"
 #include "roll.inc"
+#include "projects.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
-    sourceTests(); transportTests(); rollTests();
+    sourceTests(); transportTests(); rollTests(); projectTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

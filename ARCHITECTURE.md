@@ -54,3 +54,9 @@ Pro Spur 4096 sortierte Ereignisse mit Zeit, Typ und zwei Datenbytes. Pro Millis
 ## MIDI-Routing ab 0.3.1
 
 Der USB-Geräteausgang überträgt alle sieben Channel-Voice-Typen und Echtzeitnachrichten. Optionaler OS-Notenweg nach der Schnittstelle des MIT-Packs MIDItracks v58. Getrennte Note-On/Off-Aufrufe mit Kanal 0–15, Tonhöhe und nativem Routingziel. Keine Synth-Aufrufe. Die OS-Einstellung bestimmt die erreichbaren Empfänger. Der Eingang bleibt am USB-Geräteparser. Thru verwaltet Quellkanäle, Originalziel und Pedale pro Spur. Identische zurückgesendete Nachrichten werden mit einem 48-ms-Fenster begrenzt.
+
+## Projekte ab 0.5
+
+`midistudio/msf01a.msf` bis `msf16b.msf`. MSFP v1, Little Endian. Header mit 24 Byte, Kennung, Version und Headergröße (je 16 Bit), Gesamtlänge, Generation, Slot ab 0 und CRC-32 über die Datei mit genulltem CRC-Feld. Nutzdaten in src/files.hpp. Keine Speicherabbilder. Nur belegte Steps erhalten Nutzdaten. Im 2-MiB-Arbeitsbereich der Base liegen Dateipuffer und Staging-Projekt.
+
+Vor dem Speichern beide Namen erneut prüfen. In die inaktive Generation schreiben, zurücklesen, Generation, Prüfsumme, Struktur und Werte prüfen. Die gültige Vorgängerversion bleibt erhalten. Bei DELETE zuerst die ältere Datei entfernen. Über das ABI sind pro Datei bis zu 1 MiB möglich.

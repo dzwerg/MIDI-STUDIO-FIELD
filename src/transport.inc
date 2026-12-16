@@ -2,6 +2,7 @@
     Pattern& pattern() { return track().patterns.current(); }
     Step& step() { return pattern().steps[edit.cursor]; }
     void enter(int target) {
+        if (target==Projects) files.open(song);
         if (target==Editor) {
             if (recording) { toast("FINISH REC FIRST"); return; }
             roll.open(track().take);

@@ -31,6 +31,7 @@
         if (out.tail!=out.head) { toast("WAIT FOR RELEASE"); return; }
         u32 old=out.pending; out.pending=out.parked; out.parked=old;
         out.field=field;
+        song.port=field;
         out.online=out.ready();
         out.recover();
         clear(out.echo);

@@ -157,6 +157,7 @@ static void frame(const Op1fFrame& f) {
     }
     studio.tickTo(now);
     studio.out.flush();
+    studio.projectView();
     display.draw(f.canvas,studio);
 }
 } // namespace msf

@@ -51,3 +51,7 @@ Ohne weitere Controller-Packs die Kanäle 1, 8 und 16 von einem eigenständigen 
 ## 0.4
 
 Akkord einspielen, einen Ton länger machen, Gruppe verschieben, in andere Spur kopieren und rückgängig machen. CC-Werte und Bend anpassen. Cursor und Zoom an den Grenzen prüfen. Währenddessen müssen andere Laufwerke weiterspielen. Die Host-Tests prüfen zusätzlich 4096 Events, den Loopschluss und die Note-Off-Paare.
+
+## 0.5
+
+Zwei unterscheidbare Versionen desselben Slots speichern. Gerät regulär neu starten, LOAD und PREVIOUS vergleichen. Auf T1–4 die Quellen OFF, SEQ, REC, BOTH, unterschiedliche Pattern-Bänke, Takes, BPM und Learn-Ziele prüfen. Nur in einem Testslot mit Sicherung je eine Kopie kürzen, Rückfall prüfen. Keine Stromunterbrechung am Gerät. Schreibfehler und Speichergrenzen werden softwareseitig injiziert.

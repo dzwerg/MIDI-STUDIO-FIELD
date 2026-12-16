@@ -1,50 +1,11 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "routing.hpp"
+#include "storage.hpp"
 #include "roll.hpp"
 namespace msf {
-enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
-enum Playback { NoSource=0, PatternOnly=1, TakeOnly=2, Together=3 };
-inline const char* sourceName(unsigned source) {
-    static const char* const names[]={"OFF","SEQ","REC","BOTH"};
-    return names[source&3];
-}
-struct Track {
-    TrackPatterns patterns;
-    Take take;
-    Route route;
-    u8 input, source;
-    u8 channel, mode, velocity, gate;
-    i8 transpose, octave;
-    u8 mute, solo, arm, enabled;
-    u8 cc[4], value[4];
-    void init(int id) {
-        clear(*this);
-        patterns.init();
-        route.init();
-        enabled = 1;
-        source = Together;
-        channel = input = id;
-        arm = id == 0;
-        gate = 80;
-        static const u8 defaults[] = {74,71,1,7};
-        for (int i=0; i<4; ++i) { cc[i] = defaults[i]; value[i] = i == 2 ? 0 : 64; }
-    }
-};
-struct Project {
-    Track tracks[Tracks];
-    u16 bpm;
-    u8 recMode,bars,quant;
-    u8 clockOut,transportOut,slave,transportIn,transportAuto;
-    void init() {
-        bpm = 120;
-        recMode=Overdub; bars=4; quant=0;
-        clockOut=transportOut=slave=transportIn=0; transportAuto=1;
-        for (int i=0; i<Tracks; ++i) tracks[i].init(i);
-    }
-};
 struct Studio {
     Project song;
+    FileDesk files;
     Output out;
     Clock clock;
     u32 random;
@@ -68,7 +29,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); roll.init(); random=0xf17e8911u; }
+    void init() { song.init(); roll.init(); files.init(song); random=0xf17e8911u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     bool audible(unsigned index) const {
         const Track& t = song.tracks[index];
@@ -107,6 +68,7 @@ struct Studio {
 #include "record.inc"
 #include "routing.inc"
 #include "roll_controls.inc"
+#include "projects.inc"
     void leave() {
         stop();
         clear(residue);
@@ -191,6 +153,7 @@ struct Studio {
             else if (page==Recorder) recTurn(k,d);
             else if (page==Routing) routeTurn(k,d);
             else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
+            else if (page==Projects) projectTurn(k,d);
             else if (page==Settings) {
                 if (e.shift) song.bpm=limit(song.bpm+d,30,300);
                 else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
@@ -207,6 +170,7 @@ struct Studio {
             return;
         }
         if (k!=Cut) confirmClear=0;
+        if (page==Projects && k!=Click+3 && (k<Press || k>=Press+4)) files.confirm=false;
         if (k == Help) { help = !help; return; }
         if (k == Stop) { stop(); toast("PANIC"); return; }
         if (help) return;
@@ -219,7 +183,8 @@ struct Studio {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
-        if ((sound>=0 && sound<=Editor) || sound==Routing) { enter(sound); return; }
+        if ((sound>=0 && sound<=Editor) || sound==Routing || sound==Projects) { enter(sound); return; }
+        if (page==Projects && k>=Click && k<Click+4) { projectAction(k); return; }
         if (e.shift && (k==Lift || k==Drop)) {
             if (page==Editor || page==Recorder) restoreRoll(k==Drop);
             else restore(k==Drop);

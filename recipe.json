@@ -1,6 +1,6 @@
 {
   "name": "MIDI STUDIO",
-  "version": 6,
+  "version": 7,
   "interface": 1,
   "build": "msf",
   "sources": ["src/adapter.cpp", "src/runtime.cpp", "src/rx.s", "card.s", "usb_table.s"],
@@ -13,7 +13,8 @@
     "folders": [{"name": "midistudio", "place": "midistudio", "shown": true}],
     "asks": [
       {"kind": "stage", "name": "silence", "point": "master_out", "cycles": 10000,
-       "listens": false, "process": "msf_block"}
+       "listens": false, "process": "msf_block"},
+      {"kind": "memory", "name": "files", "bytes": 2097152, "align": 32}
     ]
   },
   "works_with": [{"name": "RUN4 FIELD", "interface": 1, "needed": false}],

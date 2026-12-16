@@ -86,3 +86,19 @@ Nach dem Schließen der Aufnahme die Spur wählen. Gold zeigt den Cursor, Grün 
 | Shift + Klick | Alle markieren / lösen | CC-Ansicht | Quantisieren | Akkord markieren |
 
 Pfeile scrollen eine halbe Ansicht. Klaviertasten setzen einzelne Töne am Cursor. Mit Shift + Blau den Cursor verschieben, mit Rot einfügen. Lift kopiert, Schere löscht, Shift + Schere schneidet aus, Drop fügt ab Cursor ein. Shift + Lift / Drop steuern acht Rückgängig- und Wiederholen-Schritte für Takes, auch auf der Recorder-Seite. Die Pattern-Historie bleibt separat. Bei laufender Wiedergabe endet der gerade klingende Take der bearbeiteten Spur. Die nächsten Ereignisse folgen dem Transport.
+
+## Projects · Taste 8
+
+Transport stoppen. Blau wählt einen der 16 Speicherplätze, Ocker die Aktion, Grau eine Zeichenposition im Namen, Rot das Zeichen. Blau klicken übernimmt den Namen auf dem Speicherplatz, Ocker den Namen im Arbeitsspeicher. **Zweimal Rot klicken** bestätigt die angezeigte Aktion innerhalb von 2,5 Sekunden.
+
+| Aktion | Ergebnis |
+| --- | --- |
+| SAVE | Alle Spuren aus RAM unter dem angezeigten Namen im Slot speichern |
+| LOAD | Neueste gültige Kopie in den Arbeitsspeicher laden |
+| PREVIOUS | Vorherige Generation laden, sofern beide gültig sind |
+| NEW | Unbenanntes Projekt im RAM beginnen |
+| RENAME | Gespeichertes Projekt umbenennen. Ungespeicherte Noten bleiben im RAM. |
+| COPY | Aktuelles RAM-Projekt in einen freien Slot kopieren |
+| DELETE | Beide zugehörigen Dateien entfernen. Der RAM-Inhalt bleibt bestehen. |
+
+Vor LOAD, NEW und PREVIOUS ungespeicherte Änderungen sichern. Keine automatische Speicherung. SAVE VERIFIED erscheint nach erfolgreichem Rücklesen. RECOVERED bedeutet, dass eine der beiden Kopien defekt ist. Den Ordner `midistudio` komplett sichern. Beim Rückspielen beide Dateien unter ihren ursprünglichen Namen beibehalten.

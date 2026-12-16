@@ -6,6 +6,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <map>
 #include <cstdio>
 #define OP1F_NAMED(x)
 #define OP1F_COLOUR(r,g,b) ((((r)&248)<<8)|(((g)&252)<<3)|((b)>>3))
@@ -34,6 +35,11 @@ extern "C" const Op1fCard op1f_card_midi_studio = {7};
 namespace test {
 static Op1fFrame frame;
 static bool rx=true, field=false;
+alignas(32) static unsigned char memory[2097152];
+static bool memoryReady=true;
+static std::map<std::string,std::vector<unsigned char>> files;
+static int writeMode=0,readMode=0,removeMode=0;
+static unsigned reads,writes,removes;
 static std::vector<unsigned> native;
 static std::vector<unsigned> stock;
 static void passUsb(unsigned,const void* p,int n) {
@@ -65,6 +71,39 @@ bool usbWrite(const u32* data,unsigned n) {
     test::sent.insert(test::sent.end(),data,data+n);
     return true;
 }
+}
+enum { OP1F_NO_FILE=-1, OP1F_TOO_LARGE=-2, OP1F_NOT_NOW=-3, OP1F_FAILED=-6 };
+static void* op1f_memory(const Op1fCard* c,unsigned ask) {
+    assert(c==&op1f_card_midi_studio && ask==1);
+    return test::memoryReady ? static_cast<void*>(test::memory) : nullptr;
+}
+static void checkFile(const Op1fCard* c,unsigned folder,const char* name) {
+    assert(c==&op1f_card_midi_studio && folder==0 && !test::locked && test::drawing && !test::frame.disk);
+    assert(test::frame.page==c && name && *name && std::strlen(name)<40);
+    assert(!std::strchr(name,'/') && !std::strchr(name,'\\'));
+}
+static int op1f_read(const Op1fCard* c,unsigned f,const char* name,void* out,unsigned limit) {
+    checkFile(c,f,name); ++test::reads;
+    if (test::readMode) return test::readMode;
+    auto it=test::files.find(name);
+    if (it==test::files.end()) return OP1F_NO_FILE;
+    if (it->second.size()>limit) return OP1F_TOO_LARGE;
+    if (it->second.size()) std::memcpy(out,it->second.data(),it->second.size());
+    return int(it->second.size());
+}
+static int op1f_write(const Op1fCard* c,unsigned f,const char* name,const void* bytes,unsigned n) {
+    checkFile(c,f,name); ++test::writes;
+    assert(n<=1048576);
+    if (test::writeMode==1) return OP1F_FAILED;
+    const unsigned char* b=static_cast<const unsigned char*>(bytes);
+    test::files[name].assign(b,b+(test::writeMode==2 ? n/2:n));
+    if (test::writeMode==3 && n) test::files[name].back()^=1;
+    return int(n);
+}
+static int op1f_remove(const Op1fCard* c,unsigned f,const char* name) {
+    checkFile(c,f,name); ++test::removes;
+    if (test::removeMode) return OP1F_FAILED;
+    return test::files.erase(name)?0:OP1F_NO_FILE;
 }
 static int op1f_stage(const Op1fCard*,unsigned ask) { return !ask && test::stage; }
 static unsigned op1f_mask() { return test::locked++; }

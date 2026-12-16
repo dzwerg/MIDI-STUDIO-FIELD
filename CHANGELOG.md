@@ -48,3 +48,10 @@
 
 - Piano Roll mit CC-Ansicht, Zoom, Gruppenauswahl, Akkordbearbeitung, Quantisierung und spurübergreifender Zwischenablage.
 - Acht Rückgängig-Schritte für Takes einschließlich Aufnahme und Löschen. Pedal und Bend am Take-Ende freigeben.
+
+## 2026-12-16 · 0.5.0-a1
+
+**feat: persist complete four-track projects with versioned A/B recovery and verified saves**
+
+- Projects auf Taste 8. 16 Slots, zwölfstellige Namen, zwei Generationen mit CRC-32, Rücklesen und Schutz gegen unbekannte Formate.
+- Alle vier Quellen, Tracks, Patterns, Takes und Einstellungen gespeichert. 2 MiB Arbeitsspeicher über die Base, weder Tape- noch Mixerzugriffe.
