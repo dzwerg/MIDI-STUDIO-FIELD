@@ -28,7 +28,7 @@ Für einen freigegebenen Test nur die einzelne geprüfte Pack-Datei über die Pl
 
 ## Pack und lokale Prüfung
 
-Im Projektverzeichnis, bei benachbartem open-field-Checkout wie oben, auf Windows ausführen.
+Im Projektverzeichnis bei benachbartem open-field-Checkout wie oben auf Windows ausführen. Für einen unveränderten Stand mit erfolgreichem Actions-Lauf die vorhandene Prüfsumme und das Artefakt verwenden.
 
 ```sh
 python -I tools/build.py --twice
@@ -48,4 +48,4 @@ Mido erzeugt und liest austauschbare MIDI-Testdateien. Ohne `--midi-deps` läuft
 
 ## GitHub Actions
 
-Jeder Push einschließlich Tags sowie Pull Requests und manuelle Läufe starten [Build and verify MSF](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). Das öffentliche Repository nutzt nur die Standard-Runner Ubuntu 24.04 und Windows 2025. Der erste Job prüft Quellbaum und Tests mit ASan/UBSan. Danach baut Windows zweimal mit festgelegten Abhängigkeiten. Unter Artifacts enthält `msf-experimental-<Commit>` das geprüfte Pack unter build/, SHA256SUMS, Lizenztexte und Anleitung. Das Artefakt bleibt sieben Tage verfügbar. Stabile Veröffentlichungen werden nach Abnahme über GitHub Releases dauerhaft versioniert.
+Jeder Push einschließlich Tags sowie Pull Requests und manuelle Läufe starten [Build and verify MSF](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). Das öffentliche Repository nutzt nur die Standard-Runner Ubuntu 24.04 und Windows 2025. Der erste Job prüft Quellbaum und Tests mit ASan/UBSan. Danach baut Windows zweimal mit festgelegten Abhängigkeiten. Unter Artifacts enthält `msf-experimental-<Commit>` das geprüfte Pack unter build/, SHA256SUMS, Lizenztexte und Anleitung. Nach dem Entpacken im Verzeichnis build den SHA-256-Wert der Pack-Datei mit SHA256SUMS vergleichen. Das Artefakt bleibt sieben Tage verfügbar. Stabile Veröffentlichungen werden nach Abnahme über GitHub Releases dauerhaft versioniert.

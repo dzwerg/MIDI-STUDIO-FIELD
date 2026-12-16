@@ -76,3 +76,15 @@ MSFP v5 hängt zwei Bytes an den v4-Inhalt an. engines enthält Bit 0 für Patte
 ## 0.10 · Akkordanzeige
 
 MSFP v6 ergänzt nach dem v5-Inhalt 32 Referenztöne als einzelne Bytes, nach Spur und Form sortiert. Erlaubt sind 0 bis 127. Für v1 bis v5 gilt C4 als Referenz. Die hörbare Form bleibt relativ zur gespielten Taste.
+
+## 0.10 · Eingabe, Zustände und Freigabe
+
+Die Tasten 1–8 setzen die Ansicht. SEQ und Tape schalten getrennt die globalen Freigaben. Der Schnitt aus globaler Freigabe und Quellenmaske der Spur steuert Lane und TakePlayer. Mute, Solo und der Ausgangsschalter bestimmen zusätzlich die hörbaren Spuren. Der Transport führt beide Positionen weiter. Beim Abschalten eines Bereichs enden nur dessen Stimmen und ausstehende Wiederholungen. Die Clock kann währenddessen weiterlaufen.
+
+Die Queue jeder USB-Route enthält pro Wort ein Herkunftsbyte mit zwei möglichen Bits je Spur. Bei Rückstau scannt Port::cancelQueued höchstens 4096 Einträge zweimal. Der erste Durchgang markiert verfallene Note-Ons. Der zweite entfernt deren noch nicht nötige Enden und die verworfenen Automationswerte. Bereits an den Treiber übertragene Pedal- und Bend-Zustände bleiben für fällige Rückstellungen berücksichtigt. Bei gleicher Tonhöhe auf demselben Ziel teilen sich mehrere Stimmen einen Anschlag. Jede Stimme gibt ihre ursprüngliche Adresse frei.
+
+STOP schließt die Aufnahme, entfernt wartende Anschläge und beendet die Stimmen. Shift + STOP veranlasst zusätzlich die Kanalrückstellung. Sichtverlust, Verbindungsfehler und Überlauf haben weiterhin einen eigenen Sicherheitsweg. Ausgabepakete entstehen im Frame, der Audiopfad bleibt beim Stummschalten und der Zeitbasis.
+
+SavedState merkt sich Optionen und Bankwahl. Änderungen der Musikdaten setzen ein eigenes Flag. Die Anzeige benötigt weder Serialisierung noch einen Vergleich ganzer Takes. Ein Undo kann das Sternchen deshalb bis zum nächsten SAVE sichtbar lassen. COPY lässt den aktiven Speicherplatz und seinen Änderungszustand bestehen.
+
+Die Hosttests rufen die Kartenfunktionen mit nachgebildeten Geräte-Callbacks auf. Der Layouttest nutzt die 6 × 7-Zeichenzellen der Testumgebung. Nur das echte Gerät kann Lesbarkeit, Bediengefühl, Timing und interne Stille bestätigen.

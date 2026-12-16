@@ -168,3 +168,9 @@ Bei einer blockierten Verbindung verwirft das Abschalten jetzt auch pro Spur vor
 **fix: clarify controller state and isolate edit commands with display regression tests**
 
 LIVE zeigt CONTROLLER im passiven Grundzustand. Die Spurfelder berücksichtigen die globalen Schalter. Der Mixer zeigt die gespeicherte Freigabe. PLAY und REC funktionieren auch aus der Hilfe. Shift + Lift und Shift + Drop ändern nur im passenden Editor den Verlauf. Dialoge verdecken den Hintergrund vollständig.
+
+## 0.10.0-a7 · E · Anleitung und Schnellstart
+
+**docs: publish 0.10 quick start and complete German operating guide**
+
+README enthält den Schnellstart. CONTROLS beschreibt alle acht Bereiche, globale Schalter, Mixer, Clock, Hilfe, Sicherung und Wiederherstellung. Das Actions-Artefakt soll alle Markdown-Verweise auch offline enthalten.

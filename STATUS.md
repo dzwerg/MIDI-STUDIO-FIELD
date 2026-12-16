@@ -2,19 +2,19 @@
 
 Aktuelle Version: 0.10.0-a7 · experimentell
 
-Aktuelle Entwicklungsphase: D5 · Anzeige und Bedienkontext
+Aktuelle Entwicklungsphase: E · Anleitung und Schnellstart
 
-Letzter dokumentierter Commit: fix: clarify controller state and isolate edit commands with display regression tests (auf 456c271)
+Letzter dokumentierter Commit: docs: publish 0.10 quick start and complete German operating guide (auf 78eb708)
 
 Letzter erfolgreicher Build: 0.10.0-a7 · BF707 Pack 12 zweimal bytegleich · 190992 Byte · SHA-256 56e36c1cb7deccd0a3c090ed50bccd0baf8c6df930447e4ee8b6134f72e2776a
 
-Letzter automatisierter Test: Host-Suite und Mido bestanden. Neuer Layouttest reproduzierte eine Kollision von SUS mit OCT -4 TR -48. Nach Anpassung sind die geprüften Textfelder, vier Encoder je Ansicht und die Dialoge im Hostmodell frei von Überlappungen. [Actions für 456c271](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49848578000) bestanden. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+Letzter automatisierter Test: Kurzanleitung, acht Kapitel, Belegung Shift + STOP, lokale Markdown-Verweise und Tabellen geprüft. [Actions für 78eb708](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49849434242) mit Sanitizern und Doppelbuild bestanden. Keine lokale Neuausführung für reine Dokumentationsänderungen. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-LIVE zeigt CONTROLLER im passiven Grundzustand. Die Spurfelder berücksichtigen die globalen Schalter. Der Mixer zeigt die gespeicherte Freigabe. PLAY und REC funktionieren auch aus der Hilfe. Shift + Lift und Shift + Drop ändern nur im passenden Editor den Verlauf. Dialoge verdecken den Hintergrund vollständig.
+README enthält den Schnellstart. CONTROLS beschreibt alle acht Bereiche, globale Schalter, Mixer, Clock, Hilfe, Sicherung und Wiederherstellung. Das Actions-Artefakt soll alle Markdown-Verweise auch offline enthalten.
 
 ## Fertiggestellte Funktionen
 
@@ -26,7 +26,7 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 ## Softwareseitig getestete Funktionen
 
-0.9.0-a1 · ASan/UBSan und Mido bestanden. Im Host-Modell 64 Takte bei 300 BPM, vier Spuren mit je 16 Sequencer-Stimmen, Loop-Overdub, Bearbeitung und 6144 Clock-Pulsen. Alle 262208 Sequencer-Anschläge freigegeben, keine Queue-Verluste. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+0.10.0-a7 · Kompiliert und softwareseitig mit aktiven Assertions, ASan/UBSan und Mido geprüft. Enthalten sind unabhängige Wiedergabe, Controller-Start, STOP und Panic, Anzeige und Navigation, Projektschutz, MSFP v1–6, SMF sowie der Lasttest mit 64 Takten bei 300 BPM, vier Spuren zu je 16 Sequencer-Stimmen, Loop-Overdub und 6144 Clock-Pulsen.
 
 ## Auf Hardware getestete Funktionen
 
@@ -36,7 +36,7 @@ Für 0.10.0-a7 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. Bedienungsauftrag 0.10.0 gemäß [Übergabe](HANDOVER.md), danach Geräteabnahme.
+1. Experimentellen 0.10.0-Build verifizieren. Geräteabnahme siehe [TESTPLAN.md](TESTPLAN.md).
 
 ## Bekannte Fehler
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Phase E mit Schnellstart und vollständiger Bedienungsanleitung. Danach Phase F und die Geräteabnahme vorbereiten.
+Phase F. Die 15 Softwarekriterien und zwölf Bedienaufgaben zuordnen, 0.10.0 experimentell bauen, vergleichen, verpacken und den Abnahmestand dokumentieren.

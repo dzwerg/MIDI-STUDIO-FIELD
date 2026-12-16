@@ -57,10 +57,6 @@ jobs:
             build/SHA256SUMS
             LICENSE
             licenses/
-            README.md
-            CONTROLS.md
-            BUILD.md
-            TESTPLAN.md
-            KNOWN_ISSUES.md
+            *.md
           retention-days: 7
           if-no-files-found: error

@@ -16,3 +16,7 @@ Der Auftraggeber hat dzwerg/MIDI-STUDIO-FIELD ausdrücklich als **öffentliches 
 Den Hardwarebericht zu 0.3.0-a1 aus TESTPLAN.md bei neuen Ständen erhalten. Isolierte Recorder-Wiedergabe, vier parallele Spuren und Transportmeldungen bleiben bis zur jeweiligen Rückmeldung offen. Ideen in FUTURE.md sind getrennte Machbarkeitsstudien.
 
 Die einmalige Prüfung der Historie vor dem Sichtbarkeitswechsel ist abgeschlossen. Nur geänderte Inhalte und neue Artefakte anlassbezogen prüfen. Keine Wiederholung bestandener Prüfungen ohne technischen Grund. Dokumentation kurz halten und zusammengehörige Änderungen bündeln. Lizenzhinweise der verwendeten Komponenten erhalten. Diese Freigabe betrifft ausschließlich das eigene Projekt.
+
+## Bedienung ab 0.10.0
+
+Der UI-Auftrag am Ende von LASTENHEFT.md und die ergänzende Belegung des Auftraggebers gelten zusammen. STOP hält an, Shift + STOP löst Panic aus. Die Zahl 2 öffnet den Step-Editor. SEQ und Tape sind seitenunabhängige Freigaben. Bei Änderungen an diesen Wegen die zugehörigen Fälle in tests/engines.inc, tests/interface.inc und TESTPLAN.md berücksichtigen. Den Schnellstart in README.md und die vollständige Anleitung in CONTROLS.md gemeinsam pflegen.

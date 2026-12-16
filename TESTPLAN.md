@@ -151,3 +151,9 @@ Gerät offen. Bei gehaltenen Live- und Take-Noten SEQ abschalten. Bereits gesend
 Host-Suite und Mido bestanden. Neuer Layouttest reproduzierte eine Kollision von SUS mit OCT -4 TR -48. Nach Anpassung sind die geprüften Textfelder, vier Encoder je Ansicht und die Dialoge im Hostmodell frei von Überlappungen. [Actions für 456c271](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49848578000) bestanden.
 
 Hardware offen. Legenden und Lesbarkeit auf dem echten Display beurteilen. Alle acht Bereiche bei laufenden Takes und abgeschaltetem SEQ besuchen. STOP mit geöffneter Hilfe prüfen. Bei Shift + STOP auf PANIC achten.
+
+## 0.10.0-a7 · E · Anleitung und Schnellstart
+
+Kurzanleitung, acht Kapitel, Belegung Shift + STOP, lokale Markdown-Verweise und Tabellen geprüft. [Actions für 78eb708](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49849434242) mit Sanitizern und Doppelbuild bestanden. Keine lokale Neuausführung für reine Dokumentationsänderungen.
+
+Anleitung mit den angezeigten Drehfunktionen und Shortcuts abgeglichen. Der Bedienversuch ohne Anleitung bleibt am Gerät offen. Die letzte Version mit einer tatsächlichen Rückmeldung ist 0.3.0-a1.
