@@ -4,6 +4,7 @@
     void enter(int target) {
         help=false;
         page=target;
+        router.learn=0;
         edit.holding=false;
         clear(residue);
         edit.cursor=limit(edit.cursor,0,pattern().length-1);

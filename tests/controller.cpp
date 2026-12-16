@@ -9,7 +9,8 @@ static void reset() {
     clear(device);
     clear(test::frame);
     test::usb = test::acceptOpen = test::stage = true;
-    test::busy = false;
+    test::busy = test::field = false;
+    test::native.clear();
     test::sent.clear();
     test::labels.clear();
     test::show = test::close = 0;
@@ -166,7 +167,8 @@ static void failures() {
 }
 #include "sequence.inc"
 #include "recorder.inc"
+#include "routing.inc"
 int main() {
-    lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests();
+    lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
 }

@@ -45,7 +45,7 @@
         label(9,97,"USB MIDI",Dim);
         label(9,125,"TEMPO",Dim);
         label(187,70,p.slave?"SLAVE":"INTERNAL");
-        label(187,97,s->inputAvailable?"IN + OUT":"OUTPUT ONLY");
+        label(187,97,s->out.field?"OS NOTES":!s->out.online?"OFFLINE":s->inputAvailable?"IN + OUT":"OUTPUT ONLY");
         b.start().num(p.bpm).add(" BPM");
         label(187,125,b.data);
         label(9,154,"SHIFT + TURN  BPM      /      CLICK TO SWITCH",Dim,1);

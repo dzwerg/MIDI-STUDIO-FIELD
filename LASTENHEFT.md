@@ -25,7 +25,7 @@ RUN4 FIELD ist die primäre technische Referenz für die Implementierung des eig
 Open Field:
 https://lap0573.github.io/open-field/
 
-Die verbindliche Referenz ist der MIT-lizenzierte [RUN4 FIELD-Adapter](https://github.com/ha1dcre/run4-ctl/tree/main/controllers/op1-field) mit seiner [Anleitung](https://github.com/ha1dcre/run4-ctl/blob/main/docs/op1-field/README.md). Übernimm den Mechanismus für Aktivierung, Display-Ausgabe, Eingaben und Rückkehr. RUN4 FIELD wechselt mit Shift + Drop. Diese Tastenkombination bleibt RUN4 vorbehalten. Beide Packs müssen koexistieren können. MIDI STUDIO FIELD läuft vollständig autonom ohne RUN4-iOS-Anwendung, SDK-Sitzung oder extern bereitgestellte Bildschirmdaten.
+Die verbindliche Referenz ist der MIT-lizenzierte [RUN4 FIELD-Adapter](https://github.com/ha1dcre/run4-ctl/tree/main/controllers/op1-field) mit seiner [Anleitung](https://github.com/ha1dcre/run4-ctl/blob/main/docs/op1-field/README.md). Übernimm den Mechanismus für Aktivierung, Display-Ausgabe, Eingaben und Rückkehr. RUN4 FIELD wechselt mit Shift + Drop. Die vorhandene Konfliktvermeidung bleibt erhalten. RUN4 FIELD dient ausschließlich als Architekturvorlage. Koexistenz ist keine MUSS-Anforderung. Keine weiteren RUN4-Kompatibilitätstests. Priorität hat die uneingeschränkte MIDI-Ein- und Ausgabe im eigenständigen Betrieb. MIDI STUDIO FIELD läuft vollständig autonom ohne RUN4-iOS-Anwendung, SDK-Sitzung oder extern bereitgestellte Bildschirmdaten.
 
 Analysiere insbesondere:
 
@@ -256,6 +256,8 @@ Implementiere vier gleichzeitig abspielbare, unabhängige Sequencer-Spuren.
 - MIDI Clock Slave.
 
 Keine künstliche Beschränkung auf monophone Sequenzen.
+
+**Ergänzung vom 16.12.2026** · Pro Spur eigene, sichtbare und im Projekt gespeicherte Wiedergabequelle. OFF pausiert die musikalische Ausgabe der Spur, SEQ spielt nur das Pattern, REC nur den Take und BOTH beide gemeinsam. Der Transport bleibt global. Pattern und Take müssen unabhängig voneinander bearbeitbar und löschbar sein. MIDI START, STOP und CONTINUE einschließlich der Kombination mit laufender Clock gesondert prüfen.
 
 ## 9. MIDI-Echtzeitrecorder
 

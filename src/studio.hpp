@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "take.hpp"
+#include "routing.hpp"
 namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
 struct Track {
     TrackPatterns patterns;
     Take take;
+    Route route;
     u8 input;
     u8 channel, mode, velocity, gate;
     i8 transpose, octave;
@@ -14,6 +15,7 @@ struct Track {
     void init(int id) {
         clear(*this);
         patterns.init();
+        route.init();
         enabled = 1;
         channel = input = id;
         arm = id == 0;
@@ -45,6 +47,7 @@ struct Studio {
     TakePlayer players[Tracks];
     u32 recordMask;
     u8 localNote[Tracks][Keys];
+    RoutingState router;
     bool inputAvailable;
     Voice held[Tracks][Keys];
     u8 keyDown[Keys], active, page;
@@ -85,18 +88,22 @@ struct Studio {
     void silence() {
         for (int k=0; k<Keys; ++k) releaseKeyboard(k);
         for (int i=0;i<Tracks;++i) { lanes[i].release(out); players[i].end(out); }
+        for (int i=0;i<Tracks;++i) router.thru[i].release(out);
         releasePedal();
         centre();
         out.panic();
     }
 #include "transport.inc"
 #include "record.inc"
+#include "routing.inc"
     void leave() {
         stop();
         clear(residue);
+        router.learn=0;
         help = edit.holding = false;
     }
     void select(unsigned i, bool shift, unsigned mods) {
+        router.learn=0;
         Track& t = song.tracks[i];
         if (shift) { t.mute ^= 1; silence(); }
         else if (mods & 1) { t.solo ^= 1; silence(); }
@@ -107,26 +114,28 @@ struct Studio {
         if (v == 0) { releaseKeyboard(k); return; }
         if (keyDown[k]) return;
         keyDown[k] = 1;
-        Track& t = track();
-        if (!audible(active)) return;
-        if (t.mode == Mono) for (int p=0; p<Keys; ++p) if (localNote[active][p]) {
-            record(active,0x80,localNote[active][p]-1,64);
-            localNote[active][p]=0;
-            out.off(held[active][p]);
+        for (int i=0;i<Tracks;++i) {
+            Track& t=song.tracks[i];
+            if (!t.route.plays(k,i==active) || !audible(i)) continue;
+            if (t.mode == Mono) for (int p=0; p<Keys; ++p) if (localNote[i][p]) {
+                record(i,0x80,localNote[i][p]-1,64);
+                localNote[i][p]=0;
+                out.off(held[i][p]);
+            }
+            const int base = (t.mode == Drums ? 36 : 53) + k + t.octave*12;
+            const int pitch = base + t.transpose;
+            if (base<0 || base>127 || pitch<0 || pitch>127) continue;
+            int velocity=t.velocity ? t.velocity : v;
+            localNote[i][k]=base+1;
+            record(i,0x90,base,velocity);
+            out.on(held[i][k],t.channel,pitch,velocity);
         }
-        const int base = (t.mode == Drums ? 36 : 53) + k + t.octave*12;
-        const int pitch = base + t.transpose;
-        if (base<0 || base>127 || pitch<0 || pitch>127) return;
-        int velocity=t.velocity ? t.velocity : v;
-        localNote[active][k]=base+1;
-        record(active,0x90,base,velocity);
-        out.on(held[active][k],t.channel,pitch,velocity);
     }
     void liveTurn(int enc, int delta, bool shift, unsigned mods) {
         Track& t = track();
         if (shift) {
             switch (enc) {
-            case 0: t.channel = limit(t.channel + delta,0,15); break;
+            case 0: routeChannel(t.channel+delta); break;
             case 1: t.velocity = limit(t.velocity + delta,0,127); break;
             case 2: t.transpose = limit(t.transpose + delta,-48,48); break;
             case 3: song.bpm = limit(song.bpm + delta,30,300); break;
@@ -162,6 +171,7 @@ struct Studio {
             if (!d) return;
             if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
             else if (page==Recorder) recTurn(k,d);
+            else if (page==Routing) routeTurn(k,d);
             else if (page==Settings) {
                 if (e.shift) song.bpm=limit(song.bpm+d,30,300);
                 else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
@@ -189,7 +199,7 @@ struct Studio {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
-        if (sound>=0 && sound<=2) { enter(sound); return; }
+        if ((sound>=0 && sound<=2) || sound==Routing) { enter(sound); return; }
         if (e.shift && (k==Lift || k==Drop)) { restore(k==Drop); return; }
         if (index >= 0) {
             if (page==Sequencer && (!edit.through || edit.holding) && !keyDown[index])
@@ -198,8 +208,15 @@ struct Studio {
             return;
         }
         if (k>=T1 && k<=T4) { select(k-T1,e.shift,e.mods); return; }
-        if (k == Mic && audible(active)) { out.cc(t.channel,64,127); record(active,0xb0,64,127); sustain |= 1u<<t.channel; }
+        if (k==Mic) for (int i=0;i<Tracks;++i) {
+            Track& dest=song.tracks[i];
+            if (!audible(i) || !dest.route.local || (i!=active && !dest.route.layer)) continue;
+            if (!(sustain&(1u<<dest.channel))) out.cc(dest.channel,64,127);
+            record(i,0xb0,64,127);
+            sustain|=1u<<dest.channel;
+        }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);
+        if (page==Routing) { routeAction(k); return; }
         if (page==Sequencer) { seqAction(k,e.shift); return; }
         if (page==Recorder) {
             if (k==Click+3 && !recording) t.arm^=1;

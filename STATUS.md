@@ -1,53 +1,55 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.3.0-a1 · experimentell
+Aktuelle Version: 0.3.1-a1 · experimentell
 
-Aktuelle Entwicklungsphase: 3 · Recorder
+Aktuelle Entwicklungsphase: 3 · Eigenständige MIDI-Verbindungen
 
-Letzter dokumentierter Commit: feat: record timestamped MIDI takes with overdub, loop and reserved note releases (auf fc3b307)
+Letzter dokumentierter Commit: feat: add per-track MIDI routing, learn, splits and optional OS note output (auf b9b2582)
 
-Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 3 · 86008 Byte · SHA-256 ea7de4ff7be472230f6309c0e08b54216668d1e8b918f2a4149470c21e12d03d
+Letzter erfolgreicher Build: 2026-12-16 · BF707 Pack 4 · 82524 Byte · SHA-256 2b29ea61982002e549c05dfc0e382202a5e33621ca5cedf005738046f0339995
 
-Letzter automatisierter Test: ASan/UBSan für Controller, Sequencer, Aufnahme, vier Eingangskanäle, 4096er-Grenze und Transpositions-Rundlauf bestanden.
+Letzter automatisierter Test: ASan/UBSan für Eingangsfilter, CC-Learn, Thru, Echo, Layer, Split, Portwechsel und Freigabe bestanden.
 
-Letzter tatsächlicher Hardwaretest: keiner
+Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Recorder implementiert, kompiliert und am Host getestet. Keine Hardwareabnahme.
+Routing implementiert, kompiliert und am Host geprüft. Der Gerätebericht gilt für 0.3.0-a1.
 
 ## Fertiggestellte Funktionen
 
-Eigener Controller, Live, vier Sequencer und separate Takes mit Aufnahme aller geforderten Channel-Voice-Typen. FREE, Quantisierung, Replace, Overdub, Loop und Step.
+Live, vier Sequencer und Takes. Kanalfilter mit OMNI/OFF, Remapping, CC-Learn, Layer, Split, Thru, MIDI-Monitor und zwei Ausgabewege.
 
 ## Teilweise implementierte Funktionen
 
-USB-Geräterolle. Mit RUN4 funktioniert der eigene Eingangs-Hook absichtlich nicht. Audiostille und Jitter am Gerät offen.
+USB-Geräterolle mit Channel Voice, Clock und Transport. Die OS-Route unterstützt bislang nur Noten. Externe Ziele in der Host-Rolle und BLE sind am Gerät offen.
 
 ## Softwareseitig getestete Funktionen
 
-ASan/UBSan für Controller, Sequencer, Aufnahme, vier Eingangskanäle, 4096er-Grenze und Transpositions-Rundlauf bestanden. Nur kontrollierte Eingaben am Host und Prüfungen des Blackfin-Artefakts. Die CI-Ergebnisse des jeweiligen Commits stehen unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+ASan/UBSan für Eingangsfilter, CC-Learn, Thru, Echo, Layer, Split, Portwechsel und Freigabe bestanden. [CI pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
 
 ## Auf Hardware getestete Funktionen
 
-Keine. Kein Gerät verändert. Keine technische oder endgültige Abnahme erteilt.
+**0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
+
+Für 0.3.1-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.4** Grafischer Event-Editor, Gruppenauswahl, Zwischenablage und Historie. Weitere Aufgaben unter [TODO](TODO.md).
+1. **0.3.2** OFF/SEQ/REC/BOTH, getrenntes Löschen, START/STOP/CONTINUE und vier parallele Spuren. Weitere Aufgaben unter [TODO](TODO.md).
 
 ## Bekannte Fehler
 
-Bei getrenntem Kabel ist keine garantierte Freigabe am externen Gerät möglich. Kein Zeitnachweis für den physischen MIDI-Port.
+Clock ohne beobachtetes START/STOP auf 0.3.0-a1. Eine getrennte Verbindung verhindert unmittelbare Freigaben. USB-Jitter ungemessen.
 
 ## Technische Blockaden
 
-Die reale Abnahme der Tasten, Stille, USB-Verbindung und Zeitmessung benötigt einen OP-1 Field. Weitere Grenzen in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+Portverfügbarkeit, Stille am Gerät und Zeitmessung siehe [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Relevante Architekturentscheidungen
 
-Zeitbasis 120000 Einheiten pro Viertel. Separate Take-Daten, keine Rundung auf Steps. Noten und Sustain reservieren ihr Ende vor der Aufnahme.
+Eingangsquelle und tatsächlich gesendete Zielnote pro Spur getrennt merken. Thru ist voreingestellt aus. Direkte USB-Ausgabe und nativer Notenausgang bleiben getrennt.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Aufgezeichnete Stimmen und CC mit Auswahl und Zoom direkt im Piano Roll bearbeiten.
+Wiedergabequelle pro Spur wählen, Pattern und Take getrennt löschen und Transportausgabe prüfen.

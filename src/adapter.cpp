@@ -100,12 +100,12 @@ static void frame(const Op1fFrame& f) {
         return;
     }
     studio.inputAvailable=rxInstalled();
-    const bool online = !f.disk && usbReady();
+    const bool online = !f.disk && studio.out.ready();
     if (!online && studio.out.online) {
         studio.out.online = false;
         studio.stop();
         discard();
-        studio.toast("USB LOST");
+        studio.toast("MIDI LOST");
     }
     studio.out.online = online;
     if (!visible) {
@@ -132,6 +132,7 @@ static void frame(const Op1fFrame& f) {
         studio.toast("MIDI STUDIO FIELD");
     }
     if (device.closing) { studio.out.flush(); return; }
+    studio.out.now=now;
     studio.out.recover();
     if (device.dropped != device.lost || studio.out.fault) {
         studio.stop();

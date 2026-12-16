@@ -11,6 +11,21 @@ namespace msf {
 static inline unsigned word(unsigned at) {
     return *reinterpret_cast<const volatile unsigned*>(at);
 }
+// OS 1.7.3. MIDI output only, independent of synth/drum dispatch.
+// Signatures and 0-based channel derived from the MIT MIDItracks v58 pack.
+bool fieldReady() { return word(0x848e0e94u)!=0; }
+bool fieldWrite(u8 status,u8 pitch,u8 velocity) {
+    const unsigned router=word(0x848e0e94u), target=0x84ca9730u;
+    if (!router || pitch>127 || velocity>127) return false;
+    typedef void (*On)(unsigned,unsigned,unsigned,unsigned,unsigned);
+    typedef void (*Off)(unsigned,unsigned,unsigned,unsigned);
+    if ((status&0xf0)==0x90 && velocity)
+        reinterpret_cast<On>(0x8fc8be60u)(router,status&15,pitch,velocity,target);
+    else if ((status&0xf0)==0x80)
+        reinterpret_cast<Off>(0x8fc8beb8u)(router,status&15,pitch,target);
+    else return false;
+    return true;
+}
 bool usbReady() { return word(0x8401bd68u) == 1 && word(0x84009cd8u) != 0; }
 bool usbWrite(const u32* packets, unsigned count) {
     if (!usbReady() || !count || count > 128) return false;

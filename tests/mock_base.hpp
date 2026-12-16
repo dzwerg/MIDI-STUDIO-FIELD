@@ -33,7 +33,8 @@ struct Op1fBlock {
 extern "C" const Op1fCard op1f_card_midi_studio = {7};
 namespace test {
 static Op1fFrame frame;
-static bool rx=true;
+static bool rx=true, field=false;
+static std::vector<unsigned> native;
 static std::vector<unsigned> stock;
 static void passUsb(unsigned,const void* p,int n) {
     const unsigned* data=static_cast<const unsigned*>(p);
@@ -49,6 +50,14 @@ static bool textIs(const char* line) {
 }
 }
 namespace msf {
+bool fieldReady() { return test::field; }
+bool fieldWrite(u8 status,u8 pitch,u8 velocity) {
+    assert(!test::locked && pitch<128 && velocity<128);
+    assert((status&0xf0)==0x80 || ((status&0xf0)==0x90 && velocity>0));
+    if (!test::field) return false;
+    test::native.push_back((status<<16)|(pitch<<8)|velocity);
+    return true;
+}
 bool usbReady() { return test::usb; }
 bool usbWrite(const u32* data,unsigned n) {
     assert(!test::locked && n>0 && n<=128);

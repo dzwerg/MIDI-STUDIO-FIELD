@@ -3,6 +3,8 @@
 #include "types.hpp"
 namespace msf {
 // Called from the display thread. The target and the test harness supply these.
+bool fieldReady();
+bool fieldWrite(u8 status,u8 pitch,u8 velocity);
 bool usbReady();
 bool usbWrite(const u32* packets, unsigned count);
 
@@ -13,15 +15,51 @@ inline u32 packet(u8 status, u8 d1 = 0, u8 d2 = 0) {
 struct Voice {
     u8 pitch, dest;  // 0 is free, 1..16 are the channels recorded at attack
 };
+// One credit per recently emitted matching packet. Never absorb clock or
+// transport. Hash collisions evict old credits, never match other messages.
+struct Echo {
+    enum { Slots=1024, Window=48 };
+    struct Slot { u32 word,time,count; } slots[Slots];
+    static u32 key(u32 word) {
+        u8 status=word>>8;
+        if ((status&0xf0)==0x80 || ((status&0xf0)==0x90 && !(word>>24)))
+            return packet(0x80|(status&15),word>>16,0);
+        return word;
+    }
+    Slot& slot(u32 word) { return slots[((word>>8)*2654435761u)>>22]; }
+    void remember(u32 value,u32 now) {
+        u32 word=key(value);
+        Slot& s=slot(word);
+        s.count=s.word==word && now-s.time<=Window ? minU(s.count+1,255) : 1;
+        s.word=word; s.time=now;
+    }
+    bool take(u32 value,u32 now) {
+        u32 word=key(value);
+        Slot& s=slot(word);
+        if (!s.count || s.word!=word || (now-s.time>Window && due(now,s.time))) return false;
+        --s.count;
+        return true;
+    }
+};
 struct Output {
     enum { Capacity = 4096 };
     u32 data[Capacity];
-    u32 head, tail, used, pending, dropped;
+    u32 head, tail, used, pending, parked, dropped;
     u16 refs[16][128];
-    bool fault, online;
+    bool fault, online, field, protect;
+    u32 now, sent, last, lastAt;
+    Echo echo;
+    u32 nativeOn[16][4];
+    bool ready() const { return field ? fieldReady() : usbReady(); }
+    void delivered(u32 word) {
+        ++sent;
+        last=word; lastAt=now;
+        if (protect && u8(word>>8)<0xf0) echo.remember(word,now);
+    }
 
     bool send(u8 status, u8 a = 0, u8 b = 0) {
         if (!online || fault) return false;
+        if (field && (status<0x80 || status>=0xa0)) return false;
         if (head-tail >= Capacity) { fault = true; ++dropped; return false; }
         if (status < 0xf0) used |= 1u << (status & 15);
         data[head++ & (Capacity - 1)] = packet(status,a,b);
@@ -70,14 +108,32 @@ struct Output {
         if (!online || !pending) return;
         const u32 lost = pending;
         pending = 0;
-        for (unsigned c=0; c<16; ++c) if (lost & (1u<<c)) resetChannel(c);
+        for (unsigned c=0; c<16; ++c) if (lost & (1u<<c)) {
+            if (!field) resetChannel(c);
+            else for (unsigned p=0;p<128;++p)
+                if (nativeOn[c][p>>5] & (1u<<(p&31))) send(0x80|c,p,64);
+        }
     }
     void flush() {
         if (!online) return;
+        if (field) {
+            for (int i=0;i<256 && head!=tail;++i) {
+                u32 word=data[tail&(Capacity-1)];
+                u8 status=word>>8, p=word>>16;
+                if (!fieldWrite(status,p,word>>24)) return;
+                u32& bits=nativeOn[status&15][p>>5];
+                if (status>=0x90) bits|=1u<<(p&31);
+                else bits&=~(1u<<(p&31));
+                delivered(word);
+                ++tail;
+            }
+            return;
+        }
         for (int i = 0; i < 16 && head != tail; ++i) {
             const unsigned at = tail & (Capacity-1);
             const unsigned count = minU(128,minU(head-tail, Capacity-at));
             if (!usbWrite(data + at,count)) break;
+            for (unsigned j=0;j<count;++j) delivered(data[at+j]);
             tail += count;
         }
     }

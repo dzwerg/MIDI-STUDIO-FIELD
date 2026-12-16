@@ -19,13 +19,13 @@ Die Base bedient die oberste Karte zuerst. Bei `e->mine` gehören die Eingaben d
 
 Im [Frame-Handler](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/controller.cpp#L446) entscheidet `now->page == &card && !now->disk` über die Sitzung. Eine angenommene Öffnungsanfrage allein genügt nicht. Bei Sichtverlust verwirft RUN4 veraltete Eingaben, beendet gehaltene Noten und Knöpfe und schaltet die App zurück. [display.cpp](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/display.cpp) zeichnet mit den Base-Funktionen auf die 480 × 224 Pixel große RGB565-Fläche. RUN4 bekommt wesentliche Inhalte vom iOS-Host. Dessen Verbindungs-, Seiten- und SysEx-Protokoll entfällt hier vollständig.
 
-## Abgrenzung und Koexistenz
+## Eigenständiger Betrieb
 
 Die Workstation führt alle Seiten, Noten, Speicher- und Zeitdaten selbst. Eigener Einstieg über Shift, gehaltenes Blau und einen roten Klick. Der normale Betrieb lässt Shift + Drop unverändert an RUN4. In der eigenen Seite werden auch sonst unbelegte Eingaben konsumiert. Erst die aktive Seite schließen, dann die andere öffnen. Keine Schreibzugriffe auf Tape, Mixer, Synth-Parameter oder fremde Pack-Ordner.
 
 Der [RUN4-Plattformcode](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/platform.cpp) prüft den USB-Gerätemodus, die Konfiguration und den Platz im Ausgangsring mit 512 Wörtern Reserve. Er übergibt USB-MIDI-1.0-Pakete an den OS-Ausgang. Dieselbe Sendefunktion nutzt Open Field in `module/build_r4c_door.cpp`. Diese Route erfordert einen USB-Host am anderen Ende. Für direkte Verbindungen mit USB-Peripherie ist ein eigener Host-Sendeweg nachzuweisen. Die BLE-SysEx-Antwort der Base ist an den Thread der anfragenden Verbindung gebunden.
 
-Der [RUN4-Eingangsfilter](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/usb_input.cpp) übernimmt ausschließlich seine SysEx-Nachrichten. Das [Profil](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/profile.json) belegt den Parser-Einstieg 0x8fc8e0a8 per Loader-Trampolin. Ein zweiter unbedingter Hook würde kollidieren. Die Lösung muss diesen Konflikt vermeiden und einen eingeschränkten Empfang sichtbar melden. Keine direkten Laufzeit-Patches.
+Der [RUN4-Eingangsfilter](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/src/usb_input.cpp) übernimmt ausschließlich seine SysEx-Nachrichten. Das [Profil](https://github.com/ha1dcre/run4-ctl/blob/07a2b72c1f53148ff76395505f83646afcf2b0fa/controllers/op1-field/profile.json) belegt den Parser-Einstieg 0x8fc8e0a8 per Loader-Trampolin. Ein zweiter unbedingter Hook würde kollidieren. Der vorhandene Konfliktschutz bleibt erhalten. Der Betrieb mit RUN4 ist kein Abnahmekriterium. Keine direkten Laufzeit-Patches.
 
 ## MIDItracks als Vergleich
 
@@ -50,3 +50,7 @@ Die einzige Patchstelle ist der von RUN4 v4 dokumentierte USB-Geräteparser. `ma
 ## Recorder ab 0.3
 
 Pro Spur 4096 sortierte Ereignisse mit Zeit, Typ und zwei Datenbytes. Pro Millisekunde kommen 2 × BPM Zeiteinheiten hinzu. Ein MIDI-Clock-Puls entspricht 5000 Einheiten. FREE bleibt unabhängig vom Pattern-Raster. Neue Overdub-Events werden im laufenden Durchlauf übersprungen. Loops schließen gehaltene Noten am Ende und öffnen sie am Anfang wieder.
+
+## MIDI-Routing ab 0.3.1
+
+Der USB-Geräteausgang überträgt alle sieben Channel-Voice-Typen und Echtzeitnachrichten. Optionaler OS-Notenweg nach der Schnittstelle des MIT-Packs MIDItracks v58. Getrennte Note-On/Off-Aufrufe mit Kanal 0–15, Tonhöhe und nativem Routingziel. Keine Synth-Aufrufe. Die OS-Einstellung bestimmt die erreichbaren Empfänger. Der Eingang bleibt am USB-Geräteparser. Thru verwaltet Quellkanäle, Originalziel und Pedale pro Spur. Identische zurückgesendete Nachrichten werden mit einem 48-ms-Fenster begrenzt.

@@ -63,7 +63,7 @@ struct Display {
         label(9,70,modes[t.mode],color(s->active));
         b.start("OCT ").num(t.octave).add("  TR ").num(t.transpose);
         label(79,70,b.data,White);
-        label(297,70,s->out.online ? "USB" : "OFF",s->out.online ? Mint : Red);
+        label(297,70,s->out.online ? (s->out.field ? "OS" : "USB") : "OFF",s->out.online ? Mint : Red);
         if (s->sustain) label(344,73,"SUS",Gold,1);
         b.start("V ").num(t.velocity);
         right(470,70,t.velocity ? b.data : "TOUCH",Gray);
@@ -104,9 +104,10 @@ struct Display {
         knob(0,"MODE",0,mode[p.recMode]);
         knob(1,"LOOP BARS",p.bars);
         knob(2,"QUANTIZE",0,p.quant ? division(p.quant-1) : "FREE");
-        knob(3,"INPUT CH",s->track().input+1,s->inputAvailable ? 0 : "LOCAL");
+        inputKnob(3);
     }
 #include "sequence_view.inc"
+#include "routing_view.inc"
     void help() {
         label(10,69,"MIDI STUDIO FIELD",Mint);
         label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
@@ -119,8 +120,9 @@ struct Display {
     void draw(void* canvas, Studio& studio) {
         frame = canvas;
         s = &studio;
-        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : "LIVE PLAY");
+        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : s->page==Routing ? "MIDI ROUTING" : "LIVE PLAY");
         if (s->help) help();
+        else if (s->page==Routing) routing();
         else if (s->page==Sequencer) sequence();
         else if (s->page==Settings) settings();
         else if (s->page==Recorder) recorder();

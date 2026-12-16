@@ -63,24 +63,12 @@
             toast("TAKE FULL");
         }
     }
-    void incoming(u8 status,u8 a,u8 b) {
-        if (status>=0xf8) { realtime(status); return; }
-        u8 type=status&0xf0;
-        if (type<0x80 || type>=0xf0 || a>127 || b>127) return;
-        if (type==0x90 && !b) type=0x80;
-        if (type==0xc0 || type==0xd0) b=0;
-        for (unsigned i=0;i<Tracks;++i) {
-            Track& t=song.tracks[i];
-            if (t.input!=(status&15)) continue;
-            record(i,type,a,b);
-        }
-    }
     void recTurn(int k,int d) {
         if (recording) { toast("FINISH REC FIRST"); return; }
         if (k==0) song.recMode=limit(song.recMode+d,0,StepRecord);
         if (k==1) song.bars=limit(song.bars+d,1,128);
         if (k==2) song.quant=limit(song.quant+d,0,Rates);
-        if (k==3) track().input=limit(track().input+d,0,15);
+        if (k==3) routeInput(track().input+d);
     }
     void advanceStep() {
         if (!recording || song.recMode!=StepRecord || !(recordMask&(1u<<active))) return;

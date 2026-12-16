@@ -27,3 +27,10 @@
 **feat: record timestamped MIDI takes with overdub, loop and reserved note releases**
 
 - Eigene Takes mit 4096 Events je Spur, lokal und USB. Reserve für Freigaben, Loop-Grenzen, Quantisierung und Overdub. Tests für Originalabstände und Transposition.
+
+## 2026-12-16 · 0.3.1-a1
+
+**feat: add per-track MIDI routing, learn, splits and optional OS note output**
+
+- Routing-Ansicht und MIDI-Monitor, Ein- und Ausgangswahl, Thru mit Echofilter, Learn, Split und Layer. Experimenteller OS-Notenausgang.
+- Hardwarebericht 0.3.0-a1, geänderte Priorität, neue Wiedergabequellen im Auftrag und separate Machbarkeitsstudien in FUTURE.md.

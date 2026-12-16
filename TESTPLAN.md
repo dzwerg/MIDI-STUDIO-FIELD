@@ -8,19 +8,23 @@ Die zu jeder Phase passenden Tests gehören zum Commit. Sie prüfen echte Produk
 
 Nur auf einem freigegebenen Testgerät mit Sicherung. Ausgangszustand dokumentieren. OS-, Base- und Pack-Version, Prüfsumme, Geräte-Rolle, verwendete MIDI-Verbindung und Messmethode vermerken. Keine Serialnummern oder Rohprotokolle ins Repository übernehmen.
 
-1. Ohne Studio-Sitzung Synth, Drum, Tape, Mixer, Shift, Taster und Drehgeber prüfen. Einen Klang einstellen und dessen Werte merken. Tape stoppen. Bei installiertem RUN4 muss Shift + Drop dessen Seite öffnen und wieder schließen.
+1. Ohne Studio-Sitzung Synth, Drum, Tape, Mixer, Shift, Taster und Drehgeber prüfen. Einen Klang einstellen und dessen Werte merken. Tape stoppen.
 2. Shift halten, Blau drücken und halten, Rot klicken. Beide loslassen. Eine einzige eigene Seite muss erscheinen. Der Start muss ohne Rechner, iOS und USB-Partner möglich sein.
 3. Alle 24 Tasten von links nach rechts einzeln und zusammen prüfen. Monitor mit externer Aufzeichnung an Ausgang und Kopfhörer anschließen. Lokal darf kein neuer Klang entstehen. Erwartet werden die MIDI-Nummern 53–76 und je ein passendes Ende. Anschlag und Versatz prüfen.
 4. T1–T4 wählen und nacheinander vier Empfänger ansprechen. Bei gehaltenen Tönen Spur und Oktave wechseln, anschließend loslassen. Der ursprüngliche Empfänger bekommt das ursprüngliche Ende. Transport, Drehgeber und alle Modustasten dürfen den verdeckten OP-1-Zustand nicht bedienen.
 5. Seite bei gehaltenen Tönen und Sustain verlassen. Alle Noten beenden, Pedal und Bend neutralisieren. Erneut spielen. Die vorherige OP-1-Seite und ihre Werte müssen wieder benutzbar sein. Bei abgezogenem Kabel bleibt der externe Empfänger für eine lokale Panic zuständig.
-6. Anderes Pack darüberlegen, Disk-Modus und Rückkehr prüfen. Schnell öffnen und schließen, auch unter USB-Last. Normalbetrieb und RUN4 einzeln und in Kombination wiederholen. Keine doppelte Belegung, kein Absturz.
+6. Anderes Pack darüberlegen, Disk-Modus und Rückkehr prüfen. Schnell öffnen und schließen, auch unter USB-Last. Keine doppelte Belegung, kein Absturz.
 7. Fünf Minuten unter Last USB-Ereignisse und Audioausgang messen. Für Taktabstand, Latenz, Ausreißer, ausgelassene und doppelte Nachrichten die tatsächlichen Werte vermerken. Prüfen, ob die Base einen Zeitüberschreitungsfehler meldet.
 
 ## Weitere Abnahmen
 
 Vier verschieden lange Patterns mit gleichzeitig 16 Noten je Step, Live-Spiel und Overdub. Clock-Master und -Slave mit getrenntem Transport testen. Unquantisierte Events gegen die Eingangszeiten vergleichen. Akkorde im Editor teilen, verschieben und wiederherstellen. Projekte nach Neustart wieder laden, beschädigte Kopien nur an Testdaten prüfen. SMF-Rundlauf in einem unabhängigen Reader. ARP, Hold, Mapping, Split und Layer beim Wechsel und beim Stop prüfen. Vor 1.0 alle Punkte aus Abschnitt 23 des Lastenhefts einzeln protokollieren.
 
-**Reale Hardwareprüfungen** · Bisher keine.
+## Reale Hardwareprüfungen
+
+**0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
+
+Erfolgreiche Punkte bei unverändertem Code übernehmen. Bei neuen Versionen gezielt geänderte Pfade, offene Kriterien und konkrete Regressionen prüfen.
 
 ## Automatisch geprüft ab 0.1
 
@@ -28,8 +32,12 @@ Vier verschieden lange Patterns mit gleichzeitig 16 Noten je Step, Live-Spiel un
 
 ## 0.2
 
-Gleichzeitig 4 × 16 Noten, Länge 1/2/3/4 und 64, Gate, Tie, versetzter Einsatz, Wahrscheinlichkeit, Wiederholungen, Automation, Undo/Redo, Weiterlauf, 24 Clock-Pulse je Viertel, Überlauf der Zeitbasis, Eingangsausfall und gemischte USB-Pakete. Am Gerät zusätzlich mit und ohne RUN4 prüfen.
+Gleichzeitig 4 × 16 Noten, Länge 1/2/3/4 und 64, Gate, Tie, versetzter Einsatz, Wahrscheinlichkeit, Wiederholungen, Automation, Undo/Redo, Weiterlauf, 24 Clock-Pulse je Viertel, Überlauf der Zeitbasis, Eingangsausfall und gemischte USB-Pakete. Am Gerät MIDI-Ein- und Ausgabe ohne weitere Controller-Packs prüfen.
 
 ## 0.3
 
 Unregelmäßige Intervalle und Velocity nach Aufnahme und Wiedergabe vergleichen. Polyphonen Overdub, Replace, Quantisierung und Step-Eingabe prüfen. Vier Eingangskanäle mit CC64, Note-Off-Velocity, Pitch Bend, Programmwechsel und beiden Aftertouch-Arten. Loop-Grenze bei gehaltenem Ton, voller Take und vorzeitiges Schließen.
+
+## Eigenständiges MIDI
+
+Ohne weitere Controller-Packs die Kanäle 1, 8 und 16 von einem eigenständigen USB-Host senden, remappen und aufzeichnen. Thru, Echo, Split, Learn und Portwechsel mit hängendem Pedal prüfen. OS NOTES am externen USB-Gerät mit dem Field als Host separat testen. Kanal, Note-On und zugehöriges Note-Off protokollieren. Erkennung des Empfängers und Rückweg bleiben Hardwareaufgaben.

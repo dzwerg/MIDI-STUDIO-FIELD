@@ -1,6 +1,6 @@
 # Bedienung
 
-**Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen. Für RUN4 FIELD erst zur normalen Oberfläche zurückkehren und dort Shift + Drop verwenden.
+**Shift halten, den blauen Encoder drücken und halten, dann den roten Encoder klicken.** Blau und Shift loslassen. Dieselbe Geste schließt die Seite. Beim Öffnen darf keine andere Pack-Seite oben liegen.
 
 ## Live Play
 
@@ -42,10 +42,25 @@ Während der Sitzung erreichen ungenutzte Bedienelemente die verdeckte Seite nic
 | Lift / Drop | Step kopieren / einsetzen. Mit gehaltenem Seq das ganze Pattern. |
 | Shift + Lift / Drop | Rückgängig / Wiederholen |
 
-**Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt. Mit installiertem RUN4 FIELD bleibt dessen Eingangsfilter zuständig.
+**Metronom** · Die vier Encoder schalten Clock-Eingang, Clock-Ausgang, Transport-Eingang und Transport-Ausgang. Shift + Drehen setzt BPM. Eingang und Ausgang desselben Typs sind gegenseitig gesperrt.
 
 ## Recorder · Taste 3
 
 Grau halten und T1–T4 drücken, um die Aufnahmespuren vorzuwählen. REC beginnt die Aufnahme und startet bei Bedarf den Transport. Ein zweites REC schließt den Take bei laufender Wiedergabe. Stop schließt ihn und hält an. Shift + REC wählt Overdub.
 
 Blau wählt den Modus, Ocker die Loop-Länge von 1–128 Takten, Grau die Quantisierung (FREE für Originalabstände) und Rot den Eingangskanal. Rot klicken schaltet die aktuelle Spur aufnahmebereit. **Replace ersetzt die Takes der scharfen Spuren**, Overdub ergänzt, Loop schichtet pro Durchlauf, Step öffnet den Sequencer und rückt nach dem Loslassen des Akkords weiter. Pro Spur stehen 4096 Ereignisse zur Verfügung. Events, die eine Freigabe erfordern, reservieren dafür einen zweiten Platz.
+
+## MIDI Routing · Taste 7
+
+Lift und Drop wechseln die vier Ansichten. T1–T4 wählen die Spur. Die vier Werte folgen den Encoderfarben.
+
+| Ansicht | Blau | Ocker | Grau | Rot |
+| --- | --- | --- | --- | --- |
+| CHANNEL | Eingang 1–16, OMNI, OFF. Klick lernt den nächsten Kanal. | Ausgang 1–16 | Thru an/aus | Spurausgabe an/aus |
+| CC MAP | Regler wählen | Eingangs-CC oder OFF | Ziel-CC | Wert senden |
+| KEYS | Lokale Klaviatur | Layer auch bei anderer gewählter Spur | Erste Taste | Letzte Taste |
+| PORTS | USB oder OS NOTES | Empfangsfilter | Unterdrückte Echos | Klick löscht Zähler |
+
+**MIDI-Learn** · Auf CC MAP den gewünschten Encoder klicken und extern einen CC von 0 bis 119 senden. Dieser CC steuert jetzt die Zielnummer des Reglers. Erneut klicken bricht ab. Für einen Split T1 auf Tasten 1–12, T2 auf 13–24 setzen und beide Layer aktivieren. Thru ist zunächst aus. Rückwege am Instrument ausschalten. Der Echofilter kann identische Nachrichten innerhalb von 48 ms verwerfen.
+
+**USB** gibt Channel Voice, Clock und Transport über die USB-Geräteverbindung aus. **OS NOTES** ist ein experimenteller Notenausgang über die im OP-1 eingestellte MIDI-Route. Nur im Stop wechseln. Keine CC-, Bend- oder Clock-Ausgabe über OS NOTES. Die Anzeige OS bestätigt die Verfügbarkeit des Routers, keine physische Verbindung. Der Eingang verwendet in beiden Fällen den USB-Geräteparser.
