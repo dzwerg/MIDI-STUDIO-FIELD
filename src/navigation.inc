@@ -12,19 +12,29 @@
     }
     void trackTurn(int k,int d) {
         Track& t=track();
-        if (k==0) routeChannel(t.channel+d);
-        if (k==1) routeBus(d>0);
+        if (k==0 && (d>0)!=bool(t.mute)) trackClick(0);
+        if (k==1 && (d>0)!=bool(t.solo)) trackClick(1);
         if (k==2) chooseSource(active,limit(t.source+d,NoSource,Together));
         if (k==3) {
             int state=t.arp.enabled+2*t.chord.enabled;
             int next=limit(state+d,0,3);
-            if ((next^state)&1) arpAction(Click);
-            if ((next^state)&2) toggleChord();
+            if (next!=state) {
+                if (mode==Concert) {
+                    resetGenerators(active);
+                    router.thru[active].release(out);
+                }
+                t.arp.enabled=next&1;
+                t.chord.enabled=next>>1;
+            }
         }
     }
     void trackClick(int k) {
-        if (k==0) select(active,true,0);
-        if (k==1) select(active,false,1);
+        if (k<=1) {
+            const u32 before=audibleMask();
+            if (k==0) track().mute^=1;
+            else track().solo^=1;
+            updateAudible(before);
+        }
         if (k==2) toggleArm(active);
         if (k==3) {
             if (recording) { toast("FINISH REC FIRST"); return; }
@@ -34,6 +44,7 @@
     }
 
     void openSetup() {
+        if (page==Concert) { enter(Routing); return; }
         if (page==Routing) { router.tab=router.tab==Channels?Controllers:Channels; router.learn=0; return; }
         if (page==Projects) { toggleMidiFiles(); return; }
         if (page==Settings || page==TrackList) { back(); return; }

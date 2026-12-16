@@ -1,6 +1,6 @@
 {
   "name": "MIDI STUDIO",
-  "version": 13,
+  "version": 14,
   "interface": 1,
   "build": "msf",
   "sources": ["src/adapter.cpp", "src/runtime.cpp", "src/rx.s", "card.s", "usb_table.s"],

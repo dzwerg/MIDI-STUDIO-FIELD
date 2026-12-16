@@ -2,7 +2,8 @@
 // modifiers, long values, help and destructive-action overlays.
 static void expectControls() {
     step(0);
-    assert(test::textIs("T4 CH16") && test::textIs("SEQ OFF") && test::textIs("TAKES OFF"));
+    assert(test::textIs("T4 CH16") && test::textIs((studio.sources(3)&PatternOnly)?"SEQ ON":"SEQ OFF") &&
+           test::textIs((studio.sources(3)&TakeOnly)?"TAKES ON":"TAKES OFF"));
     if (studio.help) {
         for (const char* c:{"BLUE","OCHRE","GRAY","RED"}) assert(test::textIs(c));
         return;
@@ -33,7 +34,7 @@ static void interfaceTests() {
     tap(46); shifted(Lift); step(0); assert(!studio.step().count);
     shifted(Drop); step(0); assert(studio.step().count==1);
     tap(Help); tap(Play); step(0);
-    assert(studio.running && !studio.help && test::textIs("TRANSPORT ONLY / SEQ AND TAKES OFF"));
+    assert(studio.running && !studio.help && studio.out.refs[0][53]);
     tap(Help); tap(Stop); step(0);
     assert(!studio.running && studio.help && test::textIs("STOPPED"));
     shifted(Stop); step(0); assert(test::textIs("PANIC"));
@@ -76,11 +77,11 @@ static void interfaceTests() {
     assert(studio.files.confirm);
     tap(Click+3); step(0);
     assert(studio.page==Live && test::textIs("CONTROLLER") && !studio.song.engines && !studio.dirty());
-    test::rx=false; tap(19); turn(0,15); step(0);
+    test::rx=false; openRouting(); turn(0,15); step(0);
     assert(test::textIs("IN CH / OFFLINE") && test::textIs("16"));
     test::rx=true;
     // A group shortcut in CC view must never select and cut hidden notes.
-    tap(16); tap(39); tap(Click+1); shifted(Click+3); step(0);
+    tap(47); tap(16); tap(39); tap(Click+1); shifted(Click+3); step(0);
     assert(studio.roll.automation && !studio.roll.selected && test::textIs("CHORD / SWITCH TO NOTES"));
     tap(Cut); step(0); assert(studio.track().take.count==2);
     test::checkLayout=false;

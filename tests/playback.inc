@@ -1,17 +1,15 @@
 static void setSource(unsigned n,unsigned target) {
-    const unsigned change=studio.song.tracks[n].source^target;
-    for (unsigned j=0;j<2;++j) if (change&(1u<<j)) {
-        const unsigned k=j?3:1;
-        key(Press+k);
-        key(T1+n); key(T1+n,OP1F_UP);
-        key(Press+k,OP1F_UP);
-        key(Click+k); key(Click+k,OP1F_UP);
-    }
+    unsigned active=studio.active;
+    if (studio.page!=Concert) { tap(19); step(0); }
+    tap(T1+n);
+    if (studio.song.tracks[n].source!=target) turn(2,int(target)-studio.song.tracks[n].source);
     step(0);
+    assert(test::textIs(sourceName(target)));
+    tap(T1+active); step(0);
     assert(studio.song.tracks[n].source==target);
 }
 static void sourceTests() {
-    start(); key(Seq); key(Tape); step(0);
+    start(); performanceMode(Together); step(0);
     for (int i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];
         assert(t.source==Together);
@@ -20,7 +18,7 @@ static void sourceTests() {
         t.take.insert(Point{12000,0x80,u8(70+i),53,0});
         t.take.duration=12000;
         setSource(i,i);
-        assert(t.source==i && t.mode==Poly && test::textIs(sourceName(i)));
+        assert(t.source==i && t.mode==Poly);
     }
     key(Play); step(0);
     for (int i=0;i<Tracks;++i) {
@@ -58,7 +56,7 @@ static void sourceTests() {
     key(Stop); step(0); setSource(0,TakeOnly); key(Play); step(0);
     assert(sent(packet(0x90,53,100))); step(25); assert(sent(packet(0x80,53,64)));
     // Two independent owners of the same note must not cut each other off.
-    start(); key(Seq); key(Tape); studio.step().put(60,77);
+    start(); performanceMode(Together); studio.step().put(60,77);
     studio.track().take.insert(Point{0,0x90,60,101,0});
     studio.track().take.insert(Point{24000,0x80,60,71,0});
     key(Play); step(0); assert(studio.out.refs[0][60]==2);

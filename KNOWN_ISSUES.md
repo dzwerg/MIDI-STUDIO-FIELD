@@ -1,6 +1,6 @@
 # Bekannte Einschränkungen
 
-**0.10.0 ist experimentell.** Für diesen Stand liegen Softwareprüfungen vor. Die neue Bedienung und die wirkliche MIDI-Ausgabe am OP-1 Field sind noch nicht abgenommen.
+**Das Rework ist experimentell.** Für die neue Bedienung und MIDI-Ausgabe am OP-1 Field fehlt die Abnahme.
 
 - [#1](https://github.com/dzwerg/MIDI-STUDIO-FIELD/issues/1) Die primäre Referenz wurde als RUN4 FIELD identifiziert. Der Quelltext von MIDItracks v58 ist im verlinkten Release-Repository nicht enthalten. Die Analyse nutzt die veröffentlichte Bedienung und die prüfbaren Schnittstellen des MIT-Packs.
 - [#2](https://github.com/dzwerg/MIDI-STUDIO-FIELD/issues/2) Teilerfolg am OP-1 Field mit 0.3.0-a1, siehe [TESTPLAN.md](TESTPLAN.md). Vier Spuren, isolierte Take-Wiedergabe, Transportausgabe, Stille und Rückkehr bleiben offen.
@@ -12,5 +12,5 @@
 ## Hinweise zur Bedienung
 
 - Der Änderungsstern ist bei Musikdaten vorsichtig. Nach Rückgängig oder einer Bearbeitung am Werteanschlag kann er bis zum nächsten SAVE bestehen bleiben. COPY ändert den aktiven Slot nicht.
-- Beim Laden von MSFP v1–4 sind zur Kompatibilität beide Wiedergabequellen global eingeschaltet. Vor PLAY die Spurfreigaben prüfen. MSFP v6 sichert die neuen Einstellungen und die Referenznoten. Für historische Packs vor dem Überschreiben eine Kopie behalten.
+- Historische MSFP-Wiedergabeschalter sind in den Einzelmodi wirkungslos. PERFORMANCE nutzt die Quellenkonfiguration der Spuren. Vor einem Formatwechsel Sicherung anlegen.
 - Das Abschalten verwirft wartende Ereignisse im Pack. Bereits vom USB-Treiber übernommene Daten lassen sich nicht zurückziehen. Bei Kabelverlust muss der Empfänger offene Noten selbst beenden. Panic kann fremde Stimmen auf dem gleichen MIDI-Kanal treffen.

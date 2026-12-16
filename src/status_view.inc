@@ -1,6 +1,6 @@
     const char* title() const {
         static const char* const names[]={"LIVE PLAY","SEQUENCER","RECORDER","PIANO ROLL",
-            "ARPEGGIATOR","CHORD MODE","MIDI ROUTING","PROJECTS","CLOCK","TRACKS"};
+            "ARPEGGIATOR","CHORD MODE","PERFORMANCE","PROJECTS","CLOCK","TRACKS","MIDI ROUTING"};
         if (s->setup) {
             if (s->page==Live) return "LIVE SETUP";
             if (s->page==Sequencer) return "SEQ SETUP";
@@ -18,7 +18,7 @@
     void header() {
         Project& p=s->song;
         Track& t=s->track();
-        const bool seq=p.engines&PatternOnly,takes=p.engines&TakeOnly;
+        const bool seq=s->sources(s->active)&PatternOnly,takes=s->sources(s->active)&TakeOnly;
         box(0,0,480,224,Bg);
         box(8,5,16,16,s->page<=Projects?White:Gray);
         label(13,10,s->page<=Projects?b.start().num(1+s->page).data:s->page==Settings?"C":"T",Bg,1);
@@ -47,7 +47,7 @@
             unsigned fg=selected?Bg:color(i);
             label(x+3,28,b.start("T").num(i+1).data,fg,1);
             label(x+20,28,!lane.enabled?"-":lane.mute?"M":lane.solo?"S":s->armed(i)?"R":"",fg,1);
-            label(x+3,38,sourceName(lane.source&p.engines),fg,1);
+            label(x+3,38,sourceName(s->sources(i)),fg,1);
         }
         if (s->help) {
             label(9,51,"HELP",Gold,1);
@@ -62,12 +62,20 @@
                   s->page==Projects?(s->midiFiles.visible?"DRUM PROJECTS   /   BLUE RESCAN":"SYNTH MIDI FILES   /   MIXER TRACKS"):
                   s->page==Chord?"RED LEARN   /   DRUM CANCEL":
                   s->page==Routing?"SYNTH CC MAP   /   MIXER TRACKS":"SYNTH SETUP   /   MIXER TRACKS",toast?Gold:Dim,1);
-            label(299,51,t.arp.enabled?"ARP":"",Mint,1);
-            label(325,51,t.chord.enabled?"CHORD":"",Mint,1);
+            label(299,51,s->arpeggiates(s->active)?"ARP":"",Mint,1);
+            label(325,51,s->harmonizes(s->active)?"CHORD":"",Mint,1);
             label(361,51,!t.route.local?"NO KEYS":!s->audible(s->active)?"MUTED":"",Red,1);
             right(470,51,s->dirty()?"* UNSAVED":"HELP",s->dirty()?Gold:Dim,1);
         }
         box(8,61,464,1,Line);
+    }
+    void concert() {
+        Track& t=s->track();
+        label(12,82,sourceName(t.source),Mint,3);
+        label(12,124,t.arp.enabled?"ARP":"---",Blue);
+        label(94,124,t.chord.enabled?"CHORD":"-----",Gold);
+        label(12,157,"PLAY SELECTED SOURCES   /   MIXER FOR ALL TRACKS",Dim,1);
+        trackControls();
     }
     void tracks() {
         static const int x[]={9,47,85,134,181,228,275,322,369,416};
@@ -87,13 +95,16 @@
                 bool(t.source&TakeOnly),bool(t.arp.enabled),bool(t.chord.enabled)};
             for (int j=0;j<7;++j) {
                 Ink ink=j==0 || j==2?Red:j==1?Gold:Mint;
-                if ((j==3 || j==4) && !(s->song.engines & (j==3?PatternOnly:TakeOnly))) ink=Gray;
+                if ((j==3 || j==4) && !(s->sources(i) & (j==3?PatternOnly:TakeOnly))) ink=Gray;
                 label(x[j+3]+4,y+3,flags[j]?"ON":"--",flags[j]?ink:Line);
             }
         }
+        trackControls();
+    }
+    void trackControls() {
         Track& t=s->track();
-        knob(0,"CHANNEL / MUTE",t.channel+1);
-        knob(1,"PORT / SOLO",0,t.bus?"B":"A");
+        knob(0,"MUTE",0,t.mute?"ON":"OFF");
+        knob(1,"SOLO",0,t.solo?"ON":"OFF");
         knob(2,"PLAY / ARM",0,sourceName(t.source));
         knob(3,"ARP+CHORD / AUTO",0,t.arp.enabled?(t.chord.enabled?"BOTH":"ARP"):t.chord.enabled?"CHORD":"OFF");
     }

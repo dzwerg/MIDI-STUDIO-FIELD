@@ -1,7 +1,6 @@
-static void turn(int k,int d,bool shift=false) { key(k,OP1F_TURN,1024*d,shift); }
 static void routingTests() {
     start();
-    key(19); step();
+    openRouting(); step();
     assert(studio.page==Routing && test::textIs("MIDI ROUTING"));
     key(Click); inject(0x9f,55,80); step();
     assert(studio.track().input==15 && !studio.router.learn && test::sent.empty());
@@ -36,7 +35,7 @@ static void routingTests() {
     key(T1); key(Lift); key(Click+3); step();
     assert(!studio.track().enabled);
     test::sent.clear(); inject(0x9b,43,75); step(); assert(test::sent.empty());
-    start(); key(19); key(Drop); key(Drop);
+    start(); openRouting(); key(Drop); key(Drop);
     turn(3,-12); key(T2); turn(1,1); turn(2,12); key(T3); turn(1,1);
     key(T1); step();
     assert(studio.router.tab==Keyboard && test::textIs("FIRST KEY"));
@@ -49,19 +48,19 @@ static void routingTests() {
     key(Mic); key(Mic,OP1F_UP); step(); assert(sent(packet(0xb2,64,0)) && sent(packet(0xb3,64,127)));
     start();
     test::field=true; test::usb=false; step(); // disconnect closes pending input first
-    key(19); key(Lift); key(Click); step();
+    openRouting(); key(Lift); key(Click); step();
     assert(studio.router.tab==Monitor && studio.out.field && studio.out.online);
     key(45); turn(0,15,true); key(39); turn(1,1); step();
     assert(test::native.size()==1 && test::native[0]==0x9f3564 && test::sent.empty());
     test::field=false; step(); assert(studio.out.pending);
     test::field=true; step();
     assert(test::native.size()==2 && test::native[1]==0x8f3540);
-    key(40); step(); key(19); key(Lift); key(Click); step();
+    key(40); step(); openRouting(); key(Lift); key(Click); step();
     assert(!studio.out.field && !studio.out.online && test::native.back()==0x8f3740);
     start();
     test::field=true; key(39); step(); test::usb=false; step();
     assert(studio.out.pending);
-    key(19); key(Lift); key(Click); key(40); step();
+    openRouting(); key(Lift); key(Click); key(40); step();
     assert(studio.out.field && test::native.size()==1);
     test::usb=true; key(Click); step();
     assert(!studio.out.field && sent(packet(0xb0,123,0)));

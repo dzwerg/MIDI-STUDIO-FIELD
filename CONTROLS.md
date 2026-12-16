@@ -1,6 +1,6 @@
 # MIDI STUDIO FIELD · Bedienungsanleitung 0.10.0
 
-> Der unten beschriebene Stand 0.10.0 ist die Ausgangsversion. Die verbindliche neue Belegung steht im [UI-Auftrag einschließlich §26](LASTENHEFT.md). Sie ist in diesem Dokumentationsschritt noch nicht implementiert.
+> **Rework 1.0, Zwischenstand a1** · 1 LIVE, 2 SEQ, 3 REC, 5 ARP, 6 CHORD, 7 PERFORMANCE. PLAY folgt dem Modus und der aktiven Spur. T1–T4 wählen ausschließlich die Spur. Nur unter 7 kombiniert man Quellen. Grau wählt die Wiedergabe und Rot die Generatoren. Blau und Ocker schalten Mute und Solo. Shift + 4 öffnet die MIDI-Konfiguration. Der folgende Text beschreibt die historische Version 0.10.0. Die neuen Ansichten und Editoren folgen in den nächsten Schritten.
 
 Diese Anleitung gilt für das experimentelle Pack auf dem OP-1 Field. Der [Schnellstart](README.md#schnellstart) führt von der ersten Note bis zum gespeicherten Projekt.
 

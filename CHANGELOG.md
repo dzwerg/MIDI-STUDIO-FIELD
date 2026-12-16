@@ -192,3 +192,11 @@ Pack 13 startet nach NEW unmittelbar in LIVE. Der Eingangskanal bleibt bei fehle
 **docs: adopt the binding UI rework and verify the shared loop keys**
 
 Auftrag einschließlich §26 übernommen, widersprüchliche Vorgaben für die weitere Arbeit aufgehoben und Zuständigkeiten im Bestand geprüft. Das Handbuch und die Key-Matrix belegen die Doppelbelegung von 1–3. cf244e9 bestand CI nach einem HTTP-504-Fehler im ersten Download. Produktcode unverändert.
+
+## 1.0.0-a1 · Modus und Spur
+
+**feat: isolate playback and generators by mode and track**
+
+1, 2, 3, 5 und 6 spielen unmittelbar LIVE, SEQ, REC, ARP und CHORD. 7 kombiniert explizite Spureinstellungen. Moduswechsel geben Noten und HOLD frei. T1–T4 wählen die Spur. Die früheren globalen Schalter haben keine Wirkung.
+
+tests/engines.inc prüft alte Schalterwerte, Moduswechsel, PLAY, HOLD, Quellenbesitz und T1–T4. 96.000 Bedienaktionen mit 1.558 Anschlägen und 320 geprüften STOP- und Speicherpunkten bestanden.

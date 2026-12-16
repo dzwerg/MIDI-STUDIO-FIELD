@@ -10,7 +10,7 @@
     void routeInput(int v) {
         if (recording) { toast("FINISH REC FIRST"); return; }
         router.thru[active].release(out);
-        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
+        if (arpeggiates(active) || harmonizes(active)) resetGenerators(active);
         track().input=limit(v,0,Disabled);
     }
     void routeChannel(int v) {
@@ -18,7 +18,7 @@
         if (ch==track().channel) return;
         releaseControls(active);
         router.thru[active].release(out);
-        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
+        if (arpeggiates(active) || harmonizes(active)) resetGenerators(active);
         // Local and sequenced notes carry their original output address.
         if (players[active].pedals || players[active].bends) players[active].end(out);
         track().channel=ch;
@@ -26,7 +26,7 @@
     void routeThru(bool value) {
         if (value && !inputReady()) { toast("NO MIDI INPUT"); return; }
         router.thru[active].release(out);
-        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
+        if (arpeggiates(active) || harmonizes(active)) resetGenerators(active);
         track().route.thru=value;
         updateProtection();
     }
@@ -80,7 +80,7 @@
                     key=t.cc[j]; t.value[j]=b; break;
                 }
             }
-            if (t.route.thru && audible(i) && (t.arp.enabled || t.chord.enabled)) {
+            if (t.route.thru && audible(i) && (arpeggiates(i) || harmonizes(i))) {
                 if (type==0x80 || type==0x90) {
                     incomingRoot(i,channel+16*origin,type,key,b);
                     continue;
@@ -95,7 +95,7 @@
         Track& t=track();
         if (t.bus==secondary) return;
         router.thru[active].release(out);
-        if (t.arp.enabled || t.chord.enabled) resetGenerators(active);
+        if (arpeggiates(active) || harmonizes(active)) resetGenerators(active);
         releaseControls(active);
         players[active].end(out);
         lanes[active].release(out);
@@ -138,7 +138,7 @@
     }
     void cycleInput() {
         router.thru[active].release(out);
-        if (track().arp.enabled || track().chord.enabled) resetGenerators(active);
+        if (arpeggiates(active) || harmonizes(active)) resetGenerators(active);
         router.learn=0;
         Route& r=track().route;
         r.inLink=(r.inLink+1)%3;

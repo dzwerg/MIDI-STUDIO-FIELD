@@ -1,6 +1,6 @@
 // Four independent playback engines, monitored inputs and live layer owners.
 static void trackIsolation() {
-    start(); key(Seq); key(Tape); step(0);
+    start(); performanceMode(Together);
     for (unsigned i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];
         t.route.layer=t.route.thru=1;
@@ -19,12 +19,12 @@ static void trackIsolation() {
         assert(studio.out.pedalOwners[i]==1);
     }
     test::sent.clear();
-    key(T2,OP1F_DOWN_SHIFT,127,true); step(0);
+    key(T2); key(Click); step(0);
     assert(studio.running && studio.song.tracks[1].mute);
     assert(test::sent.size()==5 && sent(packet(0xb1,64,0)));
     for (unsigned word:test::sent) assert(((word>>8)&15)==1);
     assert(studio.out.refs[0][53] && studio.out.refs[3][53]);
-    key(Press); key(T4); key(Press,OP1F_UP); key(Click); key(Click,OP1F_UP); step(0);
+    key(T4); tap(Click+1); step(0);
     assert(studio.song.tracks[3].solo && studio.audibleMask()==8);
     for (int pitch:{32,53,72,86}) for (int i=0;i<Tracks;++i)
         assert(studio.out.refs[i][pitch]==(i==3));
@@ -33,7 +33,7 @@ static void trackIsolation() {
     assert(!studio.out.refs[3][53] && !studio.out.pedalOwners[3]);
     key(Mic,OP1F_UP); key(39,OP1F_UP); key(Stop); step(0);
     // Sources that share a channel must retain the pedal while any owner holds it.
-    start(); key(Seq); key(Tape); step(0);
+    start(); performanceMode(Together);
     Track& t=studio.track();
     Step& s=studio.step();
     s.ccOn=1; s.cc=64; s.value=127;
@@ -44,14 +44,14 @@ static void trackIsolation() {
     assert(studio.out.pedalOwners[0]==4);
     setSource(0,NoSource);
     assert(studio.out.pedalOwners[0]==2 && !sent(packet(0xb0,64,0)));
-    key(T2,OP1F_DOWN_SHIFT,127,true); step(0);
+    key(T2); key(Click); step(0);
     assert(studio.out.pedalOwners[0]==1 && !sent(packet(0xb0,64,0)));
     key(Mic,OP1F_UP); step(0);
     assert(!studio.out.pedalOwners[0] && nSent(packet(0xb0,64,0))==1);
     key(Stop); step(0);
 }
 static void fourTrackLoad() {
-    start(); key(Seq); key(Tape); step(0);
+    start(); performanceMode(Together);
     const unsigned bars=64;
     studio.song.bpm=300;
     studio.clockOption(1,true);

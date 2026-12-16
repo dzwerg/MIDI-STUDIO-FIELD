@@ -7,7 +7,7 @@ static void dispatchTests() {
     dispatch(0x90,60,101);
     assert(test::passed==1 && device.read==device.write);
     start(); test::dispatcher=true;
-    key(19); step(0); assert(studio.osAvailable && studio.inputAvailable);
+    openRouting(); step(0); assert(studio.osAvailable && studio.inputAvailable);
     tap(Click+2); turn(1,1); step(0);
     dispatch(0x90,63,94); inject(0x90,63,103); step(0);
     assert(nSent(packet(0x91,63,94))==1 && studio.out.refs[1][63]==2);

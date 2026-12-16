@@ -7,7 +7,7 @@ struct Studio {
     Project song;
     SavedState saved;
     bool dirty() const { return saved.changed(song); }
-    u8 returnPage;
+    u8 mode,returnPage,steps[Tracks];
     bool setup;
     u8 section,replaceMask;
     u32 replaceUntil;
@@ -23,7 +23,7 @@ struct Studio {
     Capture capture[Tracks];
     TakePlayer players[Tracks];
     u32 recordMask;
-    bool captured,keepPlayback;
+    bool stepRecording;
     Performance performance[Tracks];
     ChordEdit chords;
     Clock preview;
@@ -124,25 +124,25 @@ struct Studio {
         help = edit.holding = chords.learning = false;
         files.confirm=midiFiles.confirm=false; confirmClear=replaceMask=0;
     }
-    void select(unsigned i, bool shift, unsigned mods) {
+    void select(unsigned i) {
+        if (active==i) return;
         router.learn=0;
-        Track& t = song.tracks[i];
-        if (shift || (mods&1)) {
-            const u32 before=audibleMask();
-            if (shift) t.mute^=1;
-            else t.solo^=1;
-            updateAudible(before);
+        chords.learning=false; chords.index=0;
+        replaceMask=confirmClear=0;
+        files.confirm=midiFiles.confirm=false;
+        if ((mode==Sequencer || mode==Recorder) && running && !recording) stop();
+        if (mode==Arp || mode==Chord) {
+            // Held generators belong to the previous focus, including HOLD.
+            silence(false);
+            out.cancel(Together,-1,true);
         }
-        else if (mods & 2) chooseSource(i,t.source^PatternOnly);
-        else if (mods & 8) chooseSource(i,t.source^TakeOnly);
-        else if (mods & 4) toggleArm(i);
-        else {
-            chords.learning=false; chords.index=0;
-            active=i; centre();
-            edit.cursor=limit(edit.cursor,0,pattern().length-1);
-            edit.tone=0;
-            if (page==Editor) roll.open(t.take);
-        }
+        centre();
+        steps[active]=edit.cursor;
+        active=i;
+        edit.cursor=limit(steps[i],0,pattern().length-1);
+        edit.tone=0;
+        if (page==Editor) roll.open(track().take);
+        clear(residue);
     }
     void note(int k, int v) {
         if (v == 0) { releaseKeyboard(k); return; }
@@ -198,7 +198,7 @@ struct Studio {
             residue[k] -= d*1024;
             if (!d) return;
             if (setup) setupTurn(k,d);
-            else if (page==TrackList) trackTurn(k,d);
+            else if (page==TrackList || page==Concert) trackTurn(k,d);
             else if (page==Sequencer) seqTurn(k,d,e.shift,e.mods?1u<<k:0);
             else if (page==Recorder) recorderTurn(k,d);
             else if (page==Routing) routeTurn(k,d);
@@ -240,26 +240,38 @@ struct Studio {
             toast(e.shift?"PANIC":"STOPPED");
             return;
         }
-        if (k==Seq || k==Tape) { toggleEngine(k==Seq?PatternOnly:TakeOnly); return; }
+        if (k>=T1 && k<=T4) { select(k-T1); return; }
+        if (k==Seq || k==Tape) return;
         if (k==Play || k==Rec) help=false;
         if (help && soundIndex(k)<0 && k!=Mixer && k!=Tempo) return;
         if (k==Synth) { openSetup(); return; }
         if (k==Mixer) { enter(page==TrackList?int(returnPage):int(TrackList)); return; }
         if (k==Rec) { recordButton(e.shift); return; }
-        if (k==Play) { if (!recording) start(e.shift); return; }
+        if (k==Play) {
+            if (!recording && (mode==Recorder || mode==Sequencer || mode==Concert ||
+                song.clockOut || song.transportOut)) start(e.shift);
+            return;
+        }
         if (k==Tempo) { enter(page==Settings?int(returnPage):int(Settings)); return; }
         int sound=soundIndex(k);
         if (sound>=0 && edit.holding && page==Sequencer) {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
+        if (sound==Editor && e.shift) { enter(page==Routing?int(mode):int(Routing)); return; }
+        if (sound==Editor && mode!=Recorder) {
+            if (page!=mode) enter(mode);
+            openSetup();
+            return;
+        }
+        if (sound==Editor && page==Editor) { enter(mode); return; }
         if (sound>=0 && sound<=Projects) {
             enter(sound);
             edit.holding=sound==Sequencer;
             return;
         }
         if (setup && setupAction(k,e.shift)) return;
-        if (page==TrackList && k>=Click && k<Click+4) { trackClick(k-Click); return; }
+        if ((page==TrackList || page==Concert) && k>=Click && k<Click+4) { trackClick(k-Click); return; }
         if (page==Projects && (k==Lift || k==Drop) && !e.shift) { toggleMidiFiles(); return; }
         if (page==Projects && k>=Click && k<Click+4) {
             if (midiFiles.visible) fileAction(k);
@@ -285,7 +297,6 @@ struct Studio {
             note(index,e.value);
             return;
         }
-        if (k>=T1 && k<=T4) { select(k-T1,e.shift,e.mods); return; }
         if (k==Mic) for (int i=0;i<Tracks;++i) {
             Track& dest=song.tracks[i];
             if (!audible(i) || !dest.route.local || (i!=active && !dest.route.layer)) continue;

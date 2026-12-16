@@ -99,7 +99,7 @@ static void fileCodecTests() {
     assert(!w.encode(p,p.name,0,9));
 }
 static void firstContinue() {
-    start(); key(Seq); step(0);
+    start(); tap(46); step(0);
     studio.step().put(60,77);
     studio.step().micro=20; // 48 ticks at the default sixteenth note
     studio.clockOption(1,true);
@@ -176,7 +176,7 @@ static void projectTests() {
     assert(test::writes==old);
     test::memoryReady=false; fileOpRun(SaveSong,5); test::memoryReady=true;
     assert(test::writes==old);
-    tap(Play); step(0); fileOpRun(SaveSong,6); assert(test::textIs("STOP FIRST") && test::writes==old);
+    tap(47); tap(Play); step(0); fileOpRun(SaveSong,6); assert(test::textIs("STOP FIRST") && test::writes==old);
     tap(Stop); step(0);
     fileOpRun(SaveSong,6); assert(test::writes==old+1);
     tap(Click+3); step(0); test::files["msf07b.msf"]={1,2,3};

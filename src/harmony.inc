@@ -31,19 +31,19 @@
         Track& t=song.tracks[i];
         Performance& perf=performance[i];
         if (root.count) endRoot(i,root);
-        if (t.arp.enabled && !perf.held && perf.size) {
+        if (arpeggiates(i) && !perf.held && perf.size) {
             finishPulse(i);
             perf.empty();
         }
-        if (!t.arp.enabled && t.mode==Mono) {
+        if (!arpeggiates(i) && !harmonizes(i) && t.mode==Mono) {
             for (Root& other:perf.keys) if (other.count) endRoot(i,other);
             for (InputRoot& r:perf.external) if (r.depth && &r.root!=&root) {
                 endRoot(i,r.root); r.depth=0;
             }
         }
-        root.arp=t.arp.enabled;
+        root.arp=arpeggiates(i);
         u8 pitches[Voices];
-        const int n=t.chord.expand(pitches,base);
+        const int n=t.chord.expand(pitches,base,harmonizes(i));
         for (int j=0;j<n;++j) {
             int pitch=pitches[j]+t.transpose;
             if (pitch<0 || pitch>127) continue;
@@ -53,7 +53,7 @@
             else {
                 record(i,0x90,pitches[j],velocity);
                 out.on(root.voices[v],t.address(),pitch,velocity);
-                if (t.mode==Mono) break;
+                if (t.mode==Mono && !harmonizes(i)) break;
             }
         }
     }
@@ -79,7 +79,7 @@
         for (int i=0;i<Tracks;++i) {
             Track& t=song.tracks[i];
             Performance& p=performance[i];
-            if (!t.arp.enabled || !p.size || !audible(i)) {
+            if (!arpeggiates(i) || !p.size || !audible(i)) {
                 if (p.sounding) finishPulse(i);
                 p.started=false;
                 continue;
@@ -122,7 +122,7 @@
     }
     void arpAction(int k) {
         ArpConfig& a=track().arp;
-        if (k==Click) {
+        if (k==Click && mode==Concert) {
             resetGenerators(active);
             router.thru[active].release(out);
             a.enabled^=1;
@@ -190,14 +190,12 @@
             } else {
                 if (!chords.draft.count) { toast("PLAY THE ROOT FIRST"); return; }
                 shape=chords.draft;
-                if (!chord.enabled) toggleChord();
                 toast("CHORD STORED");
                 chords.learning=false; chords.index=0;
             }
             return;
         }
         if (chords.learning) { if (k==Cut) chords.learning=false; return; }
-        if (k==Click) toggleChord();
         if (k==Click+1) {
             if (!chords.index) { toast("ROOT IS FIXED"); return; }
             shape.erase(chords.index); chords.index=0;

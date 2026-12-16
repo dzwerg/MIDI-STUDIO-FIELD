@@ -149,7 +149,7 @@ static void routing() {
     studio.out.off(v); studio.out.flush(); assert(test::sent.size()==1);
     studio.out.off(w); studio.out.flush(); assert(test::sent.size()==2);
     assert(test::sent[1]==packet(0x85,72,64));
-    key(T1,OP1F_DOWN_SHIFT,127,true); key(39); step();
+    key(Mixer); key(T1); key(0,OP1F_TURN,1024); key(39); step();
     assert(studio.track().mute && !sent(packet(0x9f,53,100)));
 }
 static void failures() {
@@ -172,6 +172,14 @@ static void failures() {
     key(39); step(); assert(studio.keyDown[0] && test::sent.empty());
     key(39,OP1F_UP); step(); assert(!studio.keyDown[0]);
 }
+static void shifted(unsigned k) { key(k,OP1F_DOWN_SHIFT,127,true); }
+static void tap(unsigned k) { key(k); key(k,OP1F_UP); }
+static void turn(int k,int d,bool shift=false) { key(k,OP1F_TURN,1024*d,shift); }
+static void performanceMode(unsigned sources) {
+    tap(19); step(0);
+    for (auto& t:studio.song.tracks) t.source=sources;
+}
+static void openRouting() { shifted(16); }
 #include "sequence.inc"
 #include "recorder.inc"
 #include "routing.inc"

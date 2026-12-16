@@ -1,7 +1,7 @@
     void arpeggiator() {
         const ArpConfig& a=s->track().arp;
         const Performance& p=s->performance[s->active];
-        label(10,66,a.enabled?"ON":"OFF",a.enabled?Mint:Red);
+        label(10,66,"ON",Mint);
         label(70,66,a.hold?"HOLD":"KEYS",a.hold?Gold:Dim);
         b.start("SW ").num(a.swing).ch('%');
         label(152,66,b.data,White);
@@ -15,7 +15,7 @@
             box(x,150-h,2,h,p.sounding && p.note==n?White:p.length && p.velocity[n]?color(s->active):Raised);
             if (!(n%12)) box(x,151,2,3,Line);
         }
-        label(10,160,"BLUE ON/OFF   OCHRE RESTART   GRAY ORDER   RED HOLD   SYNTH SETUP",Dim,1);
+        label(10,160,"OCHRE RESTART   GRAY ORDER   RED HOLD   SYNTH SETUP",Dim,1);
         if (shift) { arpSetupKnobs(); return; }
         knob(0,"ORDER",0,arpName(a.order));
         knob(1,"RATE",0,division(a.rate));
@@ -32,7 +32,7 @@
             label(88,68,!shape.count?"1 PLAY ROOT":"2 ADD NOTES",Gold);
             if (shape.count) label(262,68,"3 RED SAVE",Mint);
         } else {
-            label(10,68,chord.enabled?"ON":"OFF",chord.enabled?Mint:Dim);
+            label(10,68,s->harmonizes(s->active)?"ON":"OFF",s->harmonizes(s->active)?Mint:Dim);
             label(82,68,b.start("SHAPE ").num(chord.selected+1).data,Blue);
             label(227,68,"RED LEARN",Red);
         }

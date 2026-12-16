@@ -6,7 +6,7 @@ static void hostTests() {
     test::host=3; step(); step();
     assert(studio.out.online && studio.out.second.online && studio.out.link==Host1);
     assert(test::textIs("H1"));
-    tap(19); tap(Lift); tap(T2); turn(1,1); turn(2,2); step(0);
+    openRouting(); tap(Lift); tap(T2); turn(1,1); turn(2,2); step(0);
     assert(studio.track().bus && studio.song.sync==3 && test::textIs("B HOST2"));
     tap(45); turn(0,14,true); tap(T1); turn(0,15,true); key(39); tap(T2); key(40); step(0);
     assert(test::textIs("H2"));
@@ -16,7 +16,7 @@ static void hostTests() {
     key(Mic); turn(1,1); key(Press); turn(3,1); key(Press,OP1F_UP); step(0);
     assert(delivered(test::portB,packet(0xbf,64,127)) && delivered(test::portB,packet(0xbf,71,65)));
     assert(delivered(test::portB,packet(0xef,0,66)) && delivered(test::portB,packet(0xef,0,64)));
-    tap(19); turn(3,-1); key(40,OP1F_UP); key(Mic,OP1F_UP); step(0);
+    openRouting(); turn(3,-1); key(40,OP1F_UP); key(Mic,OP1F_UP); step(0);
     assert(delivered(test::portB,packet(0x8f,55,64)) && delivered(test::portB,packet(0xbf,64,0)));
     key(39,OP1F_UP); turn(3,1); tap(Tempo); tap(Click+1); tap(Play); step(0); step(125);
     tap(Stop); shifted(Play); tap(Stop); step(0);
@@ -36,7 +36,7 @@ static void hostTests() {
     assert(delivered(test::portA,packet(0x8f,55,64)));
     test::host=3; step(); assert(delivered(test::portB,packet(0xbf,123,0)));
     test::portA.clear(); test::portB.clear();
-    tap(19); tap(T2); // 7 always opens the channel tab
+    openRouting(); tap(T2); // 7 always opens the channel tab
     turn(0,14); tap(Click+2); step(0);
     assert(studio.track().input==15 && studio.track().route.thru);
     const u32 batch[]={packet(0x9f,60,106),packet(0xbf,1,112),packet(0xcf,55),
@@ -50,7 +50,7 @@ static void hostTests() {
     test::put[0]=0xffffffffu;
     tap(T1); tap(41); step(0); assert(sent(packet(0x9f,57,100)) && sent(packet(0x8f,57,64)));
     start();
-    test::host=3; step(); step(); tap(19); tap(Lift); tap(Click+1); tap(Click+2); step(0);
+    test::host=3; step(); step(); openRouting(); tap(Lift); tap(Click+1); tap(Click+2); step(0);
     assert(studio.track().bus && studio.song.sync==2);
     test::files.clear();
     fileOpRun(SaveSong); start(); fileOpRun(LoadSong);

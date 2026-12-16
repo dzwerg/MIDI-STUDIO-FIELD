@@ -52,7 +52,7 @@ static void setupTests() {
 
 static void toolTests() {
     start();
-    tap(16); tap(39); tap(41); tap(Synth); step(0);
+    tap(47); tap(16); tap(39); tap(41); tap(Synth); step(0);
     assert(studio.setup && test::textIs("EDIT TOOLS"));
     expectGuide();
     turn(0,1); tap(Click+3); step(0);
@@ -80,17 +80,17 @@ static void toolTests() {
     assert(studio.track().chord.current().reference==53 && test::sent.empty());
     fileOpRun(SaveSong); start(); fileOpRun(LoadSong); tap(18); step(0);
     assert(test::textIs("F3") && test::textIs("A3") && test::textIs("C4"));
-    tap(17); tap(Click); key(39); step(0);
+    tap(17); key(39); step(0);
     assert(studio.performance[0].sounding);
     test::sent.clear(); tap(18); tap(Click); step(0);
-    assert(!studio.track().chord.enabled && studio.performance[0].sounding && test::sent.empty());
+    assert(studio.harmonizes(0) && !studio.performance[0].sounding && sent(packet(0x80,53,64)));
     key(39,OP1F_UP); tap(Stop); step(0);
     start();
-    tap(19); turn(0,1); turn(1,2); turn(2,1); turn(3,1); step(0);
+    openRouting(); turn(0,1); turn(1,2); turn(2,1); turn(3,1); step(0);
     assert(studio.track().input==1 && studio.track().channel==2 && studio.track().route.thru);
     assert(studio.track().bus && test::textIs("B HOST2"));
     expectGuide();
     for (int i=0;i<3;++i) { tap(Drop); step(0); expectGuide(); }
-    tap(19); step(0); assert(studio.router.tab==Channels);
+    openRouting(); openRouting(); step(0); assert(studio.router.tab==Channels);
     std::puts("PASS tools: edit menu, transpose, group, cut/paste, chord labels and direct MIDI routing");
 }

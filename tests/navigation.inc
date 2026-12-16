@@ -10,21 +10,21 @@ static void navigationTests() {
         assert(!studio.help && !studio.running && !studio.recording);
     }
     assert(studio.page==TrackList && test::textIs("TRACKS"));
-    turn(0,12); turn(1,1); tap(Click); tap(Click+1); step(0);
+    turn(0,1); turn(1,1); step(0);
     Track& t=studio.track();
-    assert(t.channel==15 && t.bus && t.mute && t.solo && studio.dirty() && test::textIs("*"));
-    tap(Click); tap(Click+1); turn(2,-2); turn(3,3); tap(Click+2); step(0);
+    assert(t.channel==3 && !t.bus && t.mute && t.solo && studio.dirty() && test::textIs("*"));
+    tap(Click); tap(Click+1); turn(2,1); turn(3,3); tap(Click+2); step(0);
     assert(t.source==PatternOnly && t.chord.enabled && t.arp.enabled && !studio.armed(3));
     tap(Click+3); step(0); assert(studio.armed(3) && !studio.song.manualArm);
     tap(Drum); step(0); assert(studio.page==Projects && !studio.song.engines);
     fileOpRun(SaveSong); assert(test::textIs("SAVE VERIFIED"));
     assert(!studio.dirty() && !test::textIs("*"));
-    tap(Seq); step(0); assert(studio.dirty());
-    tap(Seq); step(0); assert(!studio.dirty());
+    tap(19); turn(2,1); step(0); assert(studio.dirty());
+    turn(2,-1); step(0); assert(!studio.dirty());
     tap(46); turn(0,2); step(0); assert(!studio.dirty());
     tap(39); step(0); assert(studio.dirty());
     fileOpRun(LoadSong); assert(!studio.dirty());
-    tap(16); tap(39); step(0); assert(studio.dirty());
+    tap(47); tap(16); tap(39); step(0); assert(studio.dirty());
     fileOpRun(SaveSong); assert(!studio.dirty());
     tap(45); turn(0,1); step(0); assert(studio.dirty());
     std::puts("PASS navigation: status, help, track overview, automatic arm and change indicators");

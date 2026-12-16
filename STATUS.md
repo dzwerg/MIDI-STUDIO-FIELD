@@ -1,24 +1,26 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 0.10.0 · experimentell
+Aktuelle Version: 1.0.0-a1 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Bestandsaufnahme und Festlegung der Bedienung
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Modus und Spur
 
-Letzter dokumentierter Commit: docs: adopt the binding UI rework and verify the shared loop keys (auf cf244e9)
+Letzter dokumentierter Commit: feat: isolate playback and generators by mode and track (auf f547c54)
 
-Letzter erfolgreicher Build: 0.10.0 · BF707 Pack 13 zweimal bytegleich · 191204 Byte · SHA-256 7b5b017c49ca905c98c5a28675030049449401486fb5faf8d25e3f977c867817
+Letzter erfolgreicher Build: 1.0.0-a1 · BF707 Pack 14 zweimal bytegleich · 192428 Byte · SHA-256 b1a8d4543b9d99dfbfecbe61fff5fe290d58a61a1acd8e6db5a8007a936c4f9f
 
-Letzter automatisierter Test: [cf244e9](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) nach erneutem Start des zuvor abgebrochenen Downloads grün. Nur Dokumentation in diesem Schritt.
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49933171665) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Ausgangsstand 0.10.0, Pack 13. LASTENHEFT.md §§1–26 ersetzt die Bedienvorgaben. Funktionen und Tasten sind in ARCHITECTURE.md zugeordnet. Rework noch in Entwicklung.
+1, 2, 3, 5 und 6 spielen unmittelbar LIVE, SEQ, REC, ARP und CHORD. 7 kombiniert explizite Spureinstellungen. Moduswechsel geben Noten und HOLD frei. T1–T4 wählen die Spur. Die früheren globalen Schalter haben keine Wirkung.
 
 ## Fertiggestellte Funktionen
 
-Implementiert und kompiliert sind acht Hauptbereiche, global getrennte Pattern- und Take-Wiedergabe, vier Spuren mit eigenen Quellen, Live Play, Step, Recorder, Piano Roll, Arpeggiator, Chord Mode, Routing, Projekte und SMF-Import/-Export. Die Bedienung ist im [Schnellstart](README.md#schnellstart) und in der [vollständigen Anleitung](CONTROLS.md) beschrieben.
+Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiator, Chord Mode, Routing, Projekte und SMF-Import/-Export wurden aus 0.10.0 übernommen.
+
+- Modus und Spur · 1, 2, 3, 5 und 6 spielen unmittelbar LIVE, SEQ, REC, ARP und CHORD. 7 kombiniert explizite Spureinstellungen. Moduswechsel geben Noten und HOLD frei. T1–T4 wählen die Spur. Die früheren globalen Schalter haben keine Wirkung.
 
 ## Teilweise implementierte Funktionen
 
@@ -26,7 +28,7 @@ BLE kann über die vom OS registrierten Wege erreichbar sein. Keine Bestätigung
 
 ## Softwareseitig getestete Funktionen
 
-Alle 15 UI-Regressionsfälle bestanden im Hostmodell. Ubuntu mit ASan/UBSan und Mido sowie Windows mit zwei unabhängigen Blackfin-Builds gegen Base 79 waren erfolgreich. Eingeschlossen sind Layout, Projektschutz, MSFP v6, SMF, 64 Takte bei 300 BPM mit vier Spuren zu je 16 Sequencer-Stimmen, Loop-Overdub und 6144 Clock-Pulsen. Der zusätzliche Gestentest verwendet neue Projekte, zeitweise blockierte Ausgabe und 320 Stopps mit Speicherkontrolle.
+Historischer Nachweis bis 0.10.0 im [Testplan](TESTPLAN.md). Für den neuen Stand sind die Tests dort je Zwischenversion aufgeführt.
 
 ## Auf Hardware getestete Funktionen
 
@@ -36,7 +38,7 @@ Für 0.10.0 und das Rework liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-Modus-Isolation, Spurwahl, Ansichten, Werkzeuge, Speicher und DJ gemäß [TODO.md](TODO.md). Anschließend Bedienversuch und Geräteabnahme #2–4.
+Ansichten, Werkzeuge, Speicher und DJ gemäß [TODO.md](TODO.md). Anschließend Bedienversuch und Geräteabnahme #2–4.
 
 ## Bekannte Fehler
 
@@ -52,4 +54,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Modus und Unteransicht trennen. T1–T4 und Transport isolieren, Generatorfreigaben explizit ableiten und Regressionen auf geänderte Bedienwege umstellen.
+Die Übergangsanzeigen in status_view.inc und display.hpp ersetzen. Kontext für 4, Shift + 4 und Shift + 8 abschließen. Gedrückte Drehgesten, Synth/Drum und Lift/Drop als Menütasten entfernen. REC direkt als Piano Roll darstellen.

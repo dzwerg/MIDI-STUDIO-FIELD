@@ -47,10 +47,10 @@ struct ChordConfig {
             for (int j=0;j<3 && presets[i][j];++j) shape.append(presets[i][j]);
         }
     }
-    int expand(u8* notes,int root) const {
+    int expand(u8* notes,int root,bool generate) const {
         int n=0;
         const Shape& s=shapes[selected];
-        for (int j=0;j<(enabled?s.count:1);++j) {
+        for (int j=0;j<(generate?s.count:1);++j) {
             int pitch=root+s.offset[j];
             if (pitch>=0 && pitch<=127) notes[n++]=pitch;
         }

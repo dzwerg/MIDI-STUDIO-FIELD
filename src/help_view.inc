@@ -10,7 +10,7 @@
         label(10,157,first,Gold,1);
         label(10,169,second,White,1);
         label(10,181,third,White,1);
-        label(10,196,"SEQ PATTERNS   TAPE TAKES   PLAY START   SHIFT + PLAY CONTINUE",Mint,1);
+        label(10,196,"1 LIVE   2 SEQ   3 REC   5 ARP   6 CHORD   7 PERFORMANCE",Mint,1);
         label(10,208,"REC RECORD   STOP FINISH   SHIFT + STOP PANIC   MIXER TRACKS   1-8 PAGES",Dim,1);
     }
     void help() {

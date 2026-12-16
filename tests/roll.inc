@@ -1,5 +1,3 @@
-static void shifted(unsigned k) { key(k,OP1F_DOWN_SHIFT,127,true); }
-static void tap(unsigned k) { key(k); key(k,OP1F_UP); }
 static void validPairs(const Take& t,const PianoRoll& r) {
     for (int i=0;i<t.count;++i) {
         const Point& e=t.points[i];
@@ -15,7 +13,7 @@ static void rollTests() {
     start();
     Take& t=studio.track().take;
     PianoRoll& r=studio.roll;
-    key(16); tap(39); tap(40); tap(41); step(0);
+    key(47); key(16); tap(39); tap(40); tap(41); step(0);
     assert(studio.page==Editor && test::textIs("PIANO ROLL") && t.count==6);
     assert(t.points[r.focus].a==57 && r.pair[r.focus]==5 && r.width()==30000);
     validPairs(t,r);
@@ -52,7 +50,7 @@ static void rollTests() {
     turn(1,-128,true); key(Left); key(Click+1); step(0);
     validPairs(t,r);
     start();
-    tap(16); tap(39); tap(40); key(Tape); key(Play); step(0); assert(studio.out.refs[0][53]);
+    tap(47); tap(16); tap(39); tap(40); key(Play); step(0); assert(studio.out.refs[0][53]);
     step(30); turn(3,3); step(0);
     assert(!studio.out.refs[0][53] && !studio.out.refs[0][55] && studio.running);
     step(150); assert(nSent(packet(0x90,53,100))==2); // one audition, one player attack
@@ -85,9 +83,9 @@ static void rollTests() {
     t.insert(Point{0,0xc0,10,0,0}); t.insert(Point{200,0xd0,14,0,0});
     t.insert(Point{300,0xb0,64,127,0}); t.insert(Point{500,0xe0,0,31,0});
     t.duration=1200;
-    key(16); turn(3,5); turn(0,1); turn(3,-2); step(0);
+    key(47); key(16); turn(3,5); turn(0,1); turn(3,-2); step(0);
     assert(t.points[0].a==15 && t.points[1].a==12);
-    turn(0,2); turn(3,16); key(Tape); key(Play); step(0); step(6);
+    turn(0,2); turn(3,16); key(Play); step(0); step(6);
     assert(t.points[3].b==47 && sent(packet(0xc0,15)) && sent(packet(0xd0,12)));
     assert(sent(packet(0xb0,64,0)) && sent(packet(0xe0,0,64)));
     std::puts("PASS editor: notes, chords, CC, paired edits, paste, undo/redo, playback, 4096 events");

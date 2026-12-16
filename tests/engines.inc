@@ -1,4 +1,4 @@
-// UI specification sections 3-6 and 21. Drive the real input/frame callbacks.
+// Rework sections 2-7 and 23. Drive the real input/frame callbacks.
 static void controllerDefault() {
     start();
     assert(!studio.song.engines && !studio.running && !studio.recording);
@@ -9,7 +9,7 @@ static void controllerDefault() {
     tap(Rec); key(40); step(0);
     assert(studio.recording && studio.recordMask==4 && !studio.song.engines);
     step(60); key(40,OP1F_UP); tap(Stop); step(0);
-    assert(!studio.recording && !studio.running && studio.song.engines==TakeOnly);
+    assert(!studio.recording && !studio.running && !studio.song.engines && studio.sources(2)==TakeOnly);
     assert(studio.track().take.count==2 && !studio.song.tracks[0].take.count);
     assert(!sent(packet(0xb2,123,0)) && !sent(packet(0xb2,120,0)));
     test::sent.clear(); tap(Play); step(0);
@@ -32,27 +32,28 @@ static void globalSwitch() {
         t.take.insert(Point{2*Beat,0x80,u8(70+i),60,0});
         t.take.duration=2*Beat;
     }
-    tap(Seq); tap(Tape); tap(Play); key(39); step(0);
-    assert(studio.song.engines==Together && studio.page==Live);
+    performanceMode(Together); tap(Play); key(39); step(0);
+    assert(studio.sources(0)==Together && studio.page==Concert);
     for (int i=0;i<Tracks;++i) {
         assert(studio.out.refs[i][40+i] && studio.out.refs[i][70+i]);
         assert(sent(packet(0xb0+i,72,87)) && studio.lanes[i].repeats);
     }
-    test::sent.clear(); tap(Seq); step(0);
-    assert(studio.running && studio.song.engines==TakeOnly && studio.out.refs[0][53]);
+    test::sent.clear();
+    for (int i=0;i<Tracks;++i) setSource(i,TakeOnly);
+    assert(studio.running && studio.sources(0)==TakeOnly && studio.out.refs[0][53]);
     assert(test::sent.size()==4);
     for (int i=0;i<Tracks;++i) {
         assert(!studio.out.refs[i][40+i] && studio.out.refs[i][70+i]);
         assert(!studio.lanes[i].repeats && sent(packet(0x80+i,40+i,64)));
     }
     test::sent.clear();
-    for (unsigned k:{45u,46u,47u,16u,17u,18u,19u,20u,unsigned(Tempo)}) {
+    for (unsigned k:{19u,20u,unsigned(Mixer),unsigned(Tempo),unsigned(Seq),unsigned(Tape)}) {
         tap(k); step(12);
-        assert(studio.running && studio.song.engines==TakeOnly && !studio.recording);
+        assert(studio.running && studio.sources(0)==TakeOnly && !studio.recording);
         assert(test::textIs("SEQ OFF") && test::textIs("TAKES ON"));
     }
     step(250); assert(test::sent.empty());
-    tap(Tape); step(0);
+    for (int i=0;i<Tracks;++i) setSource(i,NoSource);
     assert(test::sent.size()==4 && studio.out.refs[0][53]);
     for (int i=0;i<Tracks;++i) assert(!studio.out.refs[i][70+i]);
     key(39,OP1F_UP); tap(Stop); step(0);
@@ -67,15 +68,15 @@ static void pendingSteps() {
     start(); test::busy=true;
     Step& s=studio.step();
     s.put(60,100); s.repeat=4; s.ccOn=1; s.cc=1; s.value=123;
-    tap(Seq); tap(Play); step(0); step(65); key(39); step(0);
+    performanceMode(PatternOnly); tap(Play); step(0); step(65); key(39); step(0);
     assert(studio.out.queued() && test::sent.empty());
-    tap(Seq); step(0); test::busy=false; step(50);
+    setSource(0,NoSource); test::busy=false; step(50);
     assert(test::sent.size()==1 && sent(packet(0x90,53,100)));
     key(39,OP1F_UP); tap(Stop); step(0);
     assert(test::sent.size()==2 && sent(packet(0x80,53,64)));
     start(); test::busy=true;
     studio.step().put(53,100);
-    tap(Seq); tap(Play); key(39); tap(Seq); step(0);
+    performanceMode(PatternOnly); tap(Play); key(39); setSource(0,NoSource);
     assert(studio.out.refs[0][53]==1);
     test::busy=false; step(0);
     assert(test::sent.size()==1 && sent(packet(0x90,53,100)));
@@ -84,9 +85,9 @@ static void pendingSteps() {
 static void independentArp() {
     start();
     studio.step().put(42,80);
-    tap(17); tap(Click); key(39); tap(Seq); tap(Play); step(0);
+    performanceMode(PatternOnly); turn(3,1); key(39); tap(Play); step(0);
     assert(studio.performance[0].sounding && studio.out.refs[0][42]);
-    test::sent.clear(); tap(Seq); step(0);
+    test::sent.clear(); setSource(0,NoSource);
     assert(studio.performance[0].sounding && studio.running && !studio.out.refs[0][42]);
     step(250); assert(sent(packet(0x90,53,100)) && !sent(packet(0x90,42,80)));
     chord(); test::frame.page=nullptr; step();
@@ -94,7 +95,8 @@ static void independentArp() {
 }
 static void engineFiles() {
     start(); test::files.clear();
-    tap(Tape); tap(T3); step(0); studio.toggleArm(0);
+    studio.song.engines=TakeOnly; // synthetic v6 fixture, ignored at playback
+    tap(T3); step(0); studio.toggleArm(0);
     fileOpRun(SaveSong);
     fileOpRun(NewSong);
     assert(!studio.song.engines && !studio.song.manualArm);
@@ -122,15 +124,15 @@ static void playbackBackpressure() {
     start(); test::busy=true;
     Step& s=studio.step();
     s.ccOn=1; s.cc=64; s.value=127;
-    tap(Seq); tap(Play); step(0); tap(Seq); step(0);
+    performanceMode(PatternOnly); tap(Play); step(0); setSource(0,NoSource);
     test::busy=false; step(0);
     assert(test::sent.empty() && !studio.out.pedalOwners[0]);
 
     // The same switch after delivery owes exactly one pedal-up.
     start();
     studio.step().ccOn=1; studio.step().cc=64; studio.step().value=127;
-    tap(Seq); tap(Play); step(0); test::busy=true;
-    tap(Seq); step(0); test::busy=false; step(0);
+    performanceMode(PatternOnly); tap(Play); step(0); test::busy=true;
+    setSource(0,NoSource); test::busy=false; step(0);
     assert(test::sent.size()==2 && nSent(packet(0xb0,64,0))==1);
 
     // Per-track gates must not discard the other track's pending attack or CC.
@@ -139,7 +141,7 @@ static void playbackBackpressure() {
         Step& st=studio.song.tracks[i].patterns.current().steps[0];
         st.put(64,101); st.ccOn=1; st.cc=72; st.value=87;
     }
-    tap(Seq); tap(Play); step(0);
+    performanceMode(PatternOnly); tap(Play); step(0);
     studio.chooseSource(0,TakeOnly);
     test::busy=false; step(0);
     assert(test::sent.size()==2 && sent(packet(0x91,64,101)) && sent(packet(0xb1,72,87)));
@@ -150,8 +152,8 @@ static void playbackBackpressure() {
     start(); test::busy=true; studio.step().put(60,90);
     Take& a=studio.track().take;
     a.insert(Point{0,0x90,60,95,0}); a.insert(Point{Beat,0x80,60,64,0}); a.duration=Beat;
-    tap(Seq); tap(Tape); tap(Play); step(0);
-    tap(Seq); step(0); tap(Tape); step(0);
+    performanceMode(Together); tap(Play); step(0);
+    setSource(0,TakeOnly); setSource(0,NoSource);
     test::busy=false; step(0);
     assert(test::sent.empty() && !studio.out.refs[0][60]);
 
@@ -159,8 +161,8 @@ static void playbackBackpressure() {
     start();
     Take& b=studio.track().take;
     b.insert(Point{0,0xe0,0,85,0}); b.insert(Point{Beat/2,0xe0,0,64,0}); b.duration=Beat;
-    tap(Tape); tap(Play); step(0);
-    test::busy=true; step(260); tap(Tape); step(0); test::busy=false; step(0);
+    performanceMode(TakeOnly); tap(Play); step(0);
+    test::busy=true; step(260); setSource(0,NoSource); test::busy=false; step(0);
     assert(test::sent.size()==2 && sent(packet(0xe0,0,64)));
 
     // STOP also retires any unsent key attacks, without the Panic CC batch.
@@ -171,7 +173,7 @@ static void playbackBackpressure() {
 static void switchClockWhilePlaying() {
     start();
     studio.step().put(60,96,960);
-    tap(Seq); tap(Play); key(39); step(25);
+    performanceMode(PatternOnly); tap(Play); key(39); step(25);
     test::sent.clear();
     const u32 before=studio.clock.position;
     studio.clockOption(0,true);
@@ -187,31 +189,31 @@ static void switchClockWhilePlaying() {
 // during navigation so a single unintended output packet fails the test.
 static void panelSession() {
     start(); test::files.clear();
-    tap(46); tap(39); tap(Seq); tap(45);
+    tap(46); tap(39); tap(47);
     tap(T2); tap(Rec); key(40); step(0);
     step(100); key(40,OP1F_UP); tap(Stop); step(0);
-    assert(studio.song.engines==Together && studio.song.tracks[1].take.count==2);
-    tap(T3); tap(17); tap(Click); tap(18); tap(Click); tap(45);
+    assert(studio.sources(1)==TakeOnly && studio.song.tracks[1].take.count==2);
+    tap(19); tap(T1); turn(2,1); tap(T2); turn(2,2);
+    tap(T3); turn(3,3);
     key(41); tap(T4); key(28); tap(Play); step(0);
     assert(studio.out.refs[0][53] && studio.out.refs[1][55] &&
            studio.performance[2].sounding && studio.out.refs[3][60]);
     test::sent.clear();
-    tap(Seq); step(0);
+    setSource(0,NoSource);
     assert(test::sent.size()==1 && sent(packet(0x80,53,64)));
     test::sent.clear();
-    for (unsigned page:{45u,46u,47u,16u,17u,18u,19u,20u,unsigned(Tempo),unsigned(Mixer)}) {
+    for (unsigned page:{19u,20u,unsigned(Tempo),unsigned(Mixer)}) {
         tap(page); step(0);
         const int view=studio.page;
-        assert(studio.song.engines==TakeOnly && studio.running && !studio.recording);
-        if (page!=20 && page!=Tempo && page!=Mixer) { tap(Synth); step(0); }
+        assert(studio.sources(1)==TakeOnly && studio.running && !studio.recording);
         tap(Help); tap(Seq); step(0);
-        assert(studio.help && studio.page==view && test::textIs("SEQ ON"));
-        tap(Seq); tap(Drum); step(0);
-        assert(!studio.help && studio.page==view && test::textIs("SEQ OFF"));
+        assert(studio.help && studio.page==view && !studio.sources(0));
+        tap(Tape); tap(Help); step(0);
+        assert(!studio.help && studio.page==view && studio.sources(1)==TakeOnly);
         assert(studio.out.refs[1][55] && studio.performance[2].sounding && studio.out.refs[3][60]);
         assert(test::sent.empty());
     }
-    tap(Tape); step(0);
+    setSource(1,NoSource);
     assert(test::sent.size()==1 && sent(packet(0x81,55,64)) && studio.performance[2].sounding);
     test::sent.clear();
     tap(Stop); step(0);
@@ -231,9 +233,58 @@ static void panelSession() {
     test::files.clear();
     std::puts("PASS panel session: pattern, recorder, chord/arp and live, all pages, STOP and Shift+STOP");
 }
+static void modeIsolation() {
+    start();
+    studio.song.engines=Together;
+    for (unsigned i=0;i<Tracks;++i) {
+        Track& t=studio.song.tracks[i];
+        t.source=Together;
+        t.arp.enabled=t.chord.enabled=1;
+        t.arp.hold=1;
+        t.patterns.current().steps[0].put(48+i,90,960);
+        t.take.insert(Point{0,0x90,u8(68+i),76,0});
+        t.take.insert(Point{Beat,0x80,u8(68+i),64,0}); t.take.duration=Beat;
+    }
+    studio.saved.remember(studio.song);
+    for (unsigned n:{45u,46u,47u,17u,18u,19u}) {
+        tap(n); step(0);
+        for (int i=0;i<Tracks;++i) {
+            key(Press+1); shifted(T1+i); key(Press+1,OP1F_UP); tap(Click+1); step(0);
+            assert(studio.active==i && !studio.dirty() && !studio.running);
+        }
+    }
+    tap(T3); tap(45); tap(Play); tap(Seq); tap(Tape); step(0);
+    assert(test::sent.empty() && !studio.running);
+    key(39); step(0);
+    assert(test::sent.size()==1 && sent(packet(0x92,53,100)));
+    tap(46); turn(0,6); tap(Play); step(0);
+    assert(studio.running && studio.active==2 && test::sent.size()==3);
+    assert(sent(packet(0x82,53,64)) && sent(packet(0x92,50,90)));
+    tap(47); step(0);
+    assert(!studio.running && sent(packet(0x82,50,64)));
+    test::sent.clear(); tap(16); tap(Play); step(0);
+    assert(studio.page==Editor && studio.mode==Recorder && test::sent.size()==1);
+    assert(sent(packet(0x92,70,76)));
+    tap(17); key(39); step(0); key(39,OP1F_UP); step(125);
+    assert(!studio.running && studio.performance[2].sounding && sent(packet(0x82,70,64)));
+    tap(18); key(39); step(0);
+    assert(!studio.performance[2].size && studio.out.refs[2][53] &&
+           studio.out.refs[2][57] && studio.out.refs[2][60]);
+    tap(46); step(0);
+    assert(!studio.dirty() && studio.edit.cursor==6 && !studio.running);
+    for (const auto& channel:studio.out.refs) for (u16 refs:channel) assert(!refs);
+    tap(T1); step(0); assert(studio.edit.cursor==0);
+    tap(T3); step(0); assert(studio.edit.cursor==6);
+    tap(19); tap(Play); step(0);
+    for (unsigned i=0;i<Tracks;++i) assert(studio.out.refs[i][48+i] && studio.out.refs[i][68+i]);
+    tap(45); step(0);
+    for (const auto& channel:studio.out.refs) for (u16 refs:channel) assert(!refs);
+    assert(!studio.dirty() && !studio.running);
+}
 static void engineTests() {
+    modeIsolation();
     panelSession();
     playbackBackpressure(); switchClockWhilePlaying();
     controllerDefault(); globalSwitch(); pendingSteps(); independentArp(); engineFiles();
-    std::puts("PASS engines: controller start, Seq/Tape, shared notes, queues, clock, panic, MSFP 4/5/6");
+    std::puts("PASS engines: controller start, isolated modes, explicit performance, shared notes, queues, clock, panic, MSFP 4/5/6");
 }

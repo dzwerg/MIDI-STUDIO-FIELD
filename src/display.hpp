@@ -129,6 +129,7 @@ struct Display {
         if (s->help) help();
         else if (s->setup) setupView();
         else if (s->page==TrackList) tracks();
+        else if (s->page==Concert) concert();
         else if (s->page==Routing) routing();
         else if (s->page==Editor) pianoRoll();
         else if (s->page==Projects && s->midiFiles.visible) midiBrowser();

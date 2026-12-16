@@ -42,7 +42,7 @@
             Track& t=track();
             roll.log.save(t.take,active,now);
             copyTake(t.take,w.staged.tracks[0].take);
-            t.source=TakeOnly; song.engines|=TakeOnly; reseek(active);
+            t.source=TakeOnly; reseek(active);
         } else {
             if (!installProject(w.staged)) return;
             files.active=Slots;

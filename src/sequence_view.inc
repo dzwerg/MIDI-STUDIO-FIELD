@@ -20,7 +20,7 @@
             }
             if (item.ccOn) box(x+2,y+2,3,3,Red);
             if (item.tie) box(x-3,y+5,9,2,Gold);
-            if (s->running && (s->song.engines&t.source&PatternOnly) && i==s->lanes[s->active].head) box(x,y+10,26,3,Mint);
+            if (s->running && (s->sources(s->active)&PatternOnly) && i==s->lanes[s->active].head) box(x,y+10,26,3,Mint);
         }
         const Tone* n=s->edit.tone<st.count ? &st.tones[s->edit.tone] : 0;
         if (!st.count) label(10,140,"REST   /   PLAY KEYS TO ADD NOTES",Dim,1);

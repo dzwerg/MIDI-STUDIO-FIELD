@@ -1,7 +1,24 @@
 // Member functions of Studio. All state changes run on the frame thread.
     Pattern& pattern() { return track().patterns.current(); }
     Step& step() { return pattern().steps[edit.cursor]; }
+    // Only the musical mode owns sources. Opening a menu cannot arm a lane.
+    unsigned sources(unsigned i) const {
+        if (mode==Concert) return song.tracks[i].source;
+        if (i!=active) return NoSource;
+        return mode==Sequencer?PatternOnly:mode==Recorder?TakeOnly:NoSource;
+    }
+    bool arpeggiates(unsigned i) const {
+        return mode==Concert ? song.tracks[i].arp.enabled!=0 : mode==Arp && i==active;
+    }
+    bool harmonizes(unsigned i) const {
+        return mode==Concert ? song.tracks[i].chord.enabled!=0 : mode==Chord && i==active;
+    }
     void enter(int target) {
+        if (target<=Concert && target!=Editor && mode!=target) {
+            stop();
+            hasPosition=false;
+            mode=target;
+        }
         if (target==Projects) { files.open(song); midiFiles.visible=midiFiles.confirm=false; }
         if (target==Routing) router.tab=Channels;
         if (target==Editor) {
@@ -24,7 +41,7 @@
     void chooseSource(int i,int next) {
         Track& t=song.tracks[i];
         const u8 removed=t.source&~next;
-        if (removed) {
+        if (mode==Concert && removed) {
             releasePlayback(i,removed);
             out.cancel(removed,i);
         }
@@ -67,26 +84,16 @@
             toast("PATTERN CLEARED");
         }
     }
-    void toggleEngine(u8 which) {
-        song.engines^=which;
-        if (recording && which==TakeOnly) keepPlayback=true;
-        const bool on=(song.engines & which)!=0;
-        if (!on) {
-            for (int i=0;i<Tracks;++i) releasePlayback(i,which);
-            out.cancel(which);
-        }
-        toast(which==PatternOnly ? (on?"SEQ ON":"SEQ OFF") : (on?"TAKES ON":"TAKES OFF"));
-    }
     void playTo(u32 position) {
         const u32 mask=audibleMask();
         for (int i=0;i<Tracks;++i) {
             out.origin(PatternOnly,i);
-            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&PatternOnly),position,random);
+            lanes[i].advance(out,song.tracks[i],(mask&(1u<<i)) && (sources(i)&PatternOnly),position,random);
         }
         for (int i=0;i<Tracks;++i) {
             out.origin(TakeOnly,i);
-            Capture* rec=recording && (recordMask & (1u<<i)) && song.recMode!=StepRecord ? &capture[i] : 0;
-            players[i].play(out,song.tracks[i],(mask&(1u<<i)) && (song.engines&song.tracks[i].source&TakeOnly),positionOf(clock),rec);
+            Capture* rec=recording && (recordMask & (1u<<i)) && !stepRecording ? &capture[i] : 0;
+            players[i].play(out,song.tracks[i],(mask&(1u<<i)) && (sources(i)&TakeOnly),positionOf(clock),rec);
         }
         out.origin(NoSource);
         generators(position);
@@ -112,7 +119,6 @@
         clock.lastPulse=clock.stamp=now;
         running=true;
         if (!external && song.transportOut) out.realtime(resume ? 0xfb : 0xfa);
-        if (!song.engines) toast("TRANSPORT ONLY / SEQ AND TAKES OFF");
         playTo(clock.position);
     }
     void stop(bool external=false,bool panic=false) {
@@ -220,7 +226,7 @@
         if (pitch<0 || pitch>127) { toast("OUT OF RANGE"); return; }
         Step& st=step();
         u8 pitches[Voices];
-        int n=t.chord.expand(pitches,pitch),missing=0;
+        int n=t.chord.expand(pitches,pitch,harmonizes(active)),missing=0;
         for (int j=0;j<n;++j) if (st.find(pitches[j])<0) ++missing;
         if (st.count+missing>Voices) { toast("STEP FULL"); return; }
         snapshot();

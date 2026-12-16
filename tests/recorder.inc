@@ -30,6 +30,7 @@ static void freeTake() {
 }
 static void externalTake() {
     start();
+    performanceMode(TakeOnly);
     studio.song.manualArm=1;
     for (int i=0;i<4;++i) studio.song.tracks[i].arm=1;
     key(Rec); step(0); test::sent.clear();

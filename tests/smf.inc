@@ -88,7 +88,7 @@ static void smfTests() {
             assert(song.tracks[i].take.points[3].b==96);
         }
     }
-    start(); studio.step().put(56,102); studio.step().repeat=2;
+    start(); studio.track().source=Together; studio.step().put(56,102); studio.step().repeat=2;
     studio.step().ccOn=1; studio.step().cc=17; studio.step().value=90;
     assert(w.renderer.render(studio.song,song,ExportSequence,2)==MidiOk);
     assert(take.count==12 && take.points[0].type==0xb0 && take.points[1].time==0);

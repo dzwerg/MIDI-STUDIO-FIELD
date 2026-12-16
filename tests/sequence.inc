@@ -6,7 +6,7 @@ static void inject(unsigned status,unsigned a=0,unsigned b=0) {
     msf_usb_filter(0xa5bd0000u,&p,4);
 }
 static void polyphony() {
-    start(); key(Seq);
+    start(); performanceMode(PatternOnly);
     for (int i=0;i<4;++i) {
         Pattern& p=studio.song.tracks[i].patterns.current();
         p.length=i+1;
@@ -39,7 +39,7 @@ static void polyphony() {
 }
 static void arrange() {
     start();
-    key(Seq); key(46); key(16); key(46,OP1F_UP); key(39); key(40); step();
+    key(46); key(16); key(46,OP1F_UP); key(39); key(40); step();
     assert(studio.page==Sequencer && studio.edit.cursor==3 && studio.step().count==2);
     assert(test::textIs("SEQUENCER"));
     key(39,OP1F_UP); key(40,OP1F_UP); key(39); key(39,OP1F_UP); step();
@@ -63,7 +63,7 @@ static void arrange() {
     key(45); step(); assert(studio.page==Live);
 }
 static void groove() {
-    start(); key(Seq);
+    start(); key(46);
     Pattern& p=studio.pattern();
     p.length=4;
     p.steps[0].put(60,77,30); p.steps[0].repeat=3;

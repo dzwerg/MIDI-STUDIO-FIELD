@@ -3,7 +3,7 @@
 #include "routing.hpp"
 #include "harmony.hpp"
 namespace msf {
-enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings, TrackList };
+enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Concert, Projects, Settings, TrackList, Routing };
 enum Playback { NoSource=0, PatternOnly=1, TakeOnly=2, Together=3 };
 inline const char* sourceName(unsigned source) {
     static const char* const names[]={"OFF","SEQ","TAKE","BOTH"};
@@ -28,7 +28,7 @@ struct Track : TrackOptions {
         patterns.init();
         route.init(); arp.init(); chord.init();
         enabled = 1;
-        source = Together;
+        source = NoSource;
         channel = input = id;
         arm = id == 0;
         gate = 80;
