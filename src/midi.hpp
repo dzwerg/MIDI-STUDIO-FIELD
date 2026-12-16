@@ -113,7 +113,13 @@ struct Port {
                 resetChannel(c);
             }
             draining|=used;
-            if (fault) { pending |= draining; draining=0; tail = head; }
+            if (fault) {
+                // The reset batch itself overflowed, possibly discarding STOP.
+                pending |= draining;
+                if (command==0xfa || command==0xfb) pending|=1u<<16;
+                draining=0;
+                tail=head;
+            }
         }
         used = 0;
         fault = false;

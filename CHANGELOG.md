@@ -89,3 +89,10 @@
 
 - Mute, Solo und Enable lassen weiter hörbare Spuren samt Live-Tasten, Sequencer, Recorder, Thru und Arpeggiator laufen. Stop bleibt global.
 - Getrennte Haltepedale für gemeinsam benutzte Ziele, Freigabe für CC64-Automation und Vier-Spur-Lasttest.
+
+## 2026-12-16 · 0.9.1-a1
+
+**fix: preserve clock phase and recover transport stop after queue saturation**
+
+- CONTINUE nach externer Clock holt keine alten Pulse nach. Bei Clock-Ausfall endet ein lokal gestarteter Transport mit STOP.
+- Bei Überlauf während Panic wird ein verworfenes STOP vor den Kanal-Resets nachgereicht. Regressionstests in tests/playback.inc.

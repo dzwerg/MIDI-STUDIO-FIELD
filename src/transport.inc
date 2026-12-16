@@ -108,7 +108,7 @@
             return;
         }
         if (song.slave) {
-            if (ms-clock.lastPulse>750) { stop(true); toast("CLOCK LOST"); }
+            if (ms-clock.lastPulse>750) { stop(); toast("CLOCK LOST"); }
             return;
         }
         if (ms-clock.stamp>500) { stop(); toast("TIMER GAP"); return; }
@@ -122,7 +122,12 @@
     void realtime(u8 status) {
         if (status==0xf8 && song.slave) {
             clock.lastPulse=now;
-            if (running) { clock.position+=Pulse; playTo(clock.position); }
+            if (running) {
+                // Keep the internal deadline in phase for CONTINUE after slave mode.
+                clock.position+=Pulse;
+                clock.clockAt+=Pulse;
+                playTo(clock.position);
+            }
             else { preview.lastPulse=now; preview.position+=Pulse; generators(preview.position); }
         } else if (song.transportIn) {
             if (status==0xfa || status==0xfb) start(status==0xfb,true);

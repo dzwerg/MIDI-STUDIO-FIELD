@@ -68,6 +68,33 @@ static void sourceTests() {
 }
 static void transportTests() {
     start();
+    studio.clockOption(0,true);
+    studio.clockOption(3,true);
+    studio.start(false);
+    step(0);
+    for (int i=0;i<96;++i) studio.realtime(0xf8);
+    step(751);
+    assert(!studio.running && nSent(packet(0xfc))==1);
+    studio.clockOption(0,false);
+    studio.clockOption(1,true);
+    studio.start(true);
+    step(20);
+    assert(studio.running && !sent(packet(0xf8)) && sent(packet(0xfb)));
+    step(1);
+    assert(nSent(packet(0xf8))==1);
+
+    // Leave room for STOP but not for all channel resets.
+    start();
+    studio.clockOption(1,true);
+    studio.start(false);
+    step(0);
+    for (int i=0;i<Port::Capacity-1;++i) studio.out.cc(0,1,1);
+    studio.stop();
+    assert(studio.out.dropped && studio.out.pending);
+    step(0);
+    assert(test::sent.at(1)==packet(0xfc) && sent(packet(0xb0,123,0)));
+
+    start();
     key(Tempo); key(Click+1); step(0);
     assert(studio.song.clockOut && studio.song.transportOut && test::textIs("AUTO ON"));
     key(Play); step(0);
