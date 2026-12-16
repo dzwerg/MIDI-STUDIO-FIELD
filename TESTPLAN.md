@@ -206,3 +206,9 @@ Alle 15 Fälle wurden im lokalen Hostmodell mit aktiven Assertions bestanden. Di
 | 12 | Zum OP-1 zurück | Bei gehaltenen Noten und Pedal die Öffnungsgeste wiederholen. Keine hängenden Töne, vorherige Seite und Parameter wieder nutzbar. |
 
 **Zusatzmessung für STOP** · Im normalen Betrieb am USB-Empfänger Note-Offs und erforderliche Freigaben erwarten. Bei aktiviertem Transportausgang während PLAY genau ein FC. Kein pauschales CC 120 oder 123. Dann Shift + STOP drücken. Auf benutzten USB-Kanälen CC 120 und 123 sowie die Bend-Rückstellung erfassen. Beim Test andere Klangerzeuger auf diesen Kanälen berücksichtigen.
+
+### Zusatztest mit neuen Projekten
+
+tests/session.inc simuliert mit 16 festen Startwerten 96000 Bedienaktionen in 48000 regulären Intervallen. Der USB-Empfänger ist zeitweise blockiert. Ein unabhängiger Zähler erfasst die tatsächlich im Testtreiber eingegangenen Noten und Pedalzustände. Nach je 150 Intervallen folgen STOP und das Kodieren und Dekodieren des Projekts im Arbeitsspeicher. Jeder Kontrollpunkt fordert eine leere Queue und freigegebene Stimmen und Pedale. Die 320 Kontrollpunkte bestanden lokal mit insgesamt 1850 Note-Ons. Physische Taster, USB-Latenz und Speichermedium bleiben Gegenstand der Geräteabnahme.
+
+**Referenz für den Produktcode** · [Actions 49851930144](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49851930144) bestanden. Das Archiv mit ID 17025372141 enthielt das lokal bytegleiche Pack und alle 20 erwarteten Dateien. Die SHA-256 des Packs steht in [STATUS.md](STATUS.md).

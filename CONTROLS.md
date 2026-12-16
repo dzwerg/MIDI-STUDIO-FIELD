@@ -29,7 +29,7 @@ Ein neues Projekt öffnet **LIVE PLAY**. Die Klaviatur sendet an ein externes MI
 
 ### Anzeige und Quellen
 
-Die erste Zeile zeigt Seite, Spur, Ausgangskanal, Verbindung, Transport und BPM. Ein Stern bedeutet ungespeicherte Projektänderungen. Nach Undo kann er bis zum nächsten SAVE sichtbar bleiben. In der zweiten Zeile stehen die globalen Schalter, ARM oder REC und Clock und Transport. Die vier kleinen Spurfelder nennen die nach den globalen Schaltern wirksamen Quellen. R steht für Aufnahmebereitschaft, M für Mute, S für Solo und ein Strich für gesperrte Ausgabe.
+Die erste Zeile zeigt Seite, Spur, Ausgangskanal, Verbindung, Transport und BPM. Ein Stern bedeutet ungespeicherte Projektänderungen. Nach Undo kann er bis zum nächsten SAVE sichtbar bleiben. In der zweiten Zeile stehen die globalen Schalter, ARM oder REC sowie Clock und Transport. Die vier kleinen Spurfelder nennen die nach den globalen Schaltern wirksamen Quellen. R steht für Aufnahmebereitschaft, M für Mute, S für Solo und ein Strich für gesperrte Ausgabe.
 
 **Mixer** zeigt pro Zeile die gespeicherten Einstellungen der Spur. Grau dargestellte ON-Felder bei SEQ oder TAKE warten auf den zugehörigen globalen Schalter. In älteren Versionen hieß TAKE noch REC. OFF sperrt beide Wiedergabequellen der Spur. Die Klaviatur kann weiter spielen.
 
@@ -99,7 +99,7 @@ Das Ändern der CC-Nummer oder des Wertes aktiviert die Automation. TIE bindet d
 | Klicken | Setup | Automatische Spurwahl | ARM umschalten | Take umschalten |
 | Im Setup drehen | Aufnahmemodus | Loop-Länge 1–128 Takte | FREE oder Quantisierung | Eingangskanal / OMNI / OFF |
 
-Im Setup wechselt ein roter Klick zwischen ALL, USB und OS als Eingangsquelle. Die Eingangsfilter betreffen externe Daten. Für mehrere Aufnahmespuren mit T1–T4 die Zeile wählen und Grau klicken. Die erste manuelle Änderung übernimmt die aktuelle ARM-Auswahl. Beispiel für zwei Spuren mit nur einer Geste nach der Wahl von T1 – Grau halten und T2 drücken, damit T1 und T2 aufnahmebereit sind. Ocker klicken schaltet wieder auf automatische Auswahl.
+Im Setup wechselt ein roter Klick zwischen ALL, USB und OS als Eingangsquelle. Die Eingangsfilter betreffen externe Daten. Für mehrere Aufnahmespuren mit T1–T4 die Zeile wählen und Grau klicken. Die erste manuelle Änderung übernimmt die aktuelle ARM-Auswahl. Für eine Aufnahme auf T1 und T2 zuerst T1 wählen, dann Grau halten und T2 drücken. Ocker klicken schaltet wieder auf automatische Auswahl.
 
 - **OVERDUB** ergänzt den Take. Shift + REC wählt direkt Overdub und startet die Aufnahme.
 - **REPLACE** ersetzt die aufnahmebereiten Takes. Bei vorhandenen Ereignissen zeigt das Display die betroffenen Spuren. Innerhalb von 3,5 Sekunden erneut REC drücken oder mit Drum abbrechen.

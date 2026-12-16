@@ -180,3 +180,9 @@ README enthält den Schnellstart. CONTROLS beschreibt alle acht Bereiche, global
 **feat: finish 0.10.0 controller workflow and verify a four-track panel session**
 
 Pack 13 startet nach NEW unmittelbar in LIVE. Der Eingangskanal bleibt bei fehlendem MIDI-Eingang sichtbar. In der CC-Ansicht kann die Akkordauswahl keine ausgeblendeten Noten mehr markieren. Der neue Vier-Spur-Test bedient Tasten und Encoder über die Karten-Callbacks.
+
+## 0.10.0 · Prüfergebnisse und Wechseltest
+
+**test: stress STOP and project saves across 96000 panel actions**
+
+[0957b29](https://github.com/dzwerg/MIDI-STUDIO-FIELD/commit/0957b2912a5f66355c0638e4336c283e26dd31c7) bestand beide Actions-Jobs. Die Pack-Prüfsummen aus lokalem Doppelbuild und CI stimmen überein. Das heruntergeladene Archiv enthält alle 20 erwarteten Dateien. Der zusätzliche Wechseltest mit neuen Projekten prüft STOP, USB-Stau und Speicherkonsistenz. Keine Änderungen am Produktcode. Die Geräteabnahme bleibt offen.

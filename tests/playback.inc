@@ -64,7 +64,7 @@ static void sourceTests() {
     key(Play); step(0); assert(studio.out.refs[0][60]==2);
     setSource(0,TakeOnly); assert(studio.out.refs[0][60]==1 && test::sent.size()==1);
     step(100); assert(sent(packet(0x80,60,71)));
-    std::puts("PASS source: OFF/SEQ/REC/BOTH, isolated takes, 4 tracks, switches and independent clear");
+    std::puts("PASS source: OFF/SEQ/TAKE/BOTH, isolated takes, 4 tracks, switches and independent clear");
 }
 static void transportTests() {
     start();
