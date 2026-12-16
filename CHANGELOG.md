@@ -134,3 +134,7 @@ Neue Projekte öffnen als Controller. SEQ und Tape schalten Wiedergabe unabhäng
 **feat: show global status, track matrix, contextual controls and unsaved edits**
 
 Gemeinsame Kopfzeile mit Port, Clock, Transport, Quellen, Arm und Änderungsstern. Mixer öffnet vier Spurzeilen, Drum kehrt zurück. Die Sprechblase erklärt die aktuelle Ansicht einschließlich der MIDI-Unterseiten.
+
+**fix: preserve Ink type in track overview under GCC**
+
+Ubuntu-GCC beanstandete eine Typmischung im Farbwert für den Mixer. Korrektur ohne Änderungen der Pack-Bytes oder der Warnstufen.

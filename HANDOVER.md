@@ -10,6 +10,8 @@ Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs 
 
 **Als Nächstes** · Phase D · Setup-Seiten und direkte Bedienung der acht Bereiche. Zuerst Live, Sequencer, Recorder und Replace-Schutz, dann Editor, Arp, Chord, MIDI und Projekte.
 
+[Lauf 49842471889](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49842471889) scheiterte unter GCC an Ink gemischt mit unsigned in status_view.inc. Farbwert als Ink belassen, keine Warnungen abschalten.
+
 Beim ersten Statusentwurf fehlten die nicht gewählten Quellen. Die Kopfzeile zeigt wieder alle vier. Im Navigationstest das Testlaufwerk vor der Vorschau leeren. Ein Löschen danach löst absichtlich SLOT CHANGED aus.
 
 Direkter Git-Netzzugriff scheiterte in der Sandbox. GitHub-Connector mit Fast-Forward verwenden. WSL nicht verfügbar. Lokales Zig C++ benötigte -UNDEBUG für aktive Assertions. Der erste Compile-Versuch mit abgeschalteten Assertions scheiterte an Warnungen. Sanitizer über Actions.

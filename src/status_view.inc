@@ -74,7 +74,7 @@
             const bool flags[]={bool(t.mute),bool(t.solo),s->armed(i),bool(t.source&PatternOnly),
                 bool(t.source&TakeOnly),bool(t.arp.enabled),bool(t.chord.enabled)};
             for (int j=0;j<7;++j) {
-                unsigned ink=j==0 || j==2?Red:j==1?Gold:Mint;
+                Ink ink=j==0 || j==2?Red:j==1?Gold:Mint;
                 if ((j==3 || j==4) && !(s->song.engines & (j==3?PatternOnly:TakeOnly))) ink=Gray;
                 label(x[j+3]+4,y+3,flags[j]?"ON":"--",flags[j]?ink:Line);
             }

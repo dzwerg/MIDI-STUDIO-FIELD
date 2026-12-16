@@ -4,11 +4,11 @@ Aktuelle Version: 0.10.0-a2 · experimentell
 
 Aktuelle Entwicklungsphase: C · Status und Navigation
 
-Letzter dokumentierter Commit: feat: show global status, track matrix, contextual controls and unsaved edits (auf a78f997)
+Letzter dokumentierter Commit: fix: preserve Ink type in track overview under GCC (auf c18dc08)
 
 Letzter erfolgreicher Build: 0.10.0-a2 · BF707 Pack 12 zweimal bytegleich · 162744 Byte · SHA-256 01891a1652f0bf59a98d888228a9302c438c0f419ac6274d0e8cf6ead5d91063
 
-Letzter automatisierter Test: Host- und Mido-Tests einschließlich tests/navigation.inc bestanden. Beide Jobs für a78f997 waren grün. [Actions zum Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions).
+Letzter automatisierter Test: GCC meldete in c18dc08 eine Typmischung. Korrigiert. Host, Mido und lokaler Doppelbuild erfolgreich, dieselbe Pack-Prüfsumme.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
