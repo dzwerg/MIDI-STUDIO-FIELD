@@ -110,3 +110,9 @@
 
 - Erstes CONTINUE nach Start oder Projektwechsel sendet FB und initialisiert den ersten Step samt Microtiming. Bei unveränderter Clock-Quelle läuft die Wiedergabe weiter.
 - Regressionstest für beide Startzustände und Abnahmematrix für Abschnitt 23 ergänzt.
+
+### Prüfnachweis 0.9.3-a1 · 16.12.2026
+
+**docs: record verified 0.9.3 build and pending OP-1 Field acceptance**
+
+- [2bb4165](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802639879) bestand beide Actions-Jobs. Die lokale und die in CI erzeugte Pack-Datei haben dieselbe SHA-256. Geräteabnahme offen.

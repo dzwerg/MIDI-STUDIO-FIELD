@@ -4,11 +4,11 @@ Aktuelle Version: 0.9.3-a1 · experimentell
 
 Aktuelle Entwicklungsphase: 9 · Übergang zur Geräteabnahme
 
-Letzter dokumentierter Commit: fix: initialize first continue after boot and project changes (auf c47ad1d)
+Letzter dokumentierter Commit: docs: record verified 0.9.3 build and pending OP-1 Field acceptance (auf 2bb4165)
 
 Letzter erfolgreicher Build: 0.9.3-a1 · BF707 Pack 12 zweimal bytegleich · 146996 Byte · SHA-256 986b7ecb7afb097dcdf47f987e4746d4075fc855a93683f600af4a3fcc042245
 
-Letzter automatisierter Test: [0.9.2-a1 erfolgreich](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802091470), einschließlich der Dateitests. [Aktueller Lauf nach Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml) enthält zusätzlich firstContinue.
+Letzter automatisierter Test: [2bb4165 · beide Jobs bestanden](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49802639879). ASan/UBSan, Mido, firstContinue, Projekt- und Lasttests erfolgreich. BF707-Prüfsumme lokal und auf dem Windows-Runner identisch.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
@@ -36,7 +36,7 @@ Für 0.9.3-a1 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **0.9.3** Actions und Abnahme nach [TESTPLAN.md](TESTPLAN.md). Siehe [Übergabe](HANDOVER.md).
+1. Geräteabnahme nach [TESTPLAN.md](TESTPLAN.md). Siehe [Übergabe](HANDOVER.md).
 
 ## Bekannte Fehler
 
@@ -52,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Bei grünem Build am Gerät zunächst #2 prüfen, danach #3 und #4. Messwerte und Versionsangaben je Kriterium erfassen.
+Am Gerät zunächst #2 prüfen, danach #3 und #4. Messwerte und Versionsangaben je Kriterium erfassen.
