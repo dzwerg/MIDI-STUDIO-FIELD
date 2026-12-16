@@ -1,5 +1,7 @@
 # MIDI STUDIO FIELD · Bedienungsanleitung 0.10.0
 
+> Der unten beschriebene Stand 0.10.0 ist die Ausgangsversion. Die verbindliche neue Belegung steht im [UI-Auftrag einschließlich §26](LASTENHEFT.md). Sie ist in diesem Dokumentationsschritt noch nicht implementiert.
+
 Diese Anleitung gilt für das experimentelle Pack auf dem OP-1 Field. Der [Schnellstart](README.md#schnellstart) führt von der ersten Note bis zum gespeicherten Projekt.
 
 ## Öffnen, spielen und zurückkehren

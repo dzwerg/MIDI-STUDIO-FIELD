@@ -1,25 +1,14 @@
-# Übergabe · MIDI STUDIO FIELD 0.10.0
+# Übergabe · UI & USABILITY REWORK 1.0
 
-## Verbindlicher Stand
+Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.md), [Auftrag §§1–26](LASTENHEFT.md) und die Zuordnung in [ARCHITECTURE.md](ARCHITECTURE.md) sind verbindlich. Keine Installation durch Agenten. Nur 0.3.0-a1 wurde teilweise am OP-1 Field erprobt. Die Probleme #2–4 bleiben bis zur Gerätemessung offen.
 
-Vor jedem Arbeitsabschnitt GitHub-main prüfen. [AGENTS.md](AGENTS.md) und den UI-Auftrag am Ende von [LASTENHEFT.md](LASTENHEFT.md) lesen. Neu hinzugekommene Commits und Geräteberichte zuerst integrieren. Kein Force-Push. Geprüfte unveränderte Pfade übernehmen.
+## Stand und Fortsetzung
 
-- **Produktcode** · [0957b29](https://github.com/dzwerg/MIDI-STUDIO-FIELD/commit/0957b2912a5f66355c0638e4336c283e26dd31c7), 0.10.0, Pack-Version 13, Interface 1, freigegebene Open-Field-Base 79 für OS 1.7.3. Rezept, Eingabe- und Audioprofil bleiben zum Gerät kompatibel nach den statischen Buildprüfungen. Nachweis am Gerät ausstehend.
-- **Letzter Schritt** · test: stress STOP and project saves across 96000 panel actions auf 0957b29. Nur Tests und Dokumentation. Keine weiteren Änderungen am Pack. Unter [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml) den zugehörigen Lauf und den experimentellen Tag prüfen. Das Artefakt enthält alle Markdown-Dateien, Lizenzen, build/MIDI STUDIO FIELD.pack und build/SHA256SUMS. Verfügbarkeit sieben Tage.
-- **Prüfstand** · [Actions 49851930144](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49851930144) mit ASan/UBSan, Mido, Windows-Doppelbuild, CRC, Symbol- und Profilprüfung grün. Lokal zweimal bytegleich. Das heruntergeladene Actions-Archiv enthält 20 geprüfte Dateien. Das Pack hat 191204 Byte und SHA-256 **7b5b017c49ca905c98c5a28675030049449401486fb5faf8d25e3f977c867817**. Die Archiv-Prüfsumme unterscheidet sich von der Pack-Prüfsumme.
-- **Abdeckung** · 15 automatisierte UI-Fälle in [TESTPLAN.md](TESTPLAN.md). Der zusätzliche deterministische Test in tests/session.inc bestand lokal mit 96000 Bedienaktionen in 16 neuen Projekten. 1850 Note-Ons und passende Enden, 320 reguläre STOP-Kontrollpunkte mit Rücklesen im Speicher.
+Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-## Bedienvertrag und Quellen
+**Zuletzt** · docs: adopt the binding UI rework and verify the shared loop keys. Nur Spezifikation, Hardwarezuordnung und Arbeitsplan. Das aktuelle Pack verhält sich noch wie 0.10.0.
 
-1–8 öffnen Seiten. **2** öffnet den Sequencer. **SEQ** und **Tape** schalten global Patterns und Takes. Neue Projekte beginnen auf LIVE ohne automatische Wiedergabe. REC folgt T1–T4. STOP beendet Transport, Aufnahme und gehaltene Noten. **Shift + STOP** löst zusätzlich Panic aus. Der Sicherheitsweg bei Sichtverlust, Abbruch oder Überlauf bleibt bestehen. [Schnellstart](README.md#schnellstart) und [Bedienung](CONTROLS.md) sind die Benutzeranleitungen.
-
-Eingabe und Lebenszyklus liegen in src/adapter.cpp und src/studio.hpp. Navigation und Ansichten liegen in src/navigation.inc, src/display.hpp und den zugehörigen View-Dateien. Die Freigaben stehen in src/transport.inc, die Herkunftsprüfung vor dem Treiber in src/midi.hpp und die automatische Aufnahmespur in src/record.inc. MSFP v6 speichert Schalter, ARM-Verhalten und Akkordreferenzen. Der Auftraggeber nutzt neue Projekte. Zusätzliche Altprojektversuche auslassen und den vorhandenen Leser samt Regressionen erhalten.
-
-## Als Nächstes
-
-1. Neue Berichte in #2, #3, #4 und den letzten Actions-Lauf mit [STATUS.md](STATUS.md) abgleichen. Nur 0.3.0-a1 wurde teilweise am Gerät erprobt. Keine Installation durch Agenten.
-2. Bei vorhandenen Messungen zuerst #2 und #4 nach [TODO.md](TODO.md) bearbeiten. TX START, CONT und STOP belegen die Treiberübergabe. Den externen MIDI-Monitor getrennt auswerten. Vorherigen Hardwarebericht in TESTPLAN.md stehen lassen.
-3. Die zwölf UI-Aufgaben und 19 ursprünglichen Kriterien am realen Gerät abnehmen. Erst danach stabile Freigabe. Ohne neue Befunde bleiben die Geräteaufgaben offen.
+**Weiter** · In studio.hpp, transport.inc, navigation.inc und harmony.inc die Moduswahl von der Ansicht lösen. In SEQ EDIT und REC EDIT entsprechen die geteilten Soundtasten 1–3 den Aufdrucken IN, OUT und LOOP. Neue Nachweise in TESTPLAN.md fortschreiben. Arbeitsreihenfolge siehe TODO.md.
 
 ## Fehlversuche und Abhilfe
 

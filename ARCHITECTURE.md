@@ -88,3 +88,29 @@ STOP schließt die Aufnahme, entfernt wartende Anschläge und beendet die Stimme
 SavedState merkt sich Optionen und Bankwahl. Änderungen der Musikdaten setzen ein eigenes Flag. Die Anzeige benötigt weder Serialisierung noch einen Vergleich ganzer Takes. Ein Undo kann das Sternchen deshalb bis zum nächsten SAVE sichtbar lassen. COPY lässt den aktiven Speicherplatz und seinen Änderungszustand bestehen.
 
 Die Hosttests rufen die Kartenfunktionen mit nachgebildeten Geräte-Callbacks auf. Der Layouttest nutzt die 6 × 7-Zeichenzellen der Testumgebung. Nur das echte Gerät kann Lesbarkeit, Bediengefühl, Timing und interne Stille bestätigen.
+
+## UI-Rework 1.0 · Zuordnung und Prüfung vor dem Umbau
+
+| Bereich | Bestand in cf244e9 | Ziel |
+|---|---|---|
+| Sitzung, Tasten, Clock | adapter.cpp, types.hpp, studio.hpp, transport.inc | Kartenlebenszyklus erhalten, Modus von Ansicht trennen, Quellen pro Spur ableiten |
+| Aufnahme, MIDI, Generatoren | record.inc, take.hpp, midi.hpp, routing.inc, harmony.inc | Eigene Spur, explizite Kombination, autonomer ARP, Freigaben bei Wechsel |
+| Oberfläche | navigation.inc, display.hpp und View-Dateien | Kontext mit Rückkehr, grafischer Einzelinhalt, Mixer als Übersicht |
+| Editor | pattern.hpp, roll.hpp, roll_controls.inc | Gleiche Werkzeuge auf Step- und Take-Daten, Loop je Quelle, Undo |
+| Dateien | storage.hpp, files.hpp, projects.inc, midi_files.hpp, smf_read.hpp, smf_write.hpp | Benannte Objekte, Typfilter, verifiziertes Schreiben, alte Projekte lesen |
+| DJ | Lane und TakePlayer | Gemeinsame Zeitachse und zuständige Tasten je ausgelöster Gruppe |
+
+**Abgleich der Tasten am 17.12.2026** · [TE, OP-1 field guide Rev. 10, S. 40](https://assets.teenage.engineering/_img/69f248938d433104c4dd1846_original.pdf#page=40), [Open Field Base 79, Eingabe](https://github.com/LaP0573/open-field/blob/0b68742684577bb3079f52a936a1e540cb945b2f/docs/base.md#L743-L779) und [MIDI Buttons, Zuordnung der Soundtasten](https://github.com/hooligan333/open-field-midi-buttons/blob/913e8ad/source/midi_buttons.cpp#L233-L241) stimmen mit der Matrix in types.hpp überein. Quellenprüfung, kein Versuch am Gerät.
+
+| Beschriftung | Key-ID |
+|---|---|
+| Metronom, Synth, Drum, Tape, Mixer | 1–5 |
+| T1–T4 | 6–9 |
+| LIFT, DROP, Schere | 10, 11, 12 |
+| 1 IN, 2 OUT, 3 LOOP | 45, 46, 47 |
+| 4–8 | 16–20 |
+| SEQ, REC, PLAY, STOP | 21, 33, 34, 35 |
+| Links, rechts, Shift | 36–38 |
+| Klick, mechanischer Druck | 54–57, 61–64 |
+
+Es gibt keine drei weiteren Loop-Tasten. Innerhalb von SEQ EDIT und REC EDIT gelten die aufgedruckten Funktionen IN, OUT und LOOP. Mit 4 zurück zur Hauptansicht, dort wählen dieselben drei Tasten LIVE, SEQ und REC. Das vermeidet einen Moduswechsel beim Setzen der Grenzen. Die bisherigen Freigaben im Datenformat begründen keine globale Bedienfunktion mehr.

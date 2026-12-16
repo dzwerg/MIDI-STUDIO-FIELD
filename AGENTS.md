@@ -17,6 +17,6 @@ Den Hardwarebericht zu 0.3.0-a1 aus TESTPLAN.md bei neuen Ständen erhalten. Iso
 
 Die einmalige Prüfung der Historie vor dem Sichtbarkeitswechsel ist abgeschlossen. Nur geänderte Inhalte und neue Artefakte anlassbezogen prüfen. Keine Wiederholung bestandener Prüfungen ohne technischen Grund. Dokumentation kurz halten und zusammengehörige Änderungen bündeln. Lizenzhinweise der verwendeten Komponenten erhalten. Diese Freigabe betrifft ausschließlich das eigene Projekt.
 
-## Bedienung ab 0.10.0
+## UI & USABILITY REWORK 1.0
 
-Der UI-Auftrag am Ende von LASTENHEFT.md und die ergänzende Belegung des Auftraggebers gelten zusammen. STOP hält an, Shift + STOP löst Panic aus. Die Zahl 2 öffnet den Step-Editor. SEQ und Tape sind seitenunabhängige Freigaben. Bei Änderungen an diesen Wegen die zugehörigen Fälle in tests/engines.inc, tests/interface.inc und TESTPLAN.md berücksichtigen. Den Schnellstart in README.md und die vollständige Anleitung in CONTROLS.md gemeinsam pflegen.
+LASTENHEFT.md §§1–26 ist verbindlich, einschließlich §26.7. Kein globaler SEQ- oder Tape-Schalter. Nur PERFORMANCE kombiniert bewusst gewählte Quellen. T1–T4 wählen immer die Spur. Nur der Mixer zeigt vier Spuren. STOP hält an und Shift + STOP löst Panic aus. Gleiche die geteilten Aufdrucke IN, OUT und LOOP mit ARCHITECTURE.md ab. Schnellstart und Bedienungsanleitung zusammen pflegen. Die historischen Prüfnachweise bis 0.10.0 beschreiben die damaligen Stände. Bei geänderten Gesten Tests auf die neuen Wege umstellen und die musikalischen Nachweise beibehalten.

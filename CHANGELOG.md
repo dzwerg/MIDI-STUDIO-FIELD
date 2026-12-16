@@ -186,3 +186,9 @@ Pack 13 startet nach NEW unmittelbar in LIVE. Der Eingangskanal bleibt bei fehle
 **test: stress STOP and project saves across 96000 panel actions**
 
 [0957b29](https://github.com/dzwerg/MIDI-STUDIO-FIELD/commit/0957b2912a5f66355c0638e4336c283e26dd31c7) bestand beide Actions-Jobs. Die Pack-Prüfsummen aus lokalem Doppelbuild und CI stimmen überein. Das heruntergeladene Archiv enthält alle 20 erwarteten Dateien. Der zusätzliche Wechseltest mit neuen Projekten prüft STOP, USB-Stau und Speicherkonsistenz. Keine Änderungen am Produktcode. Die Geräteabnahme bleibt offen.
+
+## 2026-12-17 · Rework 1.0 · Auftrag
+
+**docs: adopt the binding UI rework and verify the shared loop keys**
+
+Auftrag einschließlich §26 übernommen, widersprüchliche Vorgaben für die weitere Arbeit aufgehoben und Zuständigkeiten im Bestand geprüft. Das Handbuch und die Key-Matrix belegen die Doppelbelegung von 1–3. cf244e9 bestand CI nach einem HTTP-504-Fehler im ersten Download. Produktcode unverändert.

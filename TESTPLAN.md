@@ -1,5 +1,16 @@
 # Prüfkriterien
 
+## UI & USABILITY REWORK 1.0 · geplanter Nachweis
+
+| Auftrag §23 | Prüfweg |
+|---|---|
+| 1–7 | Moduswechsel, PLAY und T1–T4 in allen Ansichten, EDIT-Rückkehr, ARP ohne PLAY, Abschalten der Generatoren und Note-Off |
+| 8–10 | Beide Datenquellen mit IN, OUT, LOOP, Schere, LIFT, Kopie, DROP sowie Undo/Redo |
+| 11–14 | Filter und Rücklesen für acht Endungen, Schutz vor Datenverlust, ältere MSFP-Versionen, unabhängiger MIDI-Parser |
+| 15–17 | DJ mit Einzelnoten und Akkorden, überlappende Tasten, Loop/Ende, PLAY/PAUSE/STOP, Freigaben bei Stau |
+
+Die Ausgangsversion cf244e9 ist softwareseitig geprüft. Die nachfolgenden historischen Nachweise gelten für ihre jeweiligen Versionen. Das Rework erfordert eigene Tests. Die physische Abnahme erfolgt ausschließlich durch den Auftraggeber.
+
 ## Automatisierte Nachweise
 
 Die zu jeder Phase passenden Tests gehören zum Commit. Sie prüfen echte Produktionsfunktionen mit kontrollierten Eingaben. Für die CI sind native Grenzwerttests, eine zweite unabhängige Pack-Erzeugung, Vergleich der Hashes und eine Prüfung von Header, Symbolen und Hook-Konflikten vorgesehen.

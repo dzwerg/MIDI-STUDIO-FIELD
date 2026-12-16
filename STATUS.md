@@ -2,19 +2,19 @@
 
 Aktuelle Version: 0.10.0 · experimentell
 
-Aktuelle Entwicklungsphase: UI-Phasen A–F softwareseitig umgesetzt. Die Geräteabnahme ist offen.
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Bestandsaufnahme und Festlegung der Bedienung
 
-Letzter dokumentierter Commit: test: stress STOP and project saves across 96000 panel actions (auf 0957b29)
+Letzter dokumentierter Commit: docs: adopt the binding UI rework and verify the shared loop keys (auf cf244e9)
 
 Letzter erfolgreicher Build: 0.10.0 · BF707 Pack 13 zweimal bytegleich · 191204 Byte · SHA-256 7b5b017c49ca905c98c5a28675030049449401486fb5faf8d25e3f977c867817
 
-Letzter automatisierter Test: [Build und Softwaretests für 0957b29](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49851930144) bestanden. 20 Dateien im Actions-ZIP geprüft, darunter das lokal bytegleiche Pack. Der zusätzliche Wechseltest in tests/session.inc bestand lokal. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: [cf244e9](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) nach erneutem Start des zuvor abgebrochenen Downloads grün. Nur Dokumentation in diesem Schritt.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-[0.10.0, Pack 13](https://github.com/dzwerg/MIDI-STUDIO-FIELD/commit/0957b2912a5f66355c0638e4336c283e26dd31c7) beginnt im Controller-Betrieb. Taste 2 öffnet den Editor. SEQ schaltet Patterns, Tape schaltet Takes. REC folgt zunächst der Spur. STOP hält an, Shift + STOP löst Panic aus. Die aktuelle Oberfläche ist für einen begleiteten Gerätetest vorbereitet. Es gibt keine stabile Freigabe.
+Ausgangsstand 0.10.0, Pack 13. LASTENHEFT.md §§1–26 ersetzt die Bedienvorgaben. Funktionen und Tasten sind in ARCHITECTURE.md zugeordnet. Rework noch in Entwicklung.
 
 ## Fertiggestellte Funktionen
 
@@ -32,12 +32,11 @@ Alle 15 UI-Regressionsfälle bestanden im Hostmodell. Ubuntu mit ASan/UBSan und 
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 0.10.0 liegt keine Geräteabnahme vor.
+Für 0.10.0 und das Rework liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. Die zwölf Aufgaben des UI-Pflichtenhefts am Gerät bewerten. [Testplan und ursprüngliche Abnahmematrix](TESTPLAN.md) verwenden.
-2. #2 Stille, Rückkehr und unabhängige Wiedergabe, #3 MIDI-Wege und #4 Transport am Empfänger nachweisen. [Prioritäten](TODO.md).
+Modus-Isolation, Spurwahl, Ansichten, Werkzeuge, Speicher und DJ gemäß [TODO.md](TODO.md). Anschließend Bedienversuch und Geräteabnahme #2–4.
 
 ## Bekannte Fehler
 
@@ -53,4 +52,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Vor weiteren Arbeiten main, Actions und die Rückmeldungen zu #2–4 prüfen. Ohne neue Befunde keine bereits bestandene Softwareprüfung wiederholen. Erste Hardwarepriorität ist #2.
+Modus und Unteransicht trennen. T1–T4 und Transport isolieren, Generatorfreigaben explizit ableiten und Regressionen auf geänderte Bedienwege umstellen.

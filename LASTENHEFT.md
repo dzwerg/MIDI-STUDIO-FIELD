@@ -1,4 +1,706 @@
-# DATENZWERG MIDI STUDIO FIELD
+# MIDI STUDIO FIELD
+## Entwicklungsauftrag – UI & USABILITY REWORK 1.0
+
+Repository: `dzwerg/MIDI-STUDIO-FIELD`
+
+### 1. Allgemeiner Entwicklungsauftrag
+
+Überarbeite die vorhandene MIDI STUDIO FIELD Software grundlegend hinsichtlich Bedienbarkeit, Benutzeroberfläche, Zustandsverwaltung und Speicherverwaltung.
+
+Die vorhandene Implementierung ist funktional umfangreich, aber unnötig kompliziert zu bedienen. Ziel ist ein intuitiv bedienbares eigenständiges MIDI-Instrument für den OP-1 Field.
+
+- Bestehende musikalische Engines und funktionierende Komponenten erhalten.
+- Keine unnötige Neuentwicklung bestehender Funktionen.
+- Vorhandenen Quellcode vor Änderungen analysieren.
+- Dieses Dokument hat Vorrang gegenüber widersprüchlichen bisherigen Bedienvorgaben.
+- LASTENHEFT, CONTROLS, STATUS, TESTPLAN und CHANGELOG entsprechend aktualisieren.
+- Keine zusätzlichen Funktionen außerhalb dieses Entwicklungsauftrags erfinden.
+- Bei paralleler Arbeit anderer Agents deren Änderungen berücksichtigen und keine fremden Änderungen überschreiben.
+
+### 2. Grundlegendes Bedienkonzept
+
+Das Gerät besteht aus eigenständigen musikalischen Betriebsmodi.
+
+Jeder Betriebsmodus muss unmittelbar nach dem Aufrufen benutzbar sein.
+
+Der Benutzer darf keine zusätzlichen globalen Schalter aktivieren müssen, um die eigentliche Funktion eines Modus verwenden zu können.
+
+Insbesondere dürfen Sequencer, Recorder, Arpeggiator und Akkordgenerator nicht unbeabsichtigt gleichzeitig aktiv sein.
+
+### 3. Belegung der acht Funktionstasten
+
+| Taste | Funktion |
+|---|---|
+| 1 | LIVE |
+| 2 | SEQUENCER |
+| 3 | RECORDER |
+| 4 | EDIT |
+| 5 | ARPEGGIATOR |
+| 6 | CHORD |
+| 7 | PERFORMANCE |
+| 8 | PROJECT |
+
+EDIT ist kein eigenständiger musikalischer Betriebsmodus.
+
+EDIT öffnet den zur aktuellen Funktion gehörenden Editor. Erneutes Drücken führt zur vorherigen Hauptansicht zurück.
+
+PERFORMANCE dient ausschließlich der bewussten Kombination mehrerer musikalischer Quellen.
+
+### 4. Einheitliche Spurverwaltung
+
+Alle musikalischen Funktionen verwenden vier unabhängige Spuren.
+
+Die Hardwaretasten T1–T4 wählen in sämtlichen Betriebsmodi unmittelbar die aktive Spur.
+
+- T1 wählt Spur 1.
+- T2 wählt Spur 2.
+- T3 wählt Spur 3.
+- T4 wählt Spur 4.
+
+Beim Spurwechsel wird der gesamte angezeigte musikalische Inhalt entsprechend gewechselt.
+
+Die aktive Spur bleibt beim Wechsel zwischen den Betriebsmodi erhalten.
+
+Jede Spur besitzt ihre eigenen musikalischen Daten und Einstellungen.
+
+Ein Spurwechsel darf keine Daten verändern oder löschen.
+
+Ausschließlich die Mixer-Ansicht zeigt alle vier Spuren gleichzeitig.
+
+### 5. Vollständige Überarbeitung der Benutzeroberfläche
+
+Die Benutzeroberfläche muss grafisch, übersichtlich und auf die aktuelle musikalische Tätigkeit ausgerichtet sein.
+
+Verbindliche Vorgaben:
+
+- Keine vier permanenten Spurzeilen.
+- Keine redundanten Informationen.
+- Keine permanenten MIDI-Routing-Informationen.
+- Keine unnötigen technischen Statusanzeigen.
+- Keine mehrfach dargestellten Parameter.
+- Keine dauerhaft sichtbaren Einstellungen, die nur einmal konfiguriert werden.
+- Maximale Nutzung der Displayfläche für musikalische Inhalte.
+- Farben der Bedienelemente entsprechen den zugehörigen Hardware-Encodern.
+- Temporäre Parameteranzeigen bei Änderungen sind zulässig.
+- Technische Diagnosen ausschließlich in entsprechenden Einstellungsmenüs.
+
+Die Benutzeroberfläche soll sich an der grafischen und intuitiven Bedienphilosophie des originalen OP-1 Field orientieren.
+
+### 6. Encoder-Bedienung
+
+Die vier Encoder erhalten eine konsistente Bedienlogik:
+
+- Drehen verändert einen Wert oder eine Auswahl.
+- Klicken bestätigt, markiert oder schaltet eine Funktion um.
+- Shift darf für sinnvolle Sekundärfunktionen verwendet werden.
+
+Vollständig entfernen:
+
+- Encoder gleichzeitig drücken und drehen.
+- Encoder halten und gleichzeitig Spurtasten drücken.
+- Unnötige Mehrfachkombinationen.
+- Mehrfachbelegung identischer Funktionen ohne nachvollziehbaren Grund.
+
+Erweiterte Parameter werden über EDIT oder SETUP zugänglich gemacht.
+
+### 7. Transportsteuerung
+
+PLAY, STOP und REC müssen entsprechend dem aktuell ausgewählten musikalischen Betriebsmodus funktionieren.
+
+| Modus | PLAY |
+|---|---|
+| LIVE | Keine automatische musikalische Wiedergabe |
+| SEQUENCER | Aktuelles Sequencer-Pattern abspielen |
+| RECORDER | Aktuelle MIDI-Aufnahme abspielen |
+| SEQ EDIT | Bearbeitetes Pattern abspielen |
+| REC EDIT | Bearbeitete Aufnahme abspielen |
+| ARPEGGIATOR | Für den normalen Betrieb nicht erforderlich |
+| CHORD | Für den normalen Betrieb nicht erforderlich |
+| PERFORMANCE | Bewusst konfigurierte Quellen abspielen |
+
+Globale SEQ- und TAKE-Freigaben dürfen für den normalen Betrieb der Einzelmodi nicht erforderlich sein.
+
+Beim Verlassen eines musikalischen Modus werden dessen automatische Wiedergabe und Generatorfunktionen beendet, sofern sie nicht ausdrücklich über PERFORMANCE verwendet werden.
+
+Alle gespeicherten musikalischen Daten bleiben erhalten.
+
+STOP beendet laufende Wiedergaben und gehaltene Noten.
+
+Shift + STOP bleibt als MIDI-Panic erhalten.
+
+### 8. LIVE-Modus
+
+LIVE ist ein unmittelbar verwendbares MIDI-Masterkeyboard.
+
+Die Klaviatur spielt normale MIDI-Noten.
+
+Die vier Encoder dienen als frei konfigurierbare MIDI-Controller.
+
+Hauptansicht:
+
+- Grafische Darstellung der vier Controller.
+- Aktuelle Controllerwerte.
+- Ausgewählte Spur.
+
+EDIT ermöglicht die Bearbeitung der Controller-Zuweisungen und Keyboard-Konfiguration.
+
+MIDI-Kanäle und Ports werden nicht permanent angezeigt oder über die normalen Controller verändert.
+
+Controller-Presets müssen direkt gespeichert und geladen werden können.
+
+### 9. SEQUENCER
+
+Der Sequencer ist ein eigenständiges musikalisches Werkzeug.
+
+Die Hauptansicht zeigt ausschließlich das aktuelle Pattern der ausgewählten Spur.
+
+- Großes grafisches Step-Raster.
+- Sichtbare belegte Steps.
+- Sichtbare Cursorposition.
+- Sichtbare Wiedergabeposition.
+- Polyphone Step-Eingabe.
+- Acht Pattern-Speicher pro Spur.
+- Unmittelbare Pattern-Auswahl.
+- Individuelle Pattern- und Loop-Längen.
+
+PLAY startet unmittelbar das aktuelle Pattern.
+
+Die bestehende polyphone Sequencer-Engine einschließlich Velocity, Gate, Microtiming, Probability, Ratchets, Swing und CC-Automation bleibt erhalten.
+
+Erweiterte Parameter gehören in den Editor beziehungsweise die Pattern-Einstellungen.
+
+EDIT öffnet die Piano Roll des aktuellen Patterns.
+
+Die Piano Roll muss das tatsächliche Pattern bearbeiten und darf keine unabhängige Kopie erzeugen, die anschließend manuell synchronisiert werden muss.
+
+### 10. RECORDER
+
+Der Recorder ist ein eigenständiger polyphoner MIDI-Echtzeitrecorder.
+
+Die Hauptansicht ist unmittelbar eine großformatige Piano Roll der ausgewählten Spur.
+
+Keine vier permanenten Spurzeilen.
+
+Bedienablauf:
+
+1. Spur auswählen.
+2. REC drücken.
+3. Musik einspielen.
+4. STOP drücken.
+5. PLAY drücken.
+
+PLAY spielt ausschließlich die aktuelle MIDI-Aufnahme ab.
+
+Während der Aufnahme erscheinen die eingespielten Noten unmittelbar in der Piano Roll.
+
+T1–T4 wechseln die dargestellte Aufnahme.
+
+EDIT aktiviert die Bearbeitungsfunktionen innerhalb der Piano Roll.
+
+Die bestehenden Aufnahmefunktionen wie Overdub, Replace, Loop Recording und Quantisierung bleiben erhalten, werden jedoch logisch in die Bedienoberfläche integriert.
+
+### 11. Einheitlicher Piano-Roll-Editor
+
+Der Piano-Roll-Editor wird sowohl für Sequencer-Patterns als auch für MIDI-Aufnahmen verwendet.
+
+Die Datenquelle ergibt sich eindeutig aus dem Betriebsmodus, aus dem EDIT geöffnet wurde.
+
+Die grundlegende Bedienung ist in beiden Editoren identisch.
+
+Unterstützte Funktionen:
+
+- Noten setzen.
+- Noten und Akkorde auswählen.
+- Zeitbereiche markieren.
+- Noten verschieben.
+- Tonhöhe ändern.
+- Notenlänge ändern.
+- Velocity ändern.
+- Quantisieren.
+- Transponieren.
+- Teilen.
+- Ausschneiden.
+- Kopieren.
+- Einfügen.
+- Undo und Redo.
+- Zoom.
+- Loop-Grenzen setzen.
+
+Die Bearbeitung muss unmittelbar auf die jeweilige Datenquelle wirken.
+
+Beim Bearbeiten von Sequencer-Patterns müssen zusätzliche Step-Parameter erhalten bleiben.
+
+### 12. Originale Hardwarefunktionen
+
+Die auf dem OP-1 Field aufgedruckten Hardwarefunktionen haben Vorrang gegenüber erfundenen Tastenbelegungen.
+
+| Hardwarefunktion | Bedeutung |
+|---|---|
+| Schere | Inhalt an der Cursorposition teilen |
+| LIFT | Ausgewählten Inhalt ausschneiden |
+| DROP | Inhalt einfügen |
+| Shift + LIFT | Inhalt kopieren |
+| LOOP | Loop aktivieren/deaktivieren |
+| LOOP IN | Loop-Anfang setzen |
+| LOOP OUT | Loop-Ende setzen |
+| PLAY | Aktuellen Inhalt abspielen |
+| STOP | Wiedergabe beenden |
+| REC | Aufnahme |
+| Mixer | Vier-Spur-Übersicht |
+| Metronom | Tempo und Synchronisation |
+
+Diese Funktionen gelten überall dort, wo sie musikalisch sinnvoll anwendbar sind.
+
+Die tatsächlichen Hardwarebeschriftungen und verfügbaren Key-Events sind vor der Implementierung anhand des OP-1 Field und der Open-Field-Schnittstellen zu verifizieren.
+
+Die Schere darf nicht mehr zum Duplizieren von Patterns verwendet werden.
+
+LIFT und DROP dürfen nicht als allgemeine Menü-Navigation zweckentfremdet werden.
+
+Das Löschen kompletter Patterns, Aufnahmen oder Speicherbänke erfolgt über eine eindeutige Löschfunktion mit Bestätigung.
+
+### 13. ARPEGGIATOR
+
+Der Arpeggiator muss unmittelbar nach Aufrufen des Modus spielbereit sein.
+
+- Klaviertaste drücken: Arpeggio beginnt.
+- Weitere Klaviertasten drücken: Noten werden ergänzt.
+- Klaviertasten loslassen: Arpeggio endet.
+- HOLD aktivieren: Arpeggio läuft weiter.
+- HOLD deaktivieren: Arpeggio endet, sofern keine Tasten gehalten werden.
+- STOP beendet auch gehaltene Arpeggios.
+- Verlassen des ARP-Modus beendet den Arpeggiator.
+
+PLAY darf für den normalen Betrieb des Arpeggiators nicht erforderlich sein.
+
+Die interne Arpeggiator-Clock muss unabhängig vom globalen Wiedergabetransport funktionieren.
+
+Externe MIDI-Synchronisation bleibt verfügbar.
+
+Die Hauptansicht zeigt ausschließlich die musikalisch relevanten Parameter der ausgewählten Spur.
+
+EDIT öffnet die erweiterten Arpeggiator-Einstellungen.
+
+Arpeggiator-Presets können direkt gespeichert und geladen werden.
+
+### 14. CHORD
+
+Der Akkordgenerator muss unmittelbar nach Aufrufen des Modus spielbereit sein.
+
+Die Klaviatur triggert die ausgewählte Akkordform.
+
+- Acht Akkordspeicher pro Spur.
+- Einfache Akkordauswahl.
+- Grafische Darstellung der Akkordnoten.
+- Unkompliziertes Einlernen eigener Akkorde.
+- Bearbeitung einzelner Akkordnoten.
+- Transposition und Umkehrungen.
+
+EDIT öffnet die grafische Akkordbearbeitung.
+
+Beim Verlassen des CHORD-Modus wird die Akkordgenerierung vollständig deaktiviert.
+
+In LIVE, SEQ und REC darf kein versteckt aktiver Akkordgenerator die normale Klaviatureingabe verändern.
+
+Akkorde und Akkord-Bänke müssen direkt gespeichert und geladen werden können.
+
+### 15. MIDI-SETUP
+
+MIDI-Routing ist eine dauerhaft gespeicherte Konfiguration und keine normale musikalische Bedienfunktion.
+
+Pro Spur konfigurierbar:
+
+- MIDI-Eingangskanal.
+- MIDI-Ausgangskanal.
+- MIDI-Eingangsport.
+- MIDI-Ausgangsport.
+- MIDI-Thru.
+- Keyboard-Split.
+- Layer.
+- Controller-Zuweisungen.
+- Weitere vorhandene Routing-Parameter.
+
+Diese Einstellungen gelten für sämtliche musikalischen Betriebsmodi der entsprechenden Spur.
+
+Sie werden einmal konfiguriert und anschließend gespeichert.
+
+MIDI-Kanäle und Ports dürfen im normalen musikalischen Betrieb keine permanenten Encoderfunktionen oder unnötige Displayfläche beanspruchen.
+
+Die Synth-Taste darf nicht weiterhin als beliebige allgemeine Einstellungstaste zweckentfremdet werden.
+
+### 16. MIXER und PERFORMANCE
+
+Die Mixer-Ansicht ist die zentrale Vier-Spur-Übersicht.
+
+Nur hier werden alle vier Spuren gleichzeitig dargestellt.
+
+PERFORMANCE ermöglicht die bewusste Kombination vorhandener musikalischer Quellen.
+
+Beispielsweise:
+
+- Spur 1: Sequencer.
+- Spur 2: Recorder.
+- Spur 3: Arpeggiator.
+- Spur 4: Live Keyboard.
+
+Die Kombination erfolgt ausschließlich durch ausdrückliche Konfiguration.
+
+Keine versteckten globalen Aktivierungszustände.
+
+Für PERFORMANCE zunächst die vorhandenen Mixer- und Routing-Funktionen wiederverwenden. Keine unnötige neue Performance-Engine entwickeln.
+
+### 17. Speicherverwaltung
+
+Jede musikalische Funktion besitzt eine unmittelbar erreichbare Speicherverwaltung.
+
+Der Benutzer darf nicht gezwungen werden, zum Speichern eines einzelnen Patterns, Akkords oder Recordings den musikalischen Betriebsmodus zu verlassen.
+
+Je nach Datentyp sind folgende Funktionen verfügbar:
+
+- SAVE
+- LOAD
+- SAVE AS
+- RENAME
+- COPY
+- DELETE
+- IMPORT
+- EXPORT
+
+Alle Dateibrowser verwenden dieselbe grundlegende Bedienlogik.
+
+Die vorhandenen Speicher-, Import- und Exportfunktionen sind wiederzuverwenden und gegebenenfalls zu erweitern.
+
+### 18. Gemeinsamer Speicherordner und Dateiformate
+
+Alle Dateien werden im bestehenden gemeinsamen Ordner `midistudio` gespeichert.
+
+Keine zusätzlichen Unterordner anlegen.
+
+Unterschiedliche Datentypen müssen anhand ihrer Dateiendung eindeutig erkennbar sein.
+
+Vorgesehene Dateiendungen:
+
+| Endung | Datentyp |
+|---|---|
+| `.seq` | Einzelnes Sequencer-Pattern |
+| `.sqb` | Sequencer-Pattern-Bank |
+| `.mid` | Standard-MIDI-Datei beziehungsweise Recording |
+| `.arp` | Arpeggiator-Preset |
+| `.chd` | Einzelner Akkord |
+| `.chb` | Akkord-Bank |
+| `.ctl` | Controller-Preset |
+| `.prj` | Komplettes Studio-Projekt |
+
+Sequencer-Dateien verwenden auch dann die Endung `.seq`, wenn sie intern auf einem MIDI-Format basieren.
+
+Sequencer-spezifische Informationen müssen vollständig erhalten bleiben.
+
+Expliziter MIDI-Export erzeugt eine standardkonforme `.mid`-Datei.
+
+Die Dateibrowser filtern automatisch nach den für den aktuellen Betriebsmodus relevanten Dateitypen.
+
+Vorhandene Projektdateien müssen weiterhin lesbar bleiben. Bestehende Dateien dürfen nicht automatisch gelöscht oder unkontrolliert umbenannt werden.
+
+### 19. Sequencer-Speicherfunktionen
+
+Der Sequencer unterstützt:
+
+- Einzelne Patterns speichern und laden.
+- Pattern-Bänke speichern und laden.
+- Patterns kopieren.
+- Patterns umbenennen.
+- Patterns löschen.
+- Patterns als Standard-MIDI-Datei exportieren.
+- MIDI-Dateien als Pattern importieren.
+
+Beim Import muss der Benutzer auf nicht darstellbare musikalische Informationen hingewiesen werden.
+
+Einzelne Pattern-Operationen dürfen andere Patterns oder Spuren nicht verändern.
+
+### 20. Recorder-Speicherfunktionen
+
+Der Recorder unterstützt:
+
+- Einzelne Aufnahmen direkt als `.mid` speichern.
+- MIDI-Dateien laden.
+- Geladene MIDI-Dateien unmittelbar abspielen und bearbeiten.
+- Einzelne Spuren exportieren.
+- Alle vier Spuren als gemeinsame Multitrack-MIDI-Datei exportieren.
+- Aufnahmen umbenennen, kopieren und löschen.
+
+Beim Laden einer einzelnen Aufnahme bleiben alle anderen Spuren unverändert.
+
+Der MIDI-Export muss mit üblichen DAWs und externen MIDI-Geräten kompatibel sein.
+
+### 21. PROJECT
+
+PROJECT speichert den vollständigen Studio-Arbeitszustand.
+
+Dazu gehören:
+
+- Alle vier Spuren.
+- Sämtliche Sequencer-Patterns.
+- MIDI-Aufnahmen.
+- Akkordspeicher.
+- Arpeggiator-Presets.
+- Controller-Konfigurationen.
+- MIDI-Routing.
+- Tempo.
+- Loop-Grenzen.
+- Musikalische Einstellungen.
+- Performance-Konfiguration.
+
+Bestehende Projekte müssen weiterhin geladen werden können.
+
+Alte globale Wiedergabeschalter dürfen nach dem Laden eines älteren Projekts nicht unbeabsichtigt die neue Bedienlogik außer Kraft setzen.
+
+### 22. DJ MODE / CASIO MODE
+
+Implementiere den vom keySTEP ONE bekannten manuellen Trigger-Modus für SEQUENCER und RECORDER.
+
+Der Benutzer spielt dabei keine normalen Noten auf der Klaviatur, sondern bestimmt den rhythmischen Ablauf eines gespeicherten musikalischen Inhalts.
+
+Transportzustände:
+
+| Zustand | Verhalten |
+|---|---|
+| STOP | Normale Klaviatureingabe |
+| PLAY | Automatische Wiedergabe |
+| PAUSE / DJ | Manuelles Triggern |
+
+Vorgesehene Bedienung:
+
+- PLAY startet die automatische Wiedergabe.
+- Erneutes PLAY pausiert an der aktuellen Position.
+- Im pausierten Zustand triggert jede beliebige Klaviertaste den nächsten musikalischen Step beziehungsweise das nächste Notenereignis.
+- Die Tonhöhe der gedrückten Klaviertaste ist irrelevant.
+- Die gespeicherten Tonhöhen werden ausgegeben.
+- Polyphone Akkorde werden vollständig ausgegeben.
+- Die gespeicherte Velocity bleibt erhalten.
+- Beim Loslassen werden die zugehörigen ausgelösten Noten beendet.
+- Der Cursor wandert entsprechend weiter.
+- PLAY setzt die automatische Wiedergabe an der aktuellen Position fort.
+- STOP beendet den Modus und setzt die Wiedergabeposition zurück.
+
+Im Sequencer werden vollständige Steps ausgelöst.
+
+Im Recorder werden gleichzeitig beginnende Noten als zusammengehöriges polyphones Ereignis behandelt.
+
+Pausen und leere Steps müssen sinnvoll behandelt werden, ohne den Benutzer durch nicht erkennbare stumme Trigger zu verwirren. Das konkrete Verhalten ist zu dokumentieren.
+
+Der DJ-Modus muss eindeutig grafisch erkennbar sein.
+
+Beim Wechsel zwischen automatischer und manueller Wiedergabe dürfen keine hängenden MIDI-Noten, doppelten Trigger oder ungewollten Positionssprünge entstehen.
+
+### 23. Technische Qualitätssicherung
+
+Erstelle automatisierte Tests insbesondere für:
+
+- Isolation der Betriebsmodi.
+- Kontextabhängige PLAY-Funktion.
+- Spurwechsel in sämtlichen Modi.
+- Kontextabhängige Editoren.
+- Arpeggiator ohne PLAY.
+- Automatische Deaktivierung von ARP und CHORD.
+- MIDI-Note-Off bei Moduswechsel.
+- Loop-Funktionen.
+- LIFT, DROP und SPLIT.
+- Undo und Redo.
+- Dateitypfilter.
+- Speichern und Laden sämtlicher Datentypen.
+- Abwärtskompatibilität.
+- Standard-MIDI-Import und -Export.
+- DJ-Modus mit monophonen und polyphonen Inhalten.
+- Wechsel zwischen PLAY, PAUSE und STOP.
+- Vermeidung hängender MIDI-Noten.
+
+Bestehende funktionierende Tests dürfen nicht entfernt werden, um Fehler zu verdecken.
+
+Hosttests, vorhandene CI-Tests und Blackfin-Firmware-Build müssen erfolgreich abgeschlossen werden.
+
+### 24. Entwicklungsablauf
+
+1. Bestehenden Implementierungsstand analysieren.
+2. Dieses Dokument als verbindliche UI- und Usability-Spezifikation im Repository hinterlegen.
+3. Widersprüchliche alte Bedienvorgaben korrigieren.
+4. Bestehende Funktionen den neuen Anforderungen zuordnen.
+5. Zustandsverwaltung und Modus-Isolation überarbeiten.
+6. Einheitliche Spurverwaltung implementieren.
+7. Display und Encoder-Bedienung überarbeiten.
+8. Kontextabhängige Editoren implementieren.
+9. Speicherverwaltung integrieren.
+10. DJ/CASIO-Modus implementieren.
+11. Regressionstests durchführen.
+12. Firmware bauen.
+13. Bedienungsanleitung vollständig aktualisieren.
+14. Installierbares Release-Artefakt bereitstellen.
+
+Arbeite selbstständig in nachvollziehbaren, funktionalen Etappen.
+
+Prüfe vor jedem größeren Arbeitsschritt den aktuellen GitHub-Stand, insbesondere bei paralleler Entwicklung.
+
+Dokumentiere erledigte und offene Arbeiten in STATUS und CHANGELOG.
+
+### 25. Abnahmekriterien
+
+Der Umbau gilt erst dann als softwareseitig abgeschlossen, wenn:
+
+- Jeder musikalische Modus unmittelbar benutzbar ist.
+- Keine unbeabsichtigten musikalischen Quellen aktiv sind.
+- T1–T4 überall konsistent funktionieren.
+- Der Recorder unmittelbar eine Piano Roll zeigt.
+- EDIT immer den richtigen musikalischen Inhalt bearbeitet.
+- Die Hardwaretasten logisch verwendet werden.
+- Keine Encoder gedrückt gedreht werden müssen.
+- MIDI-Routing nicht den musikalischen Arbeitsablauf behindert.
+- Speichern und Laden direkt in den jeweiligen Funktionen möglich ist.
+- Der DJ/CASIO-Modus funktioniert.
+- Alle automatisierten Tests und Builds erfolgreich sind.
+- Eine konsistente Bedienungsanleitung vorliegt.
+
+Eine erfolgreiche Softwareprüfung ist keine Hardwareabnahme.
+
+Die endgültige Hardwareabnahme erfolgt durch den Benutzer am tatsächlichen OP-1 Field.
+
+### Oberstes Entwicklungsprinzip
+
+Eine Spur. Eine Ansicht. Eine musikalische Aufgabe.
+
+Die Software soll sich wie ein Musikinstrument bedienen lassen und nicht wie ein technisches Konfigurationswerkzeug.
+
+## 26. Abschließende Bedienvorgaben
+
+### 26.1 EDIT, SETUP und Dateibrowser
+
+- Taste 4: EDIT der aktuellen musikalischen Funktion.
+- Shift + Taste 4: SETUP der aktuellen Funktion.
+- Shift + Taste 8: Dateibrowser der aktuellen Funktion.
+- Taste 8: Projektverwaltung.
+- Erneutes Drücken der jeweiligen Funktionstaste schließt das zugehörige Untermenü.
+- Die ursprüngliche musikalische Ansicht und Cursorposition bleiben erhalten.
+
+Die Synth- und Drum-Tasten dürfen nicht als allgemeine Menü- oder Navigationstasten zweckentfremdet werden.
+
+### 26.2 Einheitliche Dateiendungen
+
+Folgende Dateiendungen sind verbindlich:
+
+- `.seq` – Sequencer-Pattern
+- `.sqb` – Sequencer-Bank
+- `.mid` – MIDI-Aufnahme
+- `.arp` – Arpeggiator-Preset
+- `.chd` – Akkord
+- `.chb` – Akkord-Bank
+- `.ctl` – Controller-Preset
+- `.prj` – Studio-Projekt
+
+Alle Dateien befinden sich im gemeinsamen Ordner `midistudio`.
+
+Die Dateibrowser filtern automatisch nach dem aktuellen Betriebsmodus. Die Anzahl dauerhaft speicherbarer Dateien soll nicht künstlich durch die Anzahl der internen Pattern- oder Preset-Slots begrenzt werden.
+
+Bestehende Dateiformate bleiben lesbar.
+
+### 26.3 Einheitlicher Dateibrowser
+
+Encoder-Belegung:
+
+- Blau: Datei auswählen.
+- Ocker: Aktion auswählen.
+- Grau: Zeichenposition bei Namenseingabe.
+- Rot: Zeichen auswählen.
+- Roter Klick: Aktion bestätigen.
+
+Nur die im jeweiligen Zustand benötigten Bedienelemente werden angezeigt.
+
+Dateioperationen dürfen keine unbeabsichtigten Auswirkungen auf andere Spuren oder Betriebsmodi haben.
+
+Überschreiben und Löschen erfordern eine eindeutige Bestätigung ohne künstliches Zeitlimit.
+
+### 26.4 Einheitliche Piano-Roll-Bedienung
+
+Für SEQ EDIT und REC EDIT gilt dieselbe Encoder-Belegung:
+
+| Encoder | Drehen | Klicken |
+|---|---|---|
+| Blau | Zeitposition | Auswahl markieren |
+| Ocker | Tonhöhe | Note vorhören |
+| Grau | Notenlänge | Raster ein/aus |
+| Rot | Velocity | Note setzen |
+
+Bei markierten Noten wirken Änderungen auf die Auswahl. Ohne Auswahl wird der Cursor bewegt beziehungsweise der Wert für die nächste Note eingestellt.
+
+Weitere Funktionen:
+
+- Klaviatur: Noten an der Cursorposition setzen.
+- Pfeiltasten: Zeitachse navigieren.
+- Schere: Note oder Inhalt teilen.
+- LIFT: Ausschneiden.
+- DROP: Einfügen.
+- Shift + LIFT: Kopieren.
+- LOOP: Loop aktivieren oder deaktivieren.
+- LOOP IN und LOOP OUT: Loop-Grenzen setzen.
+- PLAY: Aktuellen Inhalt abspielen beziehungsweise pausieren.
+- STOP: Wiedergabe beenden.
+
+Quantisierung, Zoom, Mehrfachauswahl, Transposition, CC-Bearbeitung, Undo und Redo bleiben über ein übersichtliches Werkzeugmenü verfügbar.
+
+Keine gedrückt gedrehten Encoder.
+
+### 26.5 Encoder der musikalischen Hauptansichten
+
+| Modus | Blau | Ocker | Grau | Rot |
+|---|---|---|---|---|
+| LIVE | CC 1 | CC 2 | CC 3 | CC 4 |
+| SEQ | Step | Velocity | Gate | Pattern |
+| REC | Zeitposition | Aufnahmemodus | Quantisierung | Zoom |
+| ARP | Reihenfolge | Geschwindigkeit | Oktaven | Gate |
+| CHORD | Akkordspeicher | Umkehrung | Oktave | Velocity |
+
+Erweiterte Einstellungen befinden sich ausschließlich in EDIT oder SETUP.
+
+Die angezeigten Parameter müssen farblich den jeweiligen Encodern entsprechen.
+
+### 26.6 DJ / CASIO MODE
+
+Im pausierten Zustand übernimmt die Klaviatur ausschließlich die manuelle Triggerfunktion.
+
+- Jeder neue Tastendruck triggert das nächste belegte musikalische Ereignis.
+- Leere Steps und Pausen werden im manuellen Modus übersprungen.
+- Der Benutzer bestimmt den Rhythmus selbst.
+- Akkorde werden vollständig ausgelöst.
+- Gespeicherte Tonhöhen und Velocity bleiben erhalten.
+- Beim Loslassen einer Taste werden ausschließlich die ihr zugeordneten ausgelösten Noten beendet.
+- Zwei oder mehr Klaviertasten müssen abwechselnd verwendbar sein.
+- Überlappende Tastendrücke dürfen keine hängenden Noten verursachen.
+- Aktive Loop-Grenzen werden berücksichtigt.
+- Ohne aktiven Loop endet die manuelle Wiedergabe am Ende des Inhalts.
+- Mit aktivem Loop beginnt sie erneut am Loop-Anfang.
+- PLAY setzt die automatische Wiedergabe an der nächsten noch nicht ausgelösten Position fort.
+- STOP beendet sämtliche ausgelösten Noten und verlässt den DJ-Modus.
+
+Die automatische Wiedergabe behält selbstverständlich sämtliche programmierten Pausen und ursprünglichen Zeitabstände.
+
+### 26.7 Verbindliche Einschränkungen für die Agents
+
+Keine zusätzlichen Bedienkonzepte erfinden.
+
+Keine Funktionen mehrfach auf unterschiedlichen Tasten implementieren, sofern dies nicht ausdrücklich vorgesehen ist.
+
+Keine technischen Parameter permanent anzeigen, wenn sie für die aktuelle musikalische Tätigkeit nicht erforderlich sind.
+
+Keine vorhandenen musikalischen Funktionen ersatzlos entfernen.
+
+Vor der Implementierung die tatsächlichen Hardware-Keycodes und Tastenbeschriftungen überprüfen. Falls eine vorgesehene Belegung technisch nicht möglich ist, den Konflikt dokumentieren und keine willkürliche Ersatzbelegung einführen.
+
+Alle bisherigen widersprüchlichen Anforderungen durch diese neue Spezifikation ersetzen.
+
+Das gesamte Bedienkonzept muss abschließend als konsistente Bedienungsanleitung dokumentiert werden.
+
+---
+
+# Ergänzende technische und organisatorische Anforderungen
+
+Die folgenden Abschnitte behalten ihre ursprüngliche Nummerierung. Abschnitte 1–26 oben haben bei Widersprüchen Vorrang. Die bisherige UI-Spezifikation zu 0.10.0 ist aufgehoben. Die Hardwareabnahme bleibt Voraussetzung für eine stabile 1.0.
 
 ## 1. Entwicklungsauftrag
 
@@ -114,39 +816,7 @@ Die Tastenkombination zur Aktivierung darf selbstständig festgelegt werden, sof
 
 ## 5. Benutzeroberfläche
 
-Implementiere folgende eigenständige Funktionsbereiche:
-
-    MIDI STUDIO FIELD
-    |
-    +-- LIVE PLAY
-    +-- SEQUENCER
-    +-- RECORDER
-    +-- MIDI EDITOR
-    +-- ARPEGGIATOR
-    +-- CHORD MODE
-    +-- MIDI ROUTING
-    +-- PROJECTS
-    +-- SETTINGS
-
-Die Gestaltung orientiert sich an der Bedienphilosophie und dem Design des OP-1 Field.
-
-Anforderungen:
-
-- Sinnvolle Nutzung der vier farbigen Encoder.
-- Kontextabhängige Encoder-Zuweisungen.
-- Übersichtliche grafische Darstellung.
-- Möglichst wenige Menüebenen.
-- Schneller Wechsel zwischen den vier MIDI-Spuren.
-- Sichtbare MIDI-Kanäle.
-- Sichtbarer Transportstatus.
-- Sichtbare Aufnahmebereitschaft.
-- Anzeige des aktuellen Tempos.
-- Anzeige der aktuellen Softwareversion.
-- Bedienbarkeit ohne externes Display oder Computer.
-
-Entwickle ein konsistentes Bedienkonzept für sämtliche Funktionsbereiche.
-
-Dokumentiere die vollständige Tastenbelegung.
+Für Bedienung, Transport und Speicher gilt ausschließlich der oben stehende UI-Auftrag einschließlich §26. Gemeinsames Spiel mehrerer Quellen geschieht in PERFORMANCE.
 
 ## 6. MIDI-Architektur
 
@@ -199,7 +869,7 @@ Anforderungen:
 - Modulation, soweit technisch möglich.
 - Frei zuweisbare MIDI-CC-Encoder.
 - MIDI-Learn.
-- Gleichzeitige Sequencer-Wiedergabe und Live-Performance.
+- Gleichzeitige Sequencer-Wiedergabe und Live-Performance im Modus PERFORMANCE.
 
 Live Play muss ohne laufenden Sequencer vollständig funktionieren.
 
@@ -436,7 +1106,7 @@ GitHub ist die einzige maßgebliche Quelle des aktuellen Entwicklungsstandes.
 - Keine ausschließlich lokalen Entwicklungsstände.
 - Keine ungesicherten umfangreichen Änderungen.
 - Keine Überschreibung fremder Änderungen.
-- Kein Force Push ohne ausdrückliche Genehmigung.
+- Kein Force Push.
 - Keine eigenmächtige Löschung bestehender Branches.
 - Versionstags für funktionsfähige Zwischenstände.
 - GitHub Issues für relevante Fehler und technische Blocker.
@@ -832,535 +1502,3 @@ Version 1.0 gilt erst als vollständig, wenn MIDI STUDIO FIELD:
 Nicht durchgeführte Hardwaretests müssen ausdrücklich gekennzeichnet bleiben.
 
 Eine lediglich kompilierbare Version ist nicht automatisch eine vollständig abgenommene Version 1.0.
-
-## 24. START DES ENTWICKLUNGSAUFTRAGS
-
-Beginne unmittelbar mit Phase 0.
-
-Identifiziere zuerst den tatsächlichen technischen Mechanismus von RUN4 FIELD zur Realisierung seines eigenständigen Controller-Modus.
-
-Erstelle nicht lediglich einen weiteren Entwicklungsplan, sondern führe die Entwicklung tatsächlich durch.
-
-Nutze alle verfügbaren und autorisierten GitHub-, Browser-, Terminal-, Compiler- und Entwicklungstools.
-
-Arbeite nach jeder abgeschlossenen Teilaufgabe selbstständig an der nächsten weiter.
-
-Sichere jeden relevanten Fortschritt auf GitHub.
-
-Aktualisiere CHANGELOG.md, STATUS.md und TODO.md kontinuierlich.
-
-Dokumentiere technische Blockaden und setze nach Möglichkeit andere Aufgaben fort.
-
-Beende deine Arbeit nicht freiwillig nach dem ersten Prototyp oder dem ersten erfolgreichen Build.
-
-Nutze die verfügbare Ausführungszeit für den größtmöglichen tatsächlichen Entwicklungsfortschritt.
-
-Das Ziel ist eine vollständig funktionierende MIDI STUDIO FIELD Version 1.0.
-
-# END OF MASTER PROMPT
-
-# MIDI STUDIO FIELD
-## Pflichtenheft – UI & USABILITY
-**Zielversion: 0.10.0**
-
-Repository: https://github.com/dzwerg/MIDI-STUDIO-FIELD
-
-### 1. Entwicklungsziel
-
-Die vorhandene Funktionalität von MIDI STUDIO FIELD ist umfangreich, aber die Bedienung ist derzeit zu kompliziert.
-
-Ziel ist eine intuitive MIDI-Workstation, deren Grundfunktionen ohne Bedienungsanleitung verständlich und unmittelbar nutzbar sind.
-
-Die vorhandene MIDI-Engine soll grundsätzlich erhalten bleiben. Der Schwerpunkt dieser Entwicklungsphase liegt auf Bedienung, Navigation, Betriebszuständen und Benutzeroberfläche.
-
-Als Orientierung dienen die Bedienphilosophie des OP-1 Field und die unmittelbare Bedienbarkeit des Arturia KeyStep Pro.
-
-### 2. Grundregeln der Benutzeroberfläche
-
-- Jede Hauptfunktion muss unmittelbar erreichbar sein.
-- Häufig benötigte Funktionen dürfen keine komplizierten Tastenkombinationen erfordern.
-- Maximal eine Modifikatortaste für regelmäßig verwendete Funktionen.
-- Erweiterte Einstellungen gehören in verständlich bezeichnete Untermenüs.
-- Alle vier Encoder müssen entsprechend ihrer aktuellen Funktion im Display beschriftet werden.
-- Gleiche Funktionen sollen möglichst immer denselben Encoder verwenden.
-- Keine unnötigen Abkürzungen.
-- Keine versteckten Betriebszustände.
-- Keine mehrdeutigen Tastenbelegungen.
-- Jede ausgeführte Aktion muss visuell nachvollziehbar sein.
-
-Die bisherige Bedienung darf grundlegend überarbeitet werden.
-
-### 3. Globaler Sequencer-Schalter
-
-**MUSS-ANFORDERUNG**
-
-Der gesamte Step-Sequencer muss unabhängig vom gewählten Menü vollständig aktivierbar und deaktivierbar sein.
-
-Ein Wechsel zu Live Play, Recorder, Piano Roll, Arpeggiator oder Chord Mode darf einen deaktivierten Sequencer nicht automatisch starten.
-
-Bei deaktiviertem Sequencer:
-
-- Keine Pattern-Wiedergabe auf sämtlichen vier Spuren.
-- Keine Step-basierten MIDI-Noten.
-- Keine Step-basierten MIDI-CC-Automationen.
-- Keine Ratchets.
-- Keine ausstehenden Sequencer-Note-On-Ereignisse.
-- Bereits klingende Sequencer-Noten korrekt beenden.
-- Alle Patterns und Einstellungen erhalten.
-- Live Play bleibt vollständig funktionsfähig.
-- Der Recorder bleibt unabhängig nutzbar.
-- Arpeggiator und Chord Mode bleiben unabhängig nutzbar.
-- MIDI-Clock bleibt unabhängig konfigurierbar.
-
-Der Zustand muss jederzeit eindeutig auf dem Display erkennbar sein.
-
-Das Wechseln der Benutzeroberfläche darf nicht mit dem Aktivieren einer Wiedergabe-Engine verwechselt werden.
-
-### 4. Unabhängige Wiedergabe-Engines
-
-Folgende Funktionen müssen unabhängig voneinander aktivierbar sein:
-
-- Step-Sequencer.
-- Recorder-Playback.
-- Live Play.
-- Arpeggiator.
-- Chord Mode.
-- MIDI-Clock.
-- MIDI-Transport.
-
-Das Abschalten einer Engine darf nicht die Ausgabe anderer Engines unterbrechen.
-
-Insbesondere dürfen beim Abschalten des Sequencers keine Live-Noten oder Recorder-Noten unbeteiligter Quellen beendet werden.
-
-### 5. Reiner Controller-Modus
-
-MIDI STUDIO FIELD muss als gewöhnliches Vier-Kanal-MIDI-Masterkeyboard verwendet werden können.
-
-In diesem Betriebszustand:
-
-- Kein Sequencer-Playback.
-- Kein Recorder-Playback.
-- Keine automatisch erzeugten MIDI-Noten.
-- Kein automatisch gestarteter Transport.
-- Keine interne Klangerzeugung.
-- Direkte Klaviaturausgabe.
-- Direkte CC-Steuerung.
-- Oktavwechsel.
-- Spur- und Kanalwechsel.
-- Sustain.
-- Pitch Bend.
-
-Beim erstmaligen Öffnen eines neuen Projekts soll dieser Zustand voreingestellt sein.
-
-### 6. Vereinfachung der Transportsteuerung
-
-Die Transporttasten müssen eine konsistente Bedeutung erhalten.
-
-**PLAY:** Startet ausschließlich die ausdrücklich aktivierten Wiedergabe-Engines.
-
-**STOP:** Stoppt die musikalische Wiedergabe und beendet erzeugte Noten zuverlässig.
-
-**REC:** Startet oder beendet die Aufnahme.
-
-**SHIFT + PLAY:** Continue.
-
-Der Benutzer darf nicht gezwungen sein, den Step-Sequencer mitlaufen zu lassen, um den Recorder nutzen zu können.
-
-Ein Wechsel zwischen den Menüs darf weder automatisch eine Aufnahme noch eine Wiedergabe starten.
-
-Eine separate Panic-Funktion ist vorzusehen.
-
-### 7. Globale Statusleiste
-
-Jede Hauptansicht soll eine einheitliche Statusanzeige besitzen.
-
-Anzuzeigen sind:
-
-- Aktuelle Spur.
-- MIDI-Ausgangskanal.
-- MIDI-Verbindungsstatus.
-- Sequencer ON/OFF.
-- Recorder-Playback ON/OFF.
-- Aufnahmezustand.
-- Transportzustand.
-- Tempo.
-- Clock-Modus.
-- Ungespeicherte Projektänderungen.
-
-Vorrang haben gute Lesbarkeit und Übersichtlichkeit. Nicht sämtliche Informationen müssen permanent in voller Textlänge dargestellt werden.
-
-### 8. Einheitliches Hauptmenü
-
-Die bestehenden acht Hauptbereiche sollen grundsätzlich erhalten bleiben:
-
-1. LIVE
-2. SEQ
-3. REC
-4. EDIT
-5. ARP
-6. CHORD
-7. MIDI
-8. PROJECT
-
-Jeder Bereich muss eindeutig bezeichnet werden.
-
-Der Benutzer muss jederzeit erkennen können, in welchem Bereich er sich befindet.
-
-Das Öffnen eines Bereichs verändert nicht automatisch dessen Aktivierungszustand.
-
-### 9. Vereinfachung der Spursteuerung
-
-T1 bis T4 dienen primär der Auswahl der jeweiligen Spur.
-
-Folgende Einstellungen müssen über eine übersichtliche Spuransicht erreichbar sein:
-
-- MIDI-Kanal.
-- MIDI-Port.
-- Mute.
-- Solo.
-- Aufnahmebereitschaft.
-- Sequencer-Wiedergabe.
-- Recorder-Wiedergabe.
-- Arpeggiator.
-- Chord Mode.
-
-Die bisherige Vielzahl an Kombinationen aus Encoder-Halten und Spurtasten ist auf ihre Notwendigkeit zu überprüfen.
-
-Eine grafische Spurübersicht mit vier Zeilen oder vier Spalten ist zu bevorzugen, sofern sie auf dem Display ausreichend lesbar ist.
-
-### 10. Live-Play-Oberfläche
-
-Die Live-Ansicht muss besonders einfach sein.
-
-Unmittelbar sichtbar:
-
-- Gewählte Spur.
-- MIDI-Kanal.
-- Oktave.
-- Keyboard-Modus.
-- Vier zugewiesene CC-Controller.
-- Status der automatischen Wiedergabe.
-
-Die vier Encoder dienen standardmäßig der direkten MIDI-CC-Steuerung.
-
-Weitere Einstellungen sind in einer separaten Setup-Ansicht unterzubringen.
-
-### 11. Vereinfachung des Step-Sequencers
-
-Die Hauptansicht des Sequencers muss sich auf das musikalische Programmieren konzentrieren.
-
-Unmittelbar sichtbar:
-
-- Aktuelles Pattern.
-- Gewählter Step.
-- Belegte Steps.
-- Playhead.
-- Enthaltene Noten.
-- Pattern-Länge.
-- Aktivierungszustand des Sequencers.
-
-Grundfunktionen:
-
-- Step auswählen.
-- Note hinzufügen.
-- Note entfernen.
-- Akkord eingeben.
-- Velocity bearbeiten.
-- Gate beziehungsweise Notenlänge bearbeiten.
-- Step löschen.
-- Pattern wechseln.
-- Sequencer aktivieren oder deaktivieren.
-
-Erweiterte Funktionen werden in einem separaten Step-Parameter-Menü zusammengefasst:
-
-- Probability.
-- Microtiming.
-- Ratchets.
-- Tie.
-- CC-Automation.
-- Swing.
-- Transposition.
-
-Die normale Noteneingabe darf nicht durch diese erweiterten Parameter unnötig kompliziert werden.
-
-### 12. Vereinfachung des Recorders
-
-Der Recorder soll sich wie ein gewöhnlicher MIDI-Recorder bedienen lassen.
-
-Ein einfacher Aufnahmevorgang muss möglich sein:
-
-1. Spur wählen.
-2. REC drücken.
-3. Spielen.
-4. STOP drücken.
-5. PLAY drücken.
-
-Für diesen Standardvorgang sollen keine zusätzlichen komplizierten Einstellungen notwendig sein.
-
-Die Aktivierung der gewählten Aufnahmespur und das anschließende Abspielen des Takes müssen intuitiv erfolgen.
-
-Erweiterte Einstellungen:
-
-- Replace.
-- Overdub.
-- Loop Recording.
-- Quantisierung.
-- Eingangsfilter.
-- Aufnahmelänge.
-
-Diese gehören in ein übersichtliches Recorder-Setup.
-
-Replace darf keine unbeabsichtigte Löschung bestehender Takes verursachen.
-
-### 13. Vereinfachung des Piano-Roll-Editors
-
-Der Editor soll sich auf vier grundlegende Bearbeitungsfunktionen konzentrieren:
-
-- Note auswählen.
-- Position verändern.
-- Notenlänge verändern.
-- Velocity verändern.
-
-Erweiterte Funktionen müssen über ein separates Bearbeitungsmenü erreichbar sein:
-
-- Transposition.
-- Quantisierung.
-- Mehrfachauswahl.
-- Kopieren.
-- Ausschneiden.
-- Einfügen.
-- CC-Events.
-- Zoom.
-- Raster.
-- Undo und Redo.
-
-Der aktuelle Bearbeitungsmodus muss jederzeit eindeutig sichtbar sein.
-
-### 14. Vereinfachung des Arpeggiators
-
-Die Hauptansicht bietet direkten Zugriff auf:
-
-- ON/OFF.
-- Reihenfolge.
-- Geschwindigkeit.
-- Oktavbereich.
-- Gate.
-- Hold.
-
-Weitere Parameter werden in ein Setup-Menü ausgelagert.
-
-Der Arpeggiator darf nicht die Aktivierung des Step-Sequencers voraussetzen.
-
-### 15. Vereinfachung des Chord Mode
-
-Die Hauptansicht bietet:
-
-- ON/OFF.
-- Akkordauswahl.
-- Anzeige der gespeicherten Akkordnoten.
-- Eine klar bezeichnete Learn-Funktion.
-- Transposition.
-
-Akkorde sollen durch eine verständliche Abfolge aus Lernen, Spielen und Bestätigen gespeichert werden.
-
-### 16. MIDI-Routing
-
-Die wichtigsten Routing-Einstellungen müssen ohne Wechsel durch mehrere Untermenüs erreichbar sein:
-
-- Eingang.
-- Ausgang.
-- MIDI-Kanal.
-- MIDI-Port.
-- Thru.
-
-Erweiterte Einstellungen:
-
-- CC-Mapping.
-- MIDI-Learn.
-- Keyboard-Split.
-- Keyboard-Layer.
-- Channel-Remapping.
-- Clock-Routing.
-- Transport-Routing.
-
-Diese werden in logisch gruppierten Untermenüs dargestellt.
-
-### 17. Projektverwaltung
-
-Die Projektverwaltung erhält eine verständliche Hauptansicht.
-
-Grundfunktionen:
-
-- NEW.
-- SAVE.
-- LOAD.
-- RENAME.
-- COPY.
-- DELETE.
-
-Weitere Funktionen:
-
-- PREVIOUS.
-- MIDI IMPORT.
-- MIDI EXPORT.
-- RECOVERY.
-
-Vor dem Verlust ungespeicherter Änderungen muss gewarnt werden.
-
-Destruktive Aktionen benötigen eine eindeutige Bestätigung.
-
-Normale Navigation und ungefährliche Aktionen sollen dagegen nicht ständig mehrfach bestätigt werden müssen.
-
-### 18. Kontextbezogene Hilfe
-
-Die Sprechblasentaste öffnet eine Hilfe für das aktuell sichtbare Menü.
-
-Diese zeigt:
-
-- Funktion der vier Encoder.
-- Wichtigste Tasten.
-- Verfügbare Untermenüs.
-- Relevante Modifikatortasten.
-
-Keine vollständige Bedienungsanleitung auf einer einzelnen Hilfeseite darstellen.
-
-Die Hilfe muss während der Bedienung leicht verständlich sein.
-
-### 19. Einheitliche Navigationslogik
-
-Für sämtliche Menüs ist eine konsistente Logik festzulegen:
-
-- Hauptbereich öffnen.
-- Untermenü öffnen.
-- Einstellung auswählen.
-- Wert ändern.
-- Bestätigen.
-- Zurück.
-- Abbrechen.
-
-Ein Bedienelement darf nicht ohne sichtbare Kennzeichnung zwischen widersprüchlichen Funktionen wechseln.
-
-Die konkrete Zuordnung zu den OP-1-Field-Tasten ist anhand der vorhandenen Hardware und Firmware zu entwickeln.
-
-### 20. Schutz bestehender Funktionalität
-
-Folgende Funktionen dürfen durch die Bedienungsoptimierung nicht verloren gehen:
-
-- Vier unabhängige MIDI-Spuren.
-- Acht Patterns je Spur.
-- Bis zu 64 Steps.
-- Bis zu 16 Noten je Step.
-- Echtzeitaufnahme.
-- Polyphone Wiedergabe.
-- Individuelles MIDI-Routing.
-- Projektverwaltung.
-- MIDI-Dateiimport und -export.
-- Arpeggiator.
-- Chord Mode.
-- Undo und Redo.
-- Open-Field-Kompatibilität.
-
-Bestehende Projektdateien müssen weiterhin geladen werden können.
-
-Falls eine Dateiformaterweiterung für neue Betriebszustände erforderlich ist, muss diese versioniert und rückwärtskompatibel implementiert werden.
-
-### 21. Verbindliche Regressionstests
-
-Automatisiert prüfen:
-
-- Sequencer deaktivieren während der Wiedergabe.
-- Sequencer deaktivieren bei gehaltenen Live-Noten.
-- Sequencer deaktivieren während Recorder-Playback.
-- Sequencer deaktivieren bei laufendem Arpeggiator.
-- Recorder starten bei deaktiviertem Sequencer.
-- Recorder abspielen bei deaktiviertem Sequencer.
-- Live Play ohne laufenden Transport.
-- Menüwechsel ohne unbeabsichtigte MIDI-Ausgabe.
-- Menüwechsel ohne Änderung der Engine-Zustände.
-- Gleichzeitige Wiedergabe mehrerer ausdrücklich aktivierter Engines.
-- Keine hängenden Noten.
-- Keine unerwünschten CC-Events.
-- MIDI-Clock unabhängig vom Sequencer.
-- Speichern und Wiederherstellen der neuen Einstellungen.
-- Sicheres Verlassen von MIDI STUDIO FIELD.
-
-Vorhandene Tests sind weiterhin zu berücksichtigen.
-
-### 22. Bedienbarkeits-Abnahme
-
-Folgende Aufgaben müssen ohne Nachschlagen komplizierter Tastenkombinationen ausführbar sein:
-
-| Aufgabe | Ziel |
-|---|---|
-| MIDI STUDIO FIELD öffnen | Direkter Einstieg |
-| Externes Instrument spielen | Sofort möglich |
-| MIDI-Kanal wechseln | Wenige Bedienhandlungen |
-| Sequencer vollständig abschalten | Eine direkt erreichbare Aktion |
-| Recorder ohne Sequencer verwenden | Unabhängig möglich |
-| Step programmieren | Spur, Step, Note |
-| Aufnahme erstellen | REC, Spielen, STOP |
-| Aufnahme abspielen | PLAY |
-| Arpeggiator aktivieren | Direkt erreichbar |
-| Akkord lernen | Verständlicher Dialog |
-| Projekt speichern | Eindeutiger Vorgang |
-| Zum normalen OP-1 zurückkehren | Zuverlässig und ohne hängende Noten |
-
-### 23. Entwicklungsreihenfolge
-
-**Phase A – Bestandsaufnahme**
-
-Vorhandene Tastenbelegung und Benutzeroberfläche analysieren. Bedienkonflikte identifizieren. Neue konsistente Bedienmatrix erstellen.
-
-**Phase B – Engine-Isolation**
-
-Globalen Sequencer-Schalter und unabhängige Betriebszustände implementieren. Regressionstests durchführen.
-
-**Phase C – Navigation**
-
-Einheitliche Hauptmenüs, Untermenüs und Statusanzeigen implementieren.
-
-**Phase D – Vereinfachung**
-
-Live Play, Sequencer, Recorder, Editor, Arpeggiator, Chord Mode, Routing und Projektverwaltung überarbeiten.
-
-**Phase E – Dokumentation**
-
-CONTROLS.md vollständig aktualisieren. Eine kurze Schnellstartanleitung und eine vollständige Bedienungsanleitung erstellen.
-
-**Phase F – Build und Abnahme**
-
-Automatisierte Tests, reproduzierbarer Blackfin-Build, experimentelles Pack und Hardware-Testplan.
-
-### 24. Agentenübergabe und Speicherung
-
-Die bestehenden Entwicklungsregeln bleiben verbindlich.
-
-- Aktuellen GitHub-Stand prüfen.
-- Vorhandene Implementierungen übernehmen.
-- Änderungen regelmäßig committen und pushen.
-- STATUS.md aktualisieren.
-- TODO.md aktualisieren.
-- HANDOVER.md aktualisieren.
-- CHANGELOG.md aktualisieren.
-- CONTROLS.md aktualisieren.
-- TESTPLAN.md aktualisieren.
-- Keine ausschließlich lokalen Entwicklungsstände.
-- Keine Force-Pushes.
-- Keine unnötigen Wiederholungsprüfungen.
-- Keine eigenständige Installation auf dem physischen OP-1 Field.
-
-Die Entwicklung muss jederzeit durch einen zweiten Codex-Agenten fortgesetzt werden können.
-
-### 25. Verbindlicher Entwicklungsauftrag
-
-Beginne unmittelbar mit der Bestandsaufnahme und der Implementierung des globalen Sequencer-Schalters.
-
-Priorität hat die unabhängige Nutzung der einzelnen musikalischen Funktionen.
-
-Überarbeite anschließend das Bedienkonzept vollständig.
-
-Entwickle keine weiteren musikalischen Zusatzfunktionen, solange die vorhandenen Funktionen nicht intuitiv bedienbar sind.
-
-Arbeite autonom bis zur vollständigen softwareseitigen Umsetzung oder bis zur Erschöpfung des verfügbaren Nutzungskontingents.
-
-**Leitprinzip: Die Software soll ein Musikinstrument sein, kein Konfigurationsprogramm.**
