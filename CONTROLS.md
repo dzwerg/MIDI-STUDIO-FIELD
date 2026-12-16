@@ -72,3 +72,17 @@ Lift und Drop wechseln die vier Ansichten. T1–T4 wählen die Spur. Die vier We
 **MIDI-Learn** · Auf CC MAP den gewünschten Encoder klicken und extern einen CC von 0 bis 119 senden. Dieser CC steuert jetzt die Zielnummer des Reglers. Erneut klicken bricht ab. Für einen Split T1 auf Tasten 1–12, T2 auf 13–24 setzen und beide Layer aktivieren. Thru ist zunächst aus. Rückwege am Instrument ausschalten. Der Echofilter kann identische Nachrichten innerhalb von 48 ms verwerfen.
 
 **USB** gibt Channel Voice, Clock und Transport über die USB-Geräteverbindung aus. **OS NOTES** ist ein experimenteller Notenausgang über die im OP-1 eingestellte MIDI-Route. Nur im Stop wechseln. Keine CC-, Bend- oder Clock-Ausgabe über OS NOTES. Die Anzeige OS bestätigt die Verfügbarkeit des Routers, keine physische Verbindung. Der Eingang verwendet in beiden Fällen den USB-Geräteparser.
+
+## Piano Roll · Taste 4
+
+Nach dem Schließen der Aufnahme die Spur wählen. Gold zeigt den Cursor, Grün den laufenden Transport. Weiß kennzeichnet den aktuellen Eintrag, markierte Noten tragen einen roten Rand. Ohne Markierung wirkt die Bearbeitung auf den aktuellen Eintrag.
+
+| Geste | Blau | Ocker | Grau | Rot |
+| --- | --- | --- | --- | --- |
+| Drehen | Ereignis | Beginn | Länge bzw. CC-Nummer | Velocity bzw. Wert |
+| Shift + Drehen | Zeitcursor | Tonhöhe des Cursors | Auswahl transponieren | Zoom |
+| Drücken + Drehen | Raster | Beginn in Ticks | Länge in Ticks | Bend fein |
+| Klick | Markierung wechseln | CC-Ansicht wechseln | Quantisieren | Note bzw. CC einfügen |
+| Shift + Klick | Alle markieren / lösen | CC-Ansicht | Quantisieren | Akkord markieren |
+
+Pfeile scrollen eine halbe Ansicht. Klaviertasten setzen einzelne Töne am Cursor. Mit Shift + Blau den Cursor verschieben, mit Rot einfügen. Lift kopiert, Schere löscht, Shift + Schere schneidet aus, Drop fügt ab Cursor ein. Shift + Lift / Drop steuern acht Rückgängig- und Wiederholen-Schritte für Takes, auch auf der Recorder-Seite. Die Pattern-Historie bleibt separat. Bei laufender Wiedergabe endet der gerade klingende Take der bearbeiteten Spur. Die nächsten Ereignisse folgen dem Transport.

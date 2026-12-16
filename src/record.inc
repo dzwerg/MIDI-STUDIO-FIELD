@@ -19,6 +19,7 @@
         u32 mask=0;
         for (int i=0;i<Tracks;++i) if (song.tracks[i].arm) mask|=1u<<i;
         if (!mask) { toast("ARM A TRACK / GRAY + T"); return; }
+        if (page==Editor) enter(Recorder);
         if (dub) song.recMode=Overdub;
         if (song.recMode==StepRecord) {
             enter(Sequencer);
@@ -35,6 +36,7 @@
             }
             for (int i=0;i<Tracks;++i) if (mask & (1u<<i)) {
                 Take& take=song.tracks[i].take;
+                roll.log.save(take,i,now);
                 players[i].end(out);
                 capture[i].begin();
                 if (song.recMode==Replace) { take.reset(); players[i].rewind(); }

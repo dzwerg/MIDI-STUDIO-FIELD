@@ -2,6 +2,10 @@
     Pattern& pattern() { return track().patterns.current(); }
     Step& step() { return pattern().steps[edit.cursor]; }
     void enter(int target) {
+        if (target==Editor) {
+            if (recording) { toast("FINISH REC FIRST"); return; }
+            roll.open(track().take);
+        }
         help=false;
         page=target;
         router.learn=0;
@@ -32,6 +36,7 @@
         if (take) {
             players[active].end(out);
             players[active].rewind();
+            roll.log.save(track().take,active,now);
             track().take.reset();
             toast("TAKE CLEARED");
         } else {

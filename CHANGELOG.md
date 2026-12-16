@@ -41,3 +41,10 @@
 
 - Ocker + T schaltet SEQ, Rot + T REC. Status je Spur, unabhängiges Löschen von Pattern und Take. Wechsel unter laufendem Transport.
 - AUTO für Transport Out, weiterhin manuelles ON/OFF. Settings zeigt das letzte gesendete Transportkommando. Hardware-Beobachtung in #4.
+
+## 2026-12-16 · 0.4.0-a1
+
+**feat: edit recorded notes and automation with a native piano roll and take history**
+
+- Piano Roll mit CC-Ansicht, Zoom, Gruppenauswahl, Akkordbearbeitung, Quantisierung und spurübergreifender Zwischenablage.
+- Acht Rückgängig-Schritte für Takes einschließlich Aufnahme und Löschen. Pedal und Bend am Take-Ende freigeben.

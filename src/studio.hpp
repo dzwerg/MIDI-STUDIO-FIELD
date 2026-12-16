@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "routing.hpp"
+#include "roll.hpp"
 namespace msf {
 enum Page { Live, Sequencer, Recorder, Editor, Arp, Chord, Routing, Projects, Settings };
 enum Playback { NoSource=0, PatternOnly=1, TakeOnly=2, Together=3 };
@@ -49,6 +50,7 @@ struct Studio {
     u32 random;
     Lane lanes[Tracks];
     PatternEdit edit;
+    PianoRoll roll;
     Capture capture[Tracks];
     TakePlayer players[Tracks];
     u32 recordMask;
@@ -65,7 +67,8 @@ struct Studio {
     u8 confirmClear;
     Text message;
     Track& track() { return song.tracks[active]; }
-    void init() { clear(*this); song.init(); random=0xf17e8911u; }
+    // The loader zeros the static card once. Do not clear the undo buffers again.
+    void init() { song.init(); roll.init(); random=0xf17e8911u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     bool audible(unsigned index) const {
         const Track& t = song.tracks[index];
@@ -103,6 +106,7 @@ struct Studio {
 #include "transport.inc"
 #include "record.inc"
 #include "routing.inc"
+#include "roll_controls.inc"
     void leave() {
         stop();
         clear(residue);
@@ -117,7 +121,12 @@ struct Studio {
         else if (mods & 2) chooseSource(i,t.source^PatternOnly);
         else if (mods & 8) chooseSource(i,t.source^TakeOnly);
         else if (mods & 4) t.arm ^= 1;
-        else { active = i; centre(); edit.cursor=limit(edit.cursor,0,pattern().length-1); edit.tone=0; }
+        else {
+            active=i; centre();
+            edit.cursor=limit(edit.cursor,0,pattern().length-1);
+            edit.tone=0;
+            if (page==Editor) roll.open(t.take);
+        }
     }
     void note(int k, int v) {
         if (v == 0) { releaseKeyboard(k); return; }
@@ -181,6 +190,7 @@ struct Studio {
             if (page==Sequencer) seqTurn(k,d,e.shift,e.mods);
             else if (page==Recorder) recTurn(k,d);
             else if (page==Routing) routeTurn(k,d);
+            else if (page==Editor) turnRoll(k,d,e.shift,e.mods);
             else if (page==Settings) {
                 if (e.shift) song.bpm=limit(song.bpm+d,30,300);
                 else if (d>0 && (k==0 || k==2) && !inputAvailable) toast("NO USB RX");
@@ -209,12 +219,20 @@ struct Studio {
             edit.cursor=limit((edit.cursor&~7)+sound,0,pattern().length-1);
             edit.tone=0; return;
         }
-        if ((sound>=0 && sound<=2) || sound==Routing) { enter(sound); return; }
-        if (e.shift && (k==Lift || k==Drop)) { restore(k==Drop); return; }
+        if ((sound>=0 && sound<=Editor) || sound==Routing) { enter(sound); return; }
+        if (e.shift && (k==Lift || k==Drop)) {
+            if (page==Editor || page==Recorder) restoreRoll(k==Drop);
+            else restore(k==Drop);
+            return;
+        }
         if (k==Cut && ((page==Sequencer && edit.holding) || page==Recorder)) {
             eraseCurrent(page==Recorder); return;
         }
         if (index >= 0) {
+            if (page==Editor && !keyDown[index]) {
+                if (roll.automation) { toast("CLICK RED TO INSERT CC"); return; }
+                addRoll((t.mode==Drums?36:53)+index+t.octave*12,t.velocity?t.velocity:e.value);
+            }
             if (page==Sequencer && (!edit.through || edit.holding) && !keyDown[index])
                 seqNote(index,e.value);
             note(index,e.value);
@@ -228,6 +246,7 @@ struct Studio {
             record(i,0xb0,64,127);
             sustain|=1u<<dest.channel;
         }
+        if (page==Editor) { rollAction(k,e.shift); return; }
         if (k == Left || k == Right) t.octave = limit(t.octave + (k == Right ? 1 : -1),-4,4);
         if (page==Routing) { routeAction(k); return; }
         if (page==Sequencer) { seqAction(k,e.shift); return; }

@@ -47,3 +47,7 @@ Ohne weitere Controller-Packs die Kanäle 1, 8 und 16 von einem eigenständigen 
 1. Unterschiedliche Noten in Pattern und Take auf jeder Spur. T1–4 auf OFF, SEQ, REC, BOTH stellen. Play muss pro Spur genau die gewählten Quellen ausgeben. Im Lauf jede Quelle einzeln ausschalten. Restliche Stimmen müssen weiterklingen.
 2. Vier abweichende Takes auf Kanälen 1–4, alle vier auf REC. Ab Anfang spielen, anschließend nur einen Take löschen. Das Pattern der Spur und die anderen Takes müssen erhalten bleiben. Entsprechend mit dem Pattern verfahren.
 3. USB wählen. Metronom öffnen, Clock Out ON, Transport Out AUTO ON. Play, Stop, Shift + Play, Stop. Erwartet werden FA, FC, FB, FC und 24 F8 pro Viertel während des Laufs. TX-Anzeige und Empfänger vergleichen. Mit Transport Out OFF nur F8, mit Clock Out OFF und Transport Out ON nur FA/FC/FB/FC.
+
+## 0.4
+
+Akkord einspielen, einen Ton länger machen, Gruppe verschieben, in andere Spur kopieren und rückgängig machen. CC-Werte und Bend anpassen. Cursor und Zoom an den Grenzen prüfen. Währenddessen müssen andere Laufwerke weiterspielen. Die Host-Tests prüfen zusätzlich 4096 Events, den Loopschluss und die Note-Off-Paare.

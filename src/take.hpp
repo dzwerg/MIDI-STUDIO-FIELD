@@ -140,6 +140,9 @@ struct TakePlayer {
                 Point e=take.points[next++];
                 if (!e.fresh && audible) emit(out,e,t.channel,t.transpose,t.mode==Mono);
             }
+            // An edited/imported take may finish with sustain down or bend set.
+            if (!take.loop && !capture && next==take.count && elapsed>=take.duration && (pedals || bends))
+                end(out);
             if (!take.loop || !take.duration || elapsed<take.duration) return;
             end(out);
             if (capture) capture->finish(take,take.duration,true);

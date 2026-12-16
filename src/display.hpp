@@ -109,6 +109,7 @@ struct Display {
     }
 #include "sequence_view.inc"
 #include "routing_view.inc"
+#include "roll_view.inc"
     void help() {
         label(10,69,"MIDI STUDIO FIELD",Mint);
         label(10,92,"T1-4 TRACK    SHIFT + T  MUTE");
@@ -121,9 +122,10 @@ struct Display {
     void draw(void* canvas, Studio& studio) {
         frame = canvas;
         s = &studio;
-        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : s->page==Routing ? "MIDI ROUTING" : "LIVE PLAY");
+        header(s->help ? "HELP" : s->page==Sequencer ? "SEQUENCER" : s->page==Recorder ? "RECORDER" : s->page==Settings ? "SETTINGS" : s->page==Routing ? "MIDI ROUTING" : s->page==Editor ? "PIANO ROLL" : "LIVE PLAY");
         if (s->help) help();
         else if (s->page==Routing) routing();
+        else if (s->page==Editor) pianoRoll();
         else if (s->page==Sequencer) sequence();
         else if (s->page==Settings) settings();
         else if (s->page==Recorder) recorder();
