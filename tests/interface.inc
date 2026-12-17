@@ -84,7 +84,7 @@ static void interfaceTests() {
     assert(test::textIs("IN CH / OFFLINE") && test::textIs("16"));
     test::rx=true;
     // A group shortcut in CC view must never select and cut hidden notes.
-    tap(47); tap(16); tap(39); tap(Click+1); shifted(Click+3); step(0);
+    tap(47); tap(16); tap(39); tool(SwitchCC); tool(SelectChord); step(0);
     assert(studio.roll.automation && !studio.roll.selected && test::textIs("CHORD / SWITCH TO NOTES"));
     tap(Cut); step(0); assert(studio.track().take.count==2);
     test::checkLayout=false;

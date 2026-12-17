@@ -34,9 +34,12 @@
 
     void soundButton(int sound,bool shift) {
         help=false;
+        if (page==Editor && mode==Recorder && !setup && sound<=Recorder) {
+            takeLoop(sound); return;
+        }
         if (sound==Editor) {
             if (shift && page==Editor && mode==Recorder) {
-                setup=!setup; section=0; message.n=0; clear(residue); return;
+                setup=!setup; section=roll.ranging?int(SelectRange):0; message.n=0; clear(residue); return;
             }
             if (shift) { overlay(Routing); return; }
             if (page==Editor) enter(mode);
@@ -53,7 +56,7 @@
         }
         enter(sound);
     }
-    void arrow(int d) {
+    void arrow(int d,bool shift) {
         if (page==Routing) {
             int pages=mode==Sequencer?7:mode==Recorder?5:4;
             router.tab=(router.tab+pages+d)%pages;
@@ -61,7 +64,7 @@
         } else if (page==Editor && mode==Live) {
             section^=1;
         } else if (page==Editor && mode==Recorder) {
-            rollAction(d>0?Right:Left,false);
+            if (!setup) rollAction(d>0?Right:Left,shift);
         } else if (page==Projects || page==Settings || page==TrackList) return;
         else {
             Track& t=track();
@@ -88,10 +91,10 @@
             }
         }
         if (mode==Recorder) {
-            if (!setup) { turnRoll(k,d,shift,0); return; }
-            if (k==0) section=limit(section+d,0,9);
+            if (!setup) { turnRoll(k,d,shift); return; }
+            if (k==0) section=limit(section+d,0,ToolCount-1);
             if (k==1) {
-                if (roll.change(t.take,Transpose,d)) commitRoll(Transpose+1);
+                if (roll.selected && roll.change(t.take,Transpose,d)) commitRoll(Transpose+1);
                 else toast("SELECT NOTES / CHECK RANGE");
             }
             if (k==2) roll.grid=limit(roll.grid+d,0,Rates-1);
@@ -134,9 +137,6 @@
         if (mode==Recorder) {
             if (!setup) { rollAction(k,shift); return; }
             if (k==Click+3) applyTool();
-            if (k==Click) rollAction(Click+1,false);
-            if (k==Click+1) restoreRoll(false);
-            if (k==Click+2) restoreRoll(true);
         }
         if (mode==Sequencer) seqAction(k,shift);
         if (mode==Chord) chordAction(k,shift);

@@ -30,6 +30,8 @@ struct Studio {
     Performance performance[Tracks];
     ChordEdit chords;
     Clock preview;
+    Voice auditionVoice;
+    u32 auditionUntil;
     u32 arpRandom;
     RoutingState router;
     bool inputAvailable,osAvailable;
@@ -108,6 +110,7 @@ struct Studio {
         }
     }
     void silence(bool panic=true) {
+        out.off(auditionVoice);
         for (int i=0;i<Tracks;++i) silenceTrack(i);
         clear(keyDown);
         centre();
@@ -129,6 +132,7 @@ struct Studio {
     }
     void select(unsigned i) {
         if (active==i) return;
+        out.off(auditionVoice);
         router.learn=0;
         chords.learning=false; chords.index=0;
         replaceMask=confirmClear=0;
@@ -145,7 +149,7 @@ struct Studio {
         roll.time=takeTime[i]; roll.zoom=takeZoom[i];
         edit.cursor=limit(steps[i],0,pattern().length-1);
         edit.tone=0;
-        if (page==Editor && mode==Recorder) roll.open(track().take);
+        if ((page==Editor || returnPage==Editor) && mode==Recorder) roll.open(track().take);
         clear(residue);
     }
     void note(int k, int v) {
@@ -241,7 +245,7 @@ struct Studio {
             record(i,0xb0,64,127);
         }
         if (k==Left || k==Right) {
-            arrow(k==Right?1:-1);
+            arrow(k==Right?1:-1,e.shift);
             return;
         }
         buttonControl(k,e.shift);

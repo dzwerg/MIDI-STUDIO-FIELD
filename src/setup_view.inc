@@ -69,15 +69,15 @@
     }
     void tools() {
         PianoRoll& r=s->roll;
-        const char* const names[]={"MARK","CHORD","ALL","QUANTIZE","COPY","CUT","PASTE",
-                                   r.automation?"NOTES":"CC VIEW","UNDO","REDO"};
-        for (int j=0;j<10;++j) {
-            int x=9+232*(j/5),y=45+24*(j%5);
+        const char* const names[]={"CHORD",r.ranging?"END RANGE":"START RANGE","SELECT ALL","DESELECT",
+                                    "QUANTIZE",r.automation?"NOTES":"CC EDIT","UNDO","REDO"};
+        for (int j=0;j<ToolCount;++j) {
+            int x=9+232*(j/4),y=45+30*(j%4);
             bool on=s->section==j;
-            box(x,y,226,21,on?Blue:Panel);
-            label(x+7,y+3,names[j],on?Bg:White);
+            box(x,y,226,26,on?Blue:Panel);
+            label(x+7,y+6,names[j],on?Bg:White);
         }
-        knob(0,"TOOL / CC",0,r.automation?"CC EDIT":"NOTES");
-        knob(1,"TRANSPOSE / UNDO",0,noteName(r.pitch));
-        knob(2,"GRID / REDO",0,division(r.grid)); knob(3,"ZOOM / APPLY",4<<r.zoom);
+        knob(0,"TOOL",s->section+1);
+        knob(1,"TRANSPOSE",0,r.automation?"--":noteName(r.pitch));
+        knob(2,"GRID",0,division(r.grid)); knob(3,"ZOOM / APPLY",4<<r.zoom);
     }

@@ -235,3 +235,7 @@ tests/ranges.inc prüft Bereichswiedergabe, einmaligen Durchlauf, Aufnahme über
 ## 1.0.0-a3 · Hauptansichten und Navigation
 
 Hostprüfung mit 3.003 Anschlägen in 96.000 Bedienaktionen. tests/interface.inc prüft Grenzen, Kollisionen und sichtbare Regler, tests/navigation.inc Rückkehr, T1–T4 und Akkordumkehrungen. Zwei lokale Übersichtsbilder aus den Zeichenaufrufen mit Ersatzschrift gesichtet. Kein Gerätebild. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934651252) bestanden.
+
+## 1.0.0-a4 · Piano Roll für Aufnahmen
+
+tests/roll.inc und tests/ranges.inc prüfen unter anderem Split in Note-Off und neuen Anschlag am selben Zeitpunkt, Gruppentransposition, 4.096 Events, Stimmenende nach 180 ms, Spurwechsel, Loop und unveränderte Daten bei unmarkierter Cursorfahrt. 3.016 Anschläge und 320 STOP-Kontrollen im gemischten Bedienversuch. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49936442396) bestanden.

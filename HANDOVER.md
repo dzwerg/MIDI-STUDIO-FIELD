@@ -6,11 +6,11 @@ Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.
 
 Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-**Zuletzt** · 1.0.0-a3 · feat: focus the display on one track and replace modifier gestures with contextual controls. LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
+**Zuletzt** · 1.0.0-a4 · feat: edit recorder notes with marked groups, split and original loop keys. REC EDIT verwendet die Belegung aus §26.4 einschließlich Vorhören, Markierungen, Bereichen, Schere, LIFT, DROP, IN, OUT und LOOP. Die begrenzten Undo-Speicher trennen Spur und Pattern. Die SHIFT-Werkzeuge ändern Raster, Zoom, Transposition und CC.
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49934651252) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49936442396) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
 
-**Weiter** · SEQ EDIT zeigt noch das Step-Raster. Recorder-Editor und Clip-Funktionen auf die gemeinsame Bedienung aus §26.4 umstellen. Beide Editoren an die halboffenen Loop-Grenzen anbinden. Shift + 8 nutzt noch die ältere MIDI-Dateiseite. Dann Browser ersetzen und DJ implementieren.
+**Weiter** · SEQ EDIT direkt an Pattern.steps anschließen und dieselbe Zeichnung, Werkzeugauswahl und Tastenbelegung wie für REC EDIT verwenden. Keine getrennte manuell abzugleichende Kopie anlegen. Danach gemeinsame Dateien und DJ.
 
 ## Fehlversuche und Abhilfe
 

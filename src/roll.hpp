@@ -10,44 +10,41 @@ inline void copyTake(Take& dst,const Take& src) {
 struct TakeLog {
     enum { Depth=8 };
     Take items[Depth];
-    u8 tracks[Depth],first,count,position,kind;
+    UndoRing<Depth> history;
+    u8 kind;
     u32 stamp;
-    void reset() { first=count=position=kind=0; }
+    void reset() { history.reset(); kind=0; }
     void save(const Take& t,int id,u32 now,int coalesce=0) {
-        if (coalesce && coalesce==kind && now-stamp<300 && position==count && count &&
-            tracks[(first+count-1)%Depth]==id) { stamp=now; return; }
+        if (coalesce && coalesce==kind && now-stamp<300 && history.count &&
+            history.owner[history.last()]==id && !history.undone[history.last()]) { stamp=now; return; }
         kind=coalesce; stamp=now;
-        if (position<count) count=position;
-        if (count==Depth) { first=(first+1)%Depth; --count; }
-        int index=(first+count)%Depth;
-        copyTake(items[index],t);
-        tracks[index]=id;
-        position=++count;
+        copyTake(items[history.push(id)],t);
     }
-    template<class List> int restore(List& list,bool redo,Take& scratch) {
-        if (redo ? position>=count : !position) return -1;
-        const int index=(first+(redo?position++:--position))%Depth;
-        int id=tracks[index];
-        Take& t=list[id].take;
-        copyTake(scratch,t); copyTake(t,items[index]); copyTake(items[index],scratch);
+    bool restore(Take& t,int id,bool redo,Take& scratch) {
+        int n=history.pop(id,redo);
+        if (n<0) return false;
+        copyTake(scratch,t); copyTake(t,items[n]); copyTake(items[n],scratch);
         kind=0;
-        return id;
+        return true;
     }
 };
+enum Tool { SelectChord, SelectRange, SelectAll, Deselect, SnapNotes, SwitchCC, Undo, Redo, ToolCount };
 struct PianoRoll {
     TakeLog log;
     Take work,clip;
     Point merge[Events];
     u16 pair[Events],front[128],back[128],focus,selected;
     u8 marked[Events],pitch,velocity,grid,zoom,cc,value;
-    u32 time;
-    bool automation;
+    u32 time,length,anchor;
+    bool automation,snap,ranging;
     void init() {
         log.reset(); clip.reset(); focus=Events; selected=0;
         pitch=60; velocity=100; grid=4; zoom=2; cc=74; value=64; time=0;
-        automation=false;
+        automation=ranging=false; snap=true; length=anchor=0;
     }
     u32 width() const { return unit(grid)*PerTick; }
+    u32 increment() const { return snap?width():u32(PerTick); }
+    u32 noteLength() const { return length?length:width(); }
     u32 span() const { return width()*(4u<<zoom); }
     u32 start() const {
         const u32 w=span();
@@ -91,7 +88,24 @@ struct PianoRoll {
         }
         follow(t);
     }
-    void open(const Take& t) { link(t); deselect(); seek(t); }
+    void locate(const Take& t,bool nearby=false) {
+        focus=Events;
+        for (int i=0;i<t.count;++i) {
+            const Point& e=t.points[i];
+            if (e.time>time) break;
+            if (!shown(e)) continue;
+            bool match=e.time==time;
+            if (e.attack() && pair[i]<t.count && t.points[pair[i]].time>time) match=true;
+            if (!match) continue;
+            if (e.a==(automation?cc:pitch)) { focus=i; return; }
+            if (nearby && e.time==time && focus==Events) focus=i;
+        }
+        if (nearby && focus<t.count) follow(t);
+    }
+    void open(const Take& t) {
+        link(t); deselect(); ranging=false;
+        locate(t,true);
+    }
     void browse(const Take& t,int delta) {
         int step=delta>0?1:-1;
         int i=focus;
@@ -126,9 +140,7 @@ struct PianoRoll {
         log.kind=0;
     }
     void group(const Take& t,bool chord) {
-        bool clearAll=!chord && selected;
-        deselect();
-        if (clearAll) return;
+        deselect(); ranging=false;
         for (int i=0;i<t.count;++i) {
             const Point& e=t.points[i];
             if (chord ? e.attack() && e.time==time : shown(e)) {
@@ -192,9 +204,22 @@ struct PianoRoll {
         else {
             if (p<0 || p>127) return false;
             work.points[work.count++]=Point{time,0x90,u8(p),u8(limit(vel,1,127)),2};
-            work.points[work.count++]=Point{minU(cap,time+width()),0x80,u8(p),64,0};
+            work.points[work.count++]=Point{minU(cap,time+noteLength()),0x80,u8(p),64,0};
         }
         return true;
+    }
+    bool split(const Take& t) {
+        if (automation) return false;
+        prepare(t);
+        for (int i=0;i<t.count;++i) {
+            const Point& e=t.points[i];
+            if (!e.attack() || pair[i]>=t.count || (selected && !marked[i])) continue;
+            if (e.time>=time || t.points[pair[i]].time<=time) continue;
+            if (work.count+2>Events) return false;
+            work.points[work.count++]=Point{time,0x80,e.a,64,0};
+            work.points[work.count++]=Point{time,0x90,e.a,e.b,u8(marked[i])};
+        }
+        return work.count>t.count;
     }
     bool paste(const Take& t) {
         const u32 cap=t.loop?t.duration:u32(LastTime);

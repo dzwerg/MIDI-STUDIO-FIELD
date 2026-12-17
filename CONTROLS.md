@@ -45,7 +45,20 @@ OVERDUB ergänzt vorhandene Noten. REPLACE fragt bei einer belegten Aufnahme nac
 
 ## 4 · EDIT
 
-EDIT gehört zum aktuellen Modus. Erneutes Drücken von 4 schließt den Editor. Die Bearbeitung beider Notenquellen wird im nächsten Schritt vereinheitlicht.
+EDIT gehört zum aktuellen Modus. Erneutes Drücken von 4 schließt den Editor. In REC EDIT gilt die folgende Bedienung.
+
+| Regler | Drehen | Klicken |
+|---|---|---|
+| Blau | Zeit | Markierung am Cursor umschalten |
+| Ocker | Tonhöhe | Note kurz vorhören |
+| Grau | Länge | Raster ein oder aus |
+| Rot | Velocity | Note setzen |
+
+Ohne Markierung verändern die Regler den Cursor und die Vorgaben für eine neue Note. Spiele eine oder mehrere Klaviertasten zum Einfügen. Mit Markierung wirken die Regler auf die ausgewählten Noten. Halte Shift beim Bewegen des Cursors, um weitere Noten zu markieren. Die Pfeile verschieben die Zeitposition. Shift + Pfeile springen zum nächsten oder vorherigen Ereignis.
+
+**Schere** teilt Noten am Cursor. **LIFT** schneidet aus, **Shift + LIFT** kopiert, **DROP** fügt am Cursor ein. Alle drei Operationen berücksichtigen die Auswahl. Die aufgedruckten Tasten **1 IN**, **2 OUT** und **3 LOOP** setzen den Anfang, die erste Position nach dem Bereich und den Loop-Schalter. Schließe EDIT mit 4, um mit 1, 2 oder 3 wieder den Modus zu wechseln.
+
+Mit **Shift + 4** öffnest du die Werkzeuge. Blau wählt Akkord, Bereich, alle Ereignisse, Auswahl aufheben, Quantisierung, CC-Ansicht, Undo oder Redo. Rot klicken führt aus. Für einen Bereich setzt du erst den Anfang, bewegst den Cursor und wählst das Bereichsende. Ocker transponiert die markierte Gruppe, Grau bestimmt die Rasterteilung und Rot den Zoom. Shift + 4 schließt das Menü. In der CC-Ansicht wählt Ocker den Controller und Rot seinen Wert. Rückgängig und Wiederholen bleiben bei der aktuellen Quelle.
 
 ## 5 · ARPEGGIATOR
 

@@ -1,6 +1,7 @@
     void reseek(int i) {
         TakePlayer& player=players[i];
-        player.end(out);
+        releasePlayback(i,TakeOnly);
+        out.cancel(TakeOnly,i);
         Take& t=song.tracks[i].take;
         player.rewind(t);
         u32 pos=positionOf(clock);
@@ -15,90 +16,133 @@
     }
     void restoreRoll(bool redo) {
         if (recording) { toast("FINISH REC FIRST"); return; }
-        int i=roll.log.restore(song.tracks,redo,roll.work);
-        if (i<0) { toast("TAKE HISTORY EMPTY"); return; }
+        if (!roll.log.restore(track().take,active,redo,roll.work)) { toast("TAKE HISTORY EMPTY"); return; }
         saved.music=true;
-        active=i;
-        reseek(i);
+        reseek(active);
         roll.open(track().take);
+        if (roll.focus==Events) roll.seek(track().take);
         toast(redo?"TAKE REDO":"TAKE UNDO");
     }
     void addRoll(int pitch,int vel) {
         if (!roll.insert(track().take,pitch,vel)) { toast("NO ROOM / END OF TAKE"); return; }
         commitRoll();
     }
-    void turnRoll(int k,int d,bool shift,unsigned mods) {
+    void audition() {
+        out.off(auditionVoice);
+        int pitch=roll.pitch+track().transpose;
+        if (!audible(active) || pitch<0 || pitch>127 || roll.automation) return;
+        out.on(auditionVoice,track().address(),pitch,roll.velocity);
+        auditionUntil=now+180;
+    }
+    void moveRoll(int d) {
+        roll.time=limit(int(roll.time)+d*int(roll.increment()),0,LastTime-1);
+        roll.locate(track().take);
+    }
+    void turnRoll(int k,int d,bool shift) {
+        PianoRoll& r=roll;
         Take& t=track().take;
-        bool fine=mods&(1u<<k);
-        if (shift && (k==0 || k==1)) {
-            if (k==0) roll.time=limit(int(roll.time)+d*int(roll.width()),0,LastTime-1);
-            else roll.pitch=limit(roll.pitch+d,0,127);
-            roll.deselect(); roll.focus=Events;
-        } else if (shift && k==3) roll.zoom=limit(roll.zoom+d,0,4);
-        else if (!shift && k==0) {
-            if (fine) roll.grid=limit(roll.grid+d,0,Rates-1);
-            else roll.browse(t,d);
-        } else if (!roll.selected && roll.focus>=t.count) {
-            if (roll.automation && k==2) roll.cc=limit(roll.cc+d,0,119);
-            if (roll.automation && k==3) roll.value=limit(roll.value+d,0,127);
-            if (!roll.automation && k==3) roll.velocity=limit(roll.velocity+d,1,127);
-            if (!roll.automation && k==2) roll.pitch=limit(roll.pitch+d,0,127);
-        } else {
-            const int action=shift?Transpose:k==1?MoveTime:k==2?ChangeLength:ChangeValue;
-            if (roll.change(t,action,d,fine)) commitRoll(action+1);
-            else toast("EDIT LIMIT");
+        if (!r.selected || shift) {
+            if (k==0) moveRoll(d);
+            if (k==1) {
+                if (r.automation) r.cc=limit(r.cc+d,0,119);
+                else r.pitch=limit(r.pitch+d,0,127);
+                r.locate(t);
+            }
+            if (k==2 && !r.automation)
+                r.length=limit(int(r.noteLength())+d*int(r.increment()),1,LastTime);
+            if (k==3) {
+                if (r.automation) r.value=limit(r.value+d,0,127);
+                else r.velocity=limit(r.velocity+d,1,127);
+            }
+            return;
         }
+        int action=k==0?MoveTime:k==1?(r.automation?ChangeLength:Transpose):k==2?ChangeLength:ChangeValue;
+        if (r.automation && k==2) return;
+        if (!r.change(t,action,d,!r.snap)) { toast("EDIT LIMIT"); return; }
+        commitRoll(action+1);
     }
     void rollAction(int k,bool shift) {
+        PianoRoll& r=roll;
         Take& t=track().take;
         if (k==Click) {
-            if (shift) roll.group(t,false);
-            else roll.toggle(t);
+            if (r.focus>=t.count) { toast("NO EVENT HERE"); return; }
+            r.toggle(t);
+            if (r.marked[r.focus]) {
+                u32 at=r.time; r.follow(t); r.time=at;
+            }
         }
-        if (k==Click+1) {
-            roll.automation=!roll.automation;
-            roll.deselect(); roll.seek(t);
-        }
-        if (k==Click+2) {
-            if (roll.change(t,Quantize,0)) { commitRoll(); toast("QUANTIZED"); }
-            else toast("NO CHANGE");
-        }
-        if (k==Click+3) {
-            if (shift && roll.automation) { toast("CHORD / SWITCH TO NOTES"); return; }
-            if (shift) roll.group(t,true);
-            else addRoll(roll.pitch,roll.velocity);
-        }
+        if (k==Click+1) audition();
+        if (k==Click+2) { r.snap=!r.snap; toast(r.snap?"GRID ON":"GRID OFF"); }
+        if (k==Click+3) addRoll(r.pitch,r.velocity);
         if (k==Left || k==Right) {
-            roll.time=limit(int(roll.time)+(k==Left?-1:1)*int(roll.span()/2),0,LastTime-1);
-            roll.deselect(); roll.focus=Events;
+            int d=k==Left?-1:1;
+            if (shift) r.browse(t,d);
+            else moveRoll(d);
         }
-        if (k==Lift || (k==Cut && shift)) {
-            if (!roll.selected && roll.focus>=t.count) { toast("SELECT EVENTS"); return; }
-            roll.copy(t);
-            if (k==Lift) toast("COPIED");
+        if (k==Lift) {
+            if (!r.selected && r.focus>=t.count) { toast("SELECT EVENTS"); return; }
+            r.copy(t);
+            if (!shift && r.erase(t)) commitRoll();
+            toast(shift?"COPIED":"CUT");
         }
         if (k==Cut) {
-            if (roll.erase(t)) { commitRoll(); toast(shift?"CUT":"DELETED"); }
-            else toast("SELECT EVENTS");
+            if (!r.split(t)) { toast("NO SPLIT / CHECK SPACE"); return; }
+            u32 at=r.time;
+            commitRoll(); r.time=at; r.locate(t);
+            toast("SPLIT");
         }
         if (k==Drop) {
-            if (!roll.paste(t)) { toast(roll.clip.count?"NO ROOM / END OF TAKE":"CLIP EMPTY"); return; }
-            commitRoll();
-            toast("PASTED");
+            if (!r.paste(t)) { toast(r.clip.count?"NO ROOM / END OF TAKE":"CLIP EMPTY"); return; }
+            commitRoll(); toast("PASTED");
         }
     }
-
+    void takeLoop(int key) {
+        Take& t=track().take;
+        u32 in=t.in, end=t.out;
+        bool on=t.loop;
+        if (key==0) in=roll.time;
+        if (key==1) end=roll.time;
+        if (key==2) on=!on;
+        u32 limitTime=end?end:t.duration;
+        if ((key==1 && !end) || in>=limitTime || limitTime>LastTime ||
+            (limitTime-in<PerTick && (key!=2 || on))) { toast("CHECK LOOP BOUNDS"); return; }
+        roll.log.save(t,active,now);
+        if (running) stop();
+        t.in=in; t.out=end; t.loop=on;
+        if (end>t.duration) t.duration=end;
+        saved.music=true;
+    }
     void applyTool() {
+        Take& t=track().take;
+        PianoRoll& r=roll;
         switch (section) {
-        case 0: rollAction(Click,false); break;
-        case 1: rollAction(Click+3,true); break;
-        case 2: rollAction(Click,true); break;
-        case 3: rollAction(Click+2,false); break;
-        case 4: rollAction(Lift,false); break;
-        case 5: rollAction(Cut,true); break;
-        case 6: rollAction(Drop,false); break;
-        case 7: rollAction(Click+1,false); break;
-        case 8: restoreRoll(false); break;
-        case 9: restoreRoll(true); break;
+        case SelectChord:
+            if (r.automation) { toast("CHORD / SWITCH TO NOTES"); return; }
+            r.group(t,true); break;
+        case SelectRange: {
+            if (!r.ranging) {
+                r.anchor=r.time; r.deselect(); r.ranging=true;
+                toast("MOVE TO RANGE END"); setup=false; return;
+            }
+            r.deselect(); r.ranging=false;
+            const u32 right=r.time>r.anchor?r.time:r.anchor;
+            for (int i=0;i<t.count;++i) {
+                const Point& e=t.points[i];
+                if (r.shown(e) && e.time>=minU(r.time,r.anchor) && e.time<=right) {
+                    r.marked[i]=1; ++r.selected;
+                }
+            }
+            break;
         }
+        case SelectAll: r.group(t,false); break;
+        case Deselect: r.deselect(); r.ranging=false; break;
+        case SnapNotes:
+            if (r.change(t,Quantize,0)) { commitRoll(); toast("QUANTIZED"); }
+            else toast("NO CHANGE");
+            break;
+        case SwitchCC: r.automation=!r.automation; r.ranging=false; r.deselect(); r.locate(t,true); break;
+        case Undo: restoreRoll(false); break;
+        case Redo: restoreRoll(true); break;
+        }
+        setup=false;
     }

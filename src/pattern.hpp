@@ -64,35 +64,48 @@ struct TrackPatterns {
     void init() { selected=0; for(int i=0;i<Banks;++i) banks[i].init(); }
     Pattern& current() { return banks[selected]; }
 };
-struct UndoStep {
-    u8 track,bank;
-    Pattern pattern;
+// Bounded shared storage, independent histories by track and bank.
+// A new edit invalidates only redo entries for that particular source.
+template<int Depth> struct UndoRing {
+    u8 owner[Depth],first,count;
+    bool undone[Depth];
+    void reset() { first=count=0; }
+    int last() const { return (first+count+Depth-1)%Depth; }
+    int push(int id) {
+        for (int j=0;j<count;++j) {
+            int n=(first+j)%Depth;
+            if (owner[n]==id && undone[n]) owner[n]=255;
+        }
+        if (count==Depth) { first=(first+1)%Depth; --count; }
+        ++count;
+        const int n=last();
+        owner[n]=id; undone[n]=false;
+        return n;
+    }
+    int pop(int id,bool redo) {
+        for (int j=0;j<count;++j) {
+            int n=(first+(redo?j:count-1-j))%Depth;
+            if (owner[n]==id && undone[n]==redo) {
+                undone[n]=!redo;
+                return n;
+            }
+        }
+        return -1;
+    }
 };
 struct PatternEdit {
-    UndoStep log[History];
-    Pattern scratch,clip;
+    UndoRing<History> history;
+    Pattern log[History],scratch,clip;
     Step stepClip;
-    u8 first,count,position,cursor,tone;
+    u8 cursor,tone;
     bool stepValid,through;
     void save(TrackPatterns& p,int t) {
-        if (position< count) count=position;
-        if (count==History) { first=(first+1)%History; --count; }
-        UndoStep& item = log[(first+count)%History];
-        item.track=t;
-        item.bank=p.selected;
-        item.pattern=p.current();
-        position=++count;
+        log[history.push(t*Banks+p.selected)]=p.current();
     }
-    template<typename TracksArray> bool swap(TracksArray& list,u8& active,bool redo) {
-        if (redo ? position>=count : !position) return false;
-        int index=redo ? position++ : --position;
-        UndoStep& item=log[(first+index)%History];
-        active=item.track;
-        TrackPatterns& p=list[active].patterns;
-        p.selected=item.bank;
-        scratch=p.current();
-        p.current()=item.pattern;
-        item.pattern=scratch;
+    bool swap(TrackPatterns& p,int t,bool redo) {
+        int n=history.pop(t*Banks+p.selected,redo);
+        if (n<0) return false;
+        scratch=p.current(); p.current()=log[n]; log[n]=scratch;
         cursor=limit(cursor,0,p.current().length-1);
         tone=0;
         return true;

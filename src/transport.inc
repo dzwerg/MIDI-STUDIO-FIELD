@@ -38,6 +38,7 @@
             roll.time=takeTime[active]; roll.zoom=takeZoom[active];
         }
         cancelConfirm();
+        out.off(auditionVoice);
         setup=false; section=menuAction=0;
         chords.learning=false; chords.index=0;
         help=false; page=target;
@@ -156,6 +157,7 @@
     void tickTo(u32 ms,bool frame=false) {
         if (int(ms-now)<0 || (!frame && ms==now)) return;
         now=ms;
+        if (auditionVoice.dest && due(now,auditionUntil)) out.off(auditionVoice);
         if (!running) {
             if (ms-preview.stamp>500) {
                 for (int i=0;i<Tracks;++i) { finishPulse(i); performance[i].started=false; }
@@ -230,7 +232,7 @@
     }
     void snapshot() { saved.music=true; edit.save(track().patterns,active); }
     void restore(bool redo) {
-        if (!edit.swap(song.tracks,active,redo)) { toast("HISTORY EMPTY"); return; }
+        if (!edit.swap(track().patterns,active,redo)) { toast("HISTORY EMPTY"); return; }
         lanes[active].release(out);
         saved.music=true;
         toast(redo ? "REDO" : "UNDO");

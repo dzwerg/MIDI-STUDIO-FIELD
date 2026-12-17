@@ -1,6 +1,37 @@
 // SPDX-License-Identifier: MIT
 // Loop bounds are half-open in source coordinates. The transport starts at zero.
+static void rollBoundaries() {
+    start();
+    tap(47); tap(16); turn(2,3); tap(Click+3); step(0);
+    Take& a=studio.track().take;
+    assert(a.count==2 && a.duration==Beat && a.points[0].a==60);
+    turn(0,1); tap(45); tap(Cut); step(0);
+    assert(studio.page==Editor && a.count==4 && a.in==30000 && !a.loop);
+    assert(a.points[1].release() && a.points[2].attack() && a.points[1].time==30000);
+    validPairs(a,studio.roll);
+    tool(Undo); assert(a.count==2 && a.in==30000);
+    tool(Redo); assert(a.count==4);
+    turn(0,2); tap(46); tap(47); step(0);
+    assert(a.loop && a.out==90000);
+    tap(Play); step(0); step(250);
+    assert((attacks()==std::vector<int>{60,60}));
+    tap(Stop); step(0); test::sent.clear();
+    tap(Click+1); step(0); assert(sent(packet(0x90,60,100)));
+    step(180); assert(sent(packet(0x80,60,64)));
+    tap(47); turn(0,-3); tool(SelectRange); tap(Right); tool(SelectRange);
+    assert(studio.roll.selected==2);
+    turn(1,2); step(0);
+    assert(a.points[0].a==62 && a.points[2].a==62);
+    tap(T2); tap(39); step(0);
+    tap(T1); tool(Undo); assert(a.points[0].a==60 && studio.song.tracks[1].take.count==2);
+    tap(T2); tool(Undo); assert(!studio.track().take.count);
+    tap(T1); tool(Redo); assert(a.points[0].a==62);
+    // Moving a cursor without marking leaves the existing notes alone.
+    turn(0,1); turn(1,3); turn(2,2); turn(3,5); step(0);
+    assert(a.points[0].a==62 && a.points[0].b==100 && a.points[1].time==30000);
+}
 static void rangeTests() {
+    rollBoundaries();
     start();
     Track& t=studio.track();
     Pattern& p=studio.pattern();

@@ -147,7 +147,9 @@ struct TakePlayer {
     }
     template<class T> void play(Output& out,T& t,bool audible,u32 position,Capture* capture) {
         Take& take=t.take;
-        for(int wraps=0;wraps<3;++wraps) {
+        // A frame can cross short loops multiple times. Bound the work on a
+        // delayed frame while keeping phase and releasing every previous voice.
+        for(int wraps=0;wraps<48;++wraps) {
             if (base>position) { rewind(take); end(out); }
             const u32 elapsed=time(take,position);
             while (next<take.count && take.points[next].time<=elapsed &&
@@ -163,6 +165,8 @@ struct TakePlayer {
             end(out);
             if (capture) capture->finish(take,take.last(),true);
             base+=take.span();
+            if (wraps==46 && position-base>=take.span())
+                base=position-modulo(position-base,take.span());
             next=take.at(take.first());
         }
     }

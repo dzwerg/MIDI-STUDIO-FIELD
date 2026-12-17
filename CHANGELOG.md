@@ -216,3 +216,11 @@ tests/ranges.inc prüft Bereichswiedergabe, einmaligen Durchlauf, Aufnahme über
 LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
 
 Hostprüfung mit 3.003 Anschlägen in 96.000 Bedienaktionen. tests/interface.inc prüft Grenzen, Kollisionen und sichtbare Regler, tests/navigation.inc Rückkehr, T1–T4 und Akkordumkehrungen. Zwei lokale Übersichtsbilder aus den Zeichenaufrufen mit Ersatzschrift gesichtet. Kein Gerätebild.
+
+## 1.0.0-a4 · Piano Roll für Aufnahmen
+
+**feat: edit recorder notes with marked groups, split and original loop keys**
+
+REC EDIT verwendet die Belegung aus §26.4 einschließlich Vorhören, Markierungen, Bereichen, Schere, LIFT, DROP, IN, OUT und LOOP. Die begrenzten Undo-Speicher trennen Spur und Pattern. Die SHIFT-Werkzeuge ändern Raster, Zoom, Transposition und CC.
+
+tests/roll.inc und tests/ranges.inc prüfen unter anderem Split in Note-Off und neuen Anschlag am selben Zeitpunkt, Gruppentransposition, 4.096 Events, Stimmenende nach 180 ms, Spurwechsel, Loop und unveränderte Daten bei unmarkierter Cursorfahrt. 3.016 Anschläge und 320 STOP-Kontrollen im gemischten Bedienversuch.

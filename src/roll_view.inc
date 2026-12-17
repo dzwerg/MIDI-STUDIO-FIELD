@@ -22,7 +22,12 @@
         const int low=limit(pitch-9,0,110);
         const Point* e=!main && r.focus<t.count?&t.points[r.focus]:0;
         label(9,40,cc?"CC EDIT":"PIANO ROLL",Dim,1);
-        if (!main) right(468,40,b.start("SELECTED ").num(r.selected).data,Mint,1);
+        if (t.loop || t.in || t.out) {
+            b.start(t.loop?"LOOP ":"OFF ").num(quotient(t.in,PerTick)).add(" - ")
+                .num(quotient(t.out?t.out:t.duration,PerTick));
+            label(123,40,b.data,t.loop?Mint:Dim,1);
+        }
+        if (!main) right(468,40,r.ranging?"RANGE":b.start("SELECTED ").num(r.selected).data,Mint,1);
         box(8,53,464,110,Panel);
         for (int i=0;i<18;++i) {
             int p=low+i,y=156-6*i;
@@ -61,6 +66,10 @@
             if (!main && r.marked[i]) box(x,y,1,6,Red);
             if (edge>x+4) box(x+1,y+4,((edge-x-3)*pt.b)/127,1,Bg);
         }
+        if (t.loop || t.in || t.out) {
+            int left=rollX(t.in,first,span),rightX=rollX(t.out?t.out:t.duration,first,span);
+            box(left,50,rightX-left,2,t.loop?Mint:Dim);
+        }
         box(rollX(here,first,span),51,1,115,main && s->running?Mint:Gold);
         if (main) {
             Track& lane=s->track();
@@ -73,25 +82,19 @@
             return;
         }
         if (s->running && pos>=first && pos<last) box(rollX(pos,first,span),52,2,113,Mint);
-        if (shift) {
-            knob(0,"CURSOR TICK",quotient(r.time,PerTick));
-            knob(1,"CURSOR NOTE",0,noteName(r.pitch));
-            knob(2,"TRANSPOSE",0,r.automation?"--":noteName(r.pitch));
-            knob(3,"ZOOM STEPS",4<<r.zoom);
-            return;
-        }
-        knob(0,e && e->attack()?"NOTE / SELECT":"EVENT",r.focus+1,e?0:"--");
-        knob(1,"START TICK",quotient(r.time,PerTick));
-        if (e && e->attack() && r.pair[r.focus]<t.count) {
-            u32 len=t.points[r.pair[r.focus]].time-e->time;
-            knob(2,"LENGTH TICKS",quotient(len,PerTick),len<PerTick?"<1":0);
-            knob(3,"VELOCITY",e->b);
-        } else if (e) {
-            knob(2,e->type==0xb0?"CC":"DATA 1",e->a);
+        knob(0,"TIME / MARK",quotient(r.time,PerTick));
+        if (cc) {
+            knob(1,"CC",r.cc); knob(2,"GRID",0,r.snap?division(r.grid):"OFF");
+            knob(3,"VALUE / SET",r.value);
+        } else if (e && !e->attack()) {
+            knob(1,"TYPE",0,e->type==0xb0?"CC":e->type==0xc0?"PGM":e->type==0xe0?"BEND":"PRESS");
+            knob(2,"DATA 1",e->a);
             int v=e->type==0xe0?(e->b<<7)+e->a-8192:e->type==0xc0||e->type==0xd0?e->a:e->b;
             knob(3,"VALUE",v);
         } else {
-            knob(2,r.automation?"CC":"PITCH",r.automation?r.cc:r.pitch);
-            knob(3,r.automation?"VALUE":"VELOCITY",r.automation?r.value:r.velocity);
+            knob(1,"PITCH / LISTEN",0,noteName(r.pitch));
+            u32 len=e && r.selected && r.pair[r.focus]<t.count ? t.points[r.pair[r.focus]].time-e->time:r.noteLength();
+            knob(2,r.snap?"LENGTH / GRID":"LENGTH / FREE",quotient(len,PerTick),len<PerTick?"<1":0);
+            knob(3,"VELOCITY / SET",r.velocity);
         }
     }
