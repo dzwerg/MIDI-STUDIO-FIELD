@@ -1,11 +1,34 @@
-static void fileOpRun(int op,int slot=0) {
-    if (studio.page!=Projects) { tap(20); step(0); }
-    int diff=slot-studio.files.slot;
-    if (diff) turn(0,diff);
-    if (studio.files.op!=op) turn(1,op-studio.files.op);
-    step(125);
+static void chooseAction(int op) {
+    FileDesk& f=studio.files;
+    assert(studio.page==Projects && f.offers(op));
+    int delta=0;
+    for (int j=0;j<FileOps;++j) if (f.offers(j))
+        delta+=(j<op)-(j<f.op);
+    if (delta) turn(1,delta);
+    step(0);
+    assert(f.op==op);
+}
+static void chooseFile(const char* name) {
+    FileDesk& f=studio.files;
+    assert(f.fileSource());
+    if (f.index) turn(0,-f.index);
+    step(0);
+    for (int i=0;i<f.count;++i) {
+        if (sameName(f.selected(),name)) return;
+        turn(0,1); step(0);
+    }
+    std::fprintf(stderr,"missing file %s in %d entries\\n",name,f.count);
+    assert(false);
+}
+static void redAction() {
     tap(Click+3); step(0);
     if (studio.files.confirm) { tap(Click+3); step(0); }
+}
+static void fileOpRun(int op,const char* name=nullptr) {
+    if (studio.page!=Projects || studio.contextFiles) { tap(20); step(0); }
+    chooseAction(op);
+    if (name) chooseFile(name);
+    redAction();
 }
 static void populate(Project& p) {
     p.init();
@@ -120,9 +143,67 @@ static void firstContinue() {
         key(Stop); step(0);
     }
 }
+static void legacySlots() {
+    // Exercise the original two-generation codec without writing an old
+    // slot from the 1.0 browser. Both generations are selectable by name.
+    start(); test::files.clear();
+    populate(studio.song);
+    DiskWorkspace& w=*workspace();
+    ProjectSlot info;
+    ++test::drawing;
+    info.scan(w,0);
+    assert(info.empty() && info.save(w,studio.song,studio.song.name));
+    auto original=test::files["msf01a.msf"];
+    studio.song.bpm=117;
+    assert(info.save(w,studio.song,studio.song.name) && info.newest().serial==2);
+    assert(info.fetch(w,true)); verifySong(w.staged);
+    for (int mode=1;mode<=3;++mode) {
+        test::writeMode=mode; studio.song.bpm=80;
+        assert(!info.save(w,studio.song,studio.song.name));
+        test::writeMode=0;
+        info.scan(w,0);
+        assert(info.fetch(w) && w.staged.bpm==117);
+    }
+    test::files["msf01a.msf"]=original;
+    info.scan(w,0);
+    assert(info.used() && info.older() && info.winner==1);
+    test::removeMode=1; assert(!info.erase()); test::removeMode=0;
+    assert(test::files.count("msf01a.msf") && test::files.count("msf01b.msf"));
+    test::files["msf01b.msf"].back()^=1;
+    info.scan(w,0);
+    assert(info.winner==0 && std::string(info.status())=="RECOVERED");
+    --test::drawing;
+    start(); fileOpRun(LoadSong,"msf01b.msf"); verifySong(studio.song);
+    assert(test::textIs("RECOVERED COPY / SAVE AS PRJ") && studio.dirty());
+    unsigned before=test::writes;
+    fileOpRun(EraseSong,"msf01a.msf");
+    assert(test::textIs("LEGACY / LOAD ONLY") && test::files["msf01a.msf"]==original);
+    chooseAction(LoadSong); chooseFile("msf01b.msf");
+    tap(Click+3); step(0); assert(studio.files.confirm);
+    test::files["msf01b.msf"][20]^=1;
+    tap(Click+3); step(0);
+    assert(test::textIs("FILE CHANGED / RETRY") && test::writes==before);
+    fileOpRun(SaveSong);
+    assert(test::files.count("STUDIO TEST.prj") && test::files["msf01a.msf"]==original);
+    ++test::drawing;
+    studio.song.bpm=59; info.scan(w,0);
+    assert(info.save(w,studio.song,studio.song.name) && info.winner==1);
+    test::files["msf01b.msf"][4]=Format+1;
+    info.scan(w,0);
+    assert(info.locked() && std::string(info.status())=="NEW FORMAT");
+    assert(!info.save(w,studio.song,studio.song.name) && !info.erase());
+    test::files["msf03a.msf"]={1,2,3}; info.scan(w,2);
+    assert(info.locked() && !info.save(w,studio.song,studio.song.name));
+    info.scan(w,1); assert(info.save(w,studio.song,studio.song.name));
+    assert(info.save(w,studio.song,studio.song.name) && info.erase());
+    assert(!test::files.count("msf02a.msf") && !test::files.count("msf02b.msf"));
+    --test::drawing;
+    fileOpRun(LoadSong,"msf01b.msf"); assert(test::textIs("NEW FORMAT"));
+    test::files.clear();
+}
 static void projectTests() {
     test::files.clear(); firstContinue();
-    fileCodecTests();
+    fileCodecTests(); legacySlots();
     test::files.clear(); test::reads=test::writes=test::removes=0;
     start(); populate(studio.song);
     tap(20); step(0); assert(studio.page==Projects && test::textIs("PROJECTS"));
@@ -130,57 +211,49 @@ static void projectTests() {
     tap(Click+3); step(0); assert(studio.files.confirm && test::writes==1);
     step(2600); assert(studio.files.confirm && test::writes==1);
     tap(Stop); step(0); assert(!studio.files.confirm);
-    assert(test::writes==1 && studio.files.active==0 && test::files.count("msf01a.msf"));
-    auto original=test::files["msf01a.msf"];
+    const char* name="STUDIO TEST.prj";
+    assert(test::writes==1 && sameName(studio.files.saved.project.data,name) && test::files.count(name));
+    auto original=test::files[name];
     studio.song.bpm=117; fileOpRun(SaveSong);
-    assert(test::files.count("msf01b.msf") && studio.files.info.newest().serial==2);
-    fileOpRun(NewSong); assert(studio.song.bpm==120 && !studio.track().take.count && studio.files.active==Slots);
-    fileOpRun(LoadSong); assert(studio.song.bpm==117 && studio.out.protect);
-    fileOpRun(PreviousSong); verifySong(studio.song);
-    fileOpRun(CopySong,1); assert(studio.files.active==0 && test::files.count("msf02a.msf"));
-    turn(3,1); step(0);
-    fileOpRun(NameSong,1);
-    assert(studio.files.info.newest().title[0]=='T' && studio.song.name[0]=='S');
-    fileOpRun(LoadSong,1); verifySong(studio.song); assert(studio.song.name[0]=='T');
-    test::removeMode=1; fileOpRun(EraseSong,1); test::removeMode=0;
-    assert(test::files.count("msf02a.msf") && test::files.count("msf02b.msf"));
-    fileOpRun(EraseSong,1);
-    assert(!test::files.count("msf02a.msf") && !test::files.count("msf02b.msf"));
+    assert(test::files["STUDIO TEST~001.prj"]==original && getLE(test::files[name].data()+12)==2);
+    fileOpRun(NewSong); assert(studio.song.bpm==120 && !studio.track().take.count && !studio.files.saved.project.n);
+    fileOpRun(LoadSong,name); assert(studio.song.bpm==117 && studio.out.protect);
+    fileOpRun(LoadSong,"STUDIO TEST~001.prj"); verifySong(studio.song);
+    chooseAction(CopySong); turn(3,1); redAction();
+    assert(test::files["TTUDIO TEST~001.prj"]==original && studio.song.name[0]=='S');
+    chooseAction(NameSong); chooseFile("TTUDIO TEST~001.prj"); turn(3,1); redAction();
+    assert(test::files["UTUDIO TEST~001.prj"]==original && !test::files.count("TTUDIO TEST~001.prj"));
+    fileOpRun(LoadSong,"UTUDIO TEST~001.prj"); verifySong(studio.song); assert(studio.song.name[0]=='U');
+    test::removeMode=1; fileOpRun(EraseSong,"UTUDIO TEST~001.prj"); test::removeMode=0;
+    assert(test::files.count("UTUDIO TEST~001.prj") && test::textIs("DELETE FAILED"));
+    fileOpRun(EraseSong,"UTUDIO TEST~001.prj");
+    assert(!test::files.count("UTUDIO TEST~001.prj") && studio.dirty());
     verifySong(studio.song);
+    fileOpRun(LoadSong,name);
     for (int mode=1;mode<=3;++mode) {
         test::writeMode=mode; studio.song.bpm=80; fileOpRun(SaveSong);
-        assert(test::textIs("SAVE FAILED / CHECK SLOT"));
+        assert(test::textIs("BACKUP FAILED / ORIGINAL SAFE"));
         test::writeMode=0;
-        fileOpRun(LoadSong);
+        fileOpRun(LoadSong,name);
         assert(studio.song.bpm==117);
     }
-    test::files["msf01a.msf"]=original;
-    test::files["msf01b.msf"].back()^=1;
-    // Simulated cold boot retains only the on-disk files.
-    start(); fileOpRun(LoadSong); verifySong(studio.song);
-    assert(test::textIs("RECOVERED COPY") && studio.files.info.winner==0);
-    unsigned before=test::writes;
-    turn(1,SaveSong-studio.files.op); step(0);
+    chooseAction(SaveSong);
     tap(Click+3); step(0); assert(studio.files.confirm);
-    test::files["msf01b.msf"][20]^=1;
-    tap(Click+3); step(0);
-    assert(test::textIs("SLOT CHANGED / RETRY") && test::writes==before);
-    tap(Click+3); step(0); assert(studio.files.confirm);
+    unsigned old=test::writes;
     test::memoryReady=false; tap(Click+3); step(0); test::memoryReady=true;
-    assert(!studio.files.confirm && test::writes==before);
-    studio.song.bpm=59; fileOpRun(SaveSong); assert(studio.files.info.winner==1);
-    test::files["msf01b.msf"][4]=Format+1;
-    start(); tap(20); step(0); assert(test::textIs("NEW FORMAT"));
-    unsigned old=test::writes; fileOpRun(SaveSong); assert(test::writes==old);
-    test::files["msf03a.msf"]={1,2,3}; fileOpRun(SaveSong,2); assert(test::writes==old);
-    test::readMode=OP1F_FAILED; fileOpRun(SaveSong,4); test::readMode=0;
+    assert(!studio.files.confirm && test::writes==old);
+    test::files[name][4]=Format+1;
+    fileOpRun(SaveSong); assert(test::textIs("NEW FORMAT") && test::writes==old);
+    test::files[name]={1,2,3}; fileOpRun(SaveSong); assert(test::writes==old);
+    test::files[name]=original;
+    test::readMode=OP1F_FAILED; fileOpRun(SaveSong); test::readMode=0;
     assert(test::writes==old);
-    test::memoryReady=false; fileOpRun(SaveSong,5); test::memoryReady=true;
+    test::memoryReady=false; fileOpRun(SaveSong); test::memoryReady=true;
     assert(test::writes==old);
-    tap(47); tap(Play); step(0); fileOpRun(SaveSong,6); assert(test::textIs("STOP FIRST") && test::writes==old);
+    tap(47); tap(Play); step(0); fileOpRun(SaveSong); assert(test::textIs("STOP FIRST") && test::writes==old);
     tap(Stop); step(0);
-    fileOpRun(SaveSong,6); assert(test::writes==old+1);
-    tap(Click+3); step(0); test::files["msf07b.msf"]={1,2,3};
-    tap(Click+3); step(0); assert(test::textIs("SLOT CHANGED / RETRY") && test::writes==old+1);
+    fileOpRun(SaveSong); assert(test::writes==old+2);
+    tap(Click+3); step(0); test::files[name][20]^=1;
+    tap(Click+3); step(0); assert(test::textIs("FILE CHANGED / RETRY") && test::writes==old+2);
     std::puts("PASS projects: A/B recovery, cold start, sources, rename, copy, delete, CRC and bounds");
 }

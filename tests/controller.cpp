@@ -200,11 +200,12 @@ static void openRouting() { shifted(16); }
 #include "ranges.inc"
 #include "objects.inc"
 #include "named.inc"
+#include "browser.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
     sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests(); smfTests();
     trackIsolation(); fourTrackLoad(); engineTests(); navigationTests(); setupTests(); toolTests(); protectionTests();
-    interfaceTests(); sessionTests(); rangeTests(); objectTests(); namedTests();
+    interfaceTests(); sessionTests(); rangeTests(); objectTests(); namedTests(); browserTests();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
     return 0;
 }

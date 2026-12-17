@@ -89,7 +89,6 @@ struct Display {
             if (s->mode==Arp) arpEdit();
             if (s->mode==Chord) chordMode();
         }
-        else if (s->page==Projects && s->midiFiles.visible) midiBrowser();
         else if (s->page==Projects) projects();
         else if (s->page==Arp) arpeggiator();
         else if (s->page==Chord) chordMode();

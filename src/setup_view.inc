@@ -36,6 +36,7 @@
         }
     }
     void sourceSetup() {
+        if (s->router.tab==s->midiSetup()) { midiOptions(); return; }
         Track& t=s->track();
         Step& st=s->step();
         Pattern& p=s->pattern();

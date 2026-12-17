@@ -50,16 +50,15 @@
         if (sound==Projects) {
             if (page==Projects && contextFiles==shift) { overlay(Projects); return; }
             rememberView();
-            enter(Projects);
             contextFiles=shift;
-            if (shift) toggleMidiFiles();
+            enter(Projects);
             return;
         }
         enter(sound);
     }
     void arrow(int d,bool shift) {
         if (page==Routing) {
-            int pages=mode==Sequencer?7:mode==Recorder?5:4;
+            int pages=midiSetup()<0?4:midiSetup()+1;
             router.tab=(router.tab+pages+d)%pages;
             router.learn=menuAction=0;
         } else if (page==Editor && mode==Live) {
@@ -115,11 +114,11 @@
         else if (page==Sequencer) seqTurn(k,d);
         else if (page==Recorder) recorderTurn(k,d);
         else if (page==Routing) {
-            if (router.tab<4) routeTurn(k,d);
+            if (router.tab==midiSetup()) midiOptions(k,d);
+            else if (router.tab<4) routeTurn(k,d);
             else if (mode==Sequencer) patternTurn(k,d);
             else if (k==0 && !recording) track().bars=limit(track().bars+d,1,128);
         }
-        else if (page==Projects && midiFiles.visible) midiFiles.turn(k,d);
         else if (page==Projects) projectTurn(k,d);
         else if (page==Arp) arpTurn(k,d,false);
         else if (page==Chord) {
@@ -152,12 +151,12 @@
         if (k<Click || k>=Click+4) return;
         if (page==TrackList || page==Concert) { trackClick(k-Click); return; }
         if (page==Projects) {
-            if (midiFiles.visible) fileAction(k);
-            else projectAction(k);
+            projectAction(k);
             return;
         }
         if (page==Arp && k==Click+3) arpAction(k);
         if (page==Routing) {
+            if (router.tab==midiSetup()) return;
             if (router.tab<4) routeAction(k);
             else if (mode==Sequencer) patternButton(k);
             else if (k==Click+3) eraseCurrent(true);

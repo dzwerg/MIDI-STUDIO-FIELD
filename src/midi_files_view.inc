@@ -1,27 +1,44 @@
-    void midiBrowser() {
-        MidiDesk& m=s->midiFiles;
-        bool read=m.mode==ImportMidi;
-        label(10,69,read?"FROM":"TO",Blue);
-        const char* name=read?m.selected():m.target.data;
-        b.start();
-        while (*name) { b.ch(printable(*name)?*name:'_'); ++name; }
-        label(86,69,b.n?b.data:m.available?"NO .MID FILES":"DISK UNAVAILABLE",White,b.n>31?1:2);
-        b.start("T").num(s->active+1).add(" / CH ").num(s->track().channel+1);
-        if (read) label(10,99,m.filter?"REPLACE TAKE":"REPLACE RAM",Gold);
-        else label(10,99,m.mode==ExportMix?"USE TRACK SOURCES":m.mode==ExportSequence?"SELECTED BANKS":"ONE PASS / TAKE",Gold);
-        right(469,99,b.data,Gray);
-        if (m.confirm) label(10,130,read?"IMPORT":"EXPORT",Red);
-        else label(10,130,read?"ALL = NEW PROJECT   /   CH = CURRENT TAKE":"WRITE NEW FILE / KEEP EXISTING FILES",Dim,1);
-        label(10,154,"SHIFT + 8  BACK    BLUE CLICK  RESCAN    RED CLICK  RUN",Dim,1);
-        b.start().num(m.count?m.index+1:0).ch('/').num(m.count);
-        knob(0,"FILE",0,b.data);
-        knob(1,"ACTION",0,midiTask(m.mode));
-        if (read) knob(2,"CHANNEL",m.filter,m.filter?0:"ALL");
-        else knob(2,"SMF TYPE",m.format);
-        knob(3,"BARS / RUN",m.bars,m.mode<ExportSequence?"--":0);
-        if (m.confirm) {
-            b.start("RED IMPORT ").add(m.filter?"TO T":"ALL");
-            if (m.filter) b.num(s->active+1);
-            dialog(m.filter?"REPLACE CURRENT TAKE?":"DISCARD UNSAVED CHANGES?",b.data);
+    void midiOptions() {
+        FileDesk& f=s->files;
+        bool group=s->mode==Concert;
+        label(10,49,group?"PROJECT MIDI EXPORT":"MIDI IMPORT",Mint);
+        right(469,52,"<  SETUP  >",Dim,1);
+        if (group) {
+            label(10,95,f.format?"ONE TRACK PER PART":"MERGE TRACKS",White);
+            label(10,139,"BARS APPLY TO PATTERNS AND MIX   /   8 PROJECT",Dim,1);
+            knob(0,"BARS",f.bars);
+            knob(1,"SMF TYPE",f.format);
+        } else {
+            label(10,95,f.filter?"ONE MIDI CHANNEL":"FIRST PART",White);
+            label(10,139,"SHIFT + 8 FOR FILES    /    8 TO IMPORT A FULL PROJECT",Dim,1);
+            knob(0,"CHANNEL",f.filter,f.filter?0:"ALL");
         }
+    }
+    const char* fileHint() {
+        FileDesk& f=s->files;
+        int op=f.op;
+        if (op==ExportSong) return f.kind==SeqFile?"ONE COMPLETE PATTERN":"ONE TAKE WITH TRACK TRANSPOSE";
+        if (op==ExportAll && f.kind==MidFile) return "ALL FOUR TAKES / SMF 1";
+        if (op>=ExportAll) {
+            b.start("SMF ").num(f.format);
+            if (op!=ExportAll) b.add("   ").num(f.bars).add(" BARS");
+            return b.add("   /   PERFORMANCE SETUP").data;
+        }
+        if (op==NewSong) return "NEW PROJECT IN MEMORY / KEEP FILES";
+        if (op==EraseSong) return "DELETE FILE / KEEP MUSIC IN MEMORY";
+        if (op==CopySong || op==NameSong) return "ENTER AN UNUSED NAME";
+        if (f.kind==StudioFile && op==ImportSong) return "MIDI TO NEW PROJECT / UP TO FOUR PARTS";
+        if (f.kind==StudioFile) return op==LoadSong?"RESTORE ALL FOUR TRACKS":"ALL FOUR TRACKS AND SETTINGS";
+        if (f.type()==MidFile && f.fileSource()) {
+            b.start(f.kind==SeqFile?"MIDI TO PATTERN":"MIDI TO TAKE");
+            if (f.filter) b.add("  /  CH ").num(f.filter);
+            else b.add("  /  FIRST PART");
+            return b.data;
+        }
+        if (f.type()==SeqBank) return "ALL EIGHT PATTERNS ON THIS TRACK";
+        if (f.type()==ChordBank) return "ALL EIGHT CHORDS ON THIS TRACK";
+        if (f.kind==SeqFile) return b.start("PATTERN ").num(s->track().patterns.selected+1).data;
+        if (f.kind==ChordFile) return b.start("CHORD ").num(s->track().chord.selected+1).data;
+        if (f.kind==MidFile) return "CURRENT TAKE / ORIGINAL PITCHES";
+        return f.kind==ArpFile?"CURRENT ARPEGGIATOR":"FOUR CONTROLLER ASSIGNMENTS AND VALUES";
     }

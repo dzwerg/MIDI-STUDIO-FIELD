@@ -18,6 +18,10 @@
         if (page==Projects)
             guide("FILE","ACTION","POSITION","CHARACTER / RUN","RED CLICK TO CONFIRM",
                   "TURN TO CANCEL A PROMPT OR PRESS STOP","8 PROJECT   SHIFT + 8 FILES");
+        else if (page==Routing && s->router.tab==s->midiSetup()) {
+            if (mode==Concert) guide("BARS","FORMAT","-","-","8 EXPORT MIX / PATTERNS / ALL TAKES","0 MERGED   1 MULTITRACK","SHIFT + 4 RETURN");
+            else guide("IMPORT CHANNEL","-","-","-","ALL READS THE FIRST PART","SHIFT + 8 FOR FILES","SHIFT + 4 RETURN");
+        }
         else if (page==Routing && s->router.tab>=4 && mode==Recorder)
             guide("LOOP BARS","-","-","CLEAR TAKE","RED CLICK NEEDS CONFIRMATION","ARROWS CHANGE PAGE","SHIFT + 4 RETURN");
         else if (page==Routing && s->router.tab>=4) {

@@ -1,6 +1,6 @@
 # MIDI STUDIO FIELD · Bedienung des UI-Reworks
 
-**Experimenteller Zwischenstand** · Die neue Dateiverwaltung und die manuelle Wiedergabe sind noch in Arbeit. Die [Anleitung zu 0.10.0](https://github.com/dzwerg/MIDI-STUDIO-FIELD/blob/cf244e92eaf2f042bbf4de52ac3521632ca5901d/CONTROLS.md) bleibt für das frühere Pack verfügbar.
+**Experimenteller Zwischenstand** · Die manuelle Wiedergabe ist noch in Arbeit. Die [Anleitung zu 0.10.0](https://github.com/dzwerg/MIDI-STUDIO-FIELD/blob/cf244e92eaf2f042bbf4de52ac3521632ca5901d/CONTROLS.md) bleibt für das frühere Pack verfügbar.
 
 ## Öffnen und zurückkehren
 
@@ -80,7 +80,33 @@ Blau schaltet Mute, Ocker Solo. Ein Klick auf Grau legt manuell fest, welche Spu
 
 ## 8 · PROJECT und Dateien
 
-Drücke STOP und dann 8. Blau wählt den Speicherplatz, Ocker die Aktion. Grau wählt die Zeichenposition und Rot das Zeichen. Rot klicken bestätigt. Dauerhafte Dateien liegen im Ordner midistudio. Für die neuen benannten Dateien ist die Integration noch offen.
+Drücke STOP. Mit **8** öffnest du die Projektverwaltung. **Shift + 8** öffnet die Dateien der aktuellen Funktion. Dieselbe Taste mit demselben Shift-Zustand bringt dich zurück. Eine Datei für ein einzelnes Instrument kannst du so auch direkt aus EDIT speichern.
+
+| Regler | Funktion |
+|---|---|
+| Blau | Datei bei LOAD, COPY, RENAME, DELETE oder IMPORT wählen |
+| Ocker | Aktion wählen |
+| Grau | Bei der Namenseingabe eine der 35 Zeichenpositionen wählen |
+| Rot | Zeichen wählen, zum Ausführen klicken |
+
+**SAVE** verwendet den vorgeschlagenen oder zuletzt für diese Spur und diesen Speicher verwendeten Namen. **SAVE AS** lässt dich den Namen bearbeiten. Die Endung wird angefügt. **COPY** legt eine Kopie der markierten Datei an. **RENAME** verlangt einen freien Namen. **DELETE** entfernt nur die gewählte Datei. Die Musik im Arbeitsspeicher bleibt erhalten. Bei einer Rückfrage bestätigst du nochmals mit Rot. **STOP** oder Drehen bricht ab. Eine offene Rückfrage läuft nicht ab.
+
+| Aufruf von Shift + 8 | Dateitypen und Aktionen |
+|---|---|
+| LIVE | .ctl für die vier Controller, Werte und CC-Zuordnungen |
+| SEQ | .seq für das aktuelle Pattern, SAVE BANK für alle acht in .sqb. LOAD zeigt beide Typen. EXPORT MID rendert einmal das ganze Pattern. IMPORT MID liest eine MIDI-Datei auf das Pattern-Raster. |
+| REC | .mid für den Take. SAVE schreibt die aufgenommenen Tonhöhen. EXPORT MID berücksichtigt die Transposition. ALL TAKES schreibt vier MIDI-Spuren plus Tempospur in SMF 1. |
+| ARP | .arp mit Reihenfolge, Geschwindigkeit, Oktaven, Gate, Swing und HOLD |
+| CHORD | .chd für die gewählte Form samt Umkehrung, Oktave, Transposition und Velocity. SAVE BANK speichert alle acht Formen in .chb. |
+| PERFORMANCE | .prj und die MIDI-Aktionen von PROJECT |
+
+**8** speichert alle Spuren und musikalischen Einstellungen als .prj. Der Stern verschwindet nach verifiziertem Projektspeichern. **NEW** lädt die leere LIVE-Grundeinstellung. **IMPORT MID** in PROJECT übernimmt bis zu vier MIDI-Parts als neues Projekt. **ALL TAKES**, **PATTERNS** und **MIX** exportieren die Aufnahmen, die vier aktiven Patterns oder die im Mixer gewählten Quellen. In PERFORMANCE wählst du mit Shift + 4 und Pfeil links das SMF-Format 0 oder 1 und für PATTERNS und MIX die Länge in Takten.
+
+**Eine Aufnahme laden** · Wähle REC, die Zielspur und Shift + 8. Wähle LOAD, die Datei und drücke Rot. Schließe mit Shift + 8 und drücke PLAY oder 4. Bei mehreren Parts liest REC wie SEQ den ersten belegten Part. In beiden Modi öffnet Shift + 4 aus der Hauptansicht die Einstellungen. Pfeil rechts führt zum Kanalfilter für MIDI-Dateien. ALL liest den ersten Part, 1–16 isoliert einen Kanal. Die anderen Spuren, das Projekttempo und das Routing bleiben erhalten.
+
+**Importhinweise** · Prüfe vor dem Bestätigen die Anzeige LOSS. PARTS bedeutet weitere Parts, LENGTH abweichende Länge oder die Grenze von 64 Steps, TIME verschobene Zeiten, NOTES nicht übernehmbare Stimmen, CC zusätzliche Controller und MIDI weitere nicht darstellbare Daten oder reparierte Notenenden. Wähle STOP, wenn du lieber das Original behalten möchtest. Die Quelldatei bleibt erhalten. Für exakte Step-Details verwende .seq oder .sqb, für Aufnahme-Loopgrenzen .prj.
+
+**Datensicherung** · Alle Dateien liegen direkt im Ordner midistudio. Ein Projektvorgänger mit ~ und einer Nummer ist separat über LOAD erreichbar. Alte .msf-Dateien sind lesbar. Ist eine alte A/B-Kopie beschädigt, kann LOAD die geprüfte Gegenkopie anbieten. Speichere anschließend als .prj. Der USB-Disk-Modus von Base 79 zeigt bis zu 64 Dateien pro Ordner. Der Browser im Studio verarbeitet auch größere Listen. Sichere Daten vor dem Gerätetest extern.
 
 ## SETUP und MIDI
 

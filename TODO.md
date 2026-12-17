@@ -4,9 +4,8 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 
 ## Software
 
-1. **P0** · Browser mit Namenseingabe, unbefristeter Bestätigung, allen Typen, SMF, Verlusthinweisen und Lesepfad für Altprojekte.
-2. **P0** · DJ für SEQ und REC nach §§22 und 26.6.
-3. **P1** · Gesamte Bedienung, Softwareabnahme, Installationspaket und Hardwareprüfplan abschließen.
+1. **P0** · DJ für SEQ und REC nach §§22 und 26.6 einschließlich Cursor und Transport.
+2. **P1** · Alle Bedienwege prüfen, Anleitung und Softwareabnahme vervollständigen. Installierbares experimentelles Paket und Hardwareprüfplan bereitstellen.
 
 ## Am Gerät
 

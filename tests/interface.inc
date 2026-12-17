@@ -16,6 +16,16 @@ static void expectControls() {
         else values|=1u<<i;
     }
     unsigned expected=studio.page==Routing && studio.router.tab==4 && studio.mode==Recorder ? 9 : 15;
+    if (studio.page==Routing && studio.router.tab==studio.midiSetup()) expected=studio.mode==Concert?3:1;
+    if (studio.page==Projects) {
+        FileDesk& f=studio.files;
+        expected=f.confirm?8:2;
+        if (!f.confirm) {
+            if (f.fileSource() && f.count) expected|=1;
+            if (f.naming() && (!f.fileSource() || f.count)) expected|=4;
+            if (!f.fileSource() || f.count) expected|=8;
+        }
+    }
     assert(captions==expected && values==expected);
 }
 static void checkView() {
@@ -63,11 +73,14 @@ static void interfaceTests() {
         if (k==47) { shifted(16); checkView(); shifted(16); }
         if (k==18) { tap(Click+3); checkView(); }
         tap(16); shifted(16); checkView();
-        for (int j=1;j<(k==46?7:k==47?5:4);++j) { tap(Right); checkView(); }
+        for (int j=1;j<(k==46?8:k==47?6:k==19?5:4);++j) { tap(Right); checkView(); }
         shifted(16); checkView();
     }
     tap(Tempo); checkView(); tap(Mixer); checkView();
-    shifted(20); checkView(); tap(Click+3); expectControls(); assert(studio.midiFiles.confirm);
+    tap(47); shifted(20); checkView();
+    chooseAction(LoadSong); checkView(); assert(studio.files.count==1);
+    chooseAction(NameSong); checkView(); turn(2,34); expectControls();
+    chooseAction(SaveAs); checkView();
     tap(20); turn(1,NewSong); tap(Click+3); expectControls();
     assert(studio.files.confirm && test::textIs("STOP TO CANCEL"));
     tap(Stop); tap(47); step(0);

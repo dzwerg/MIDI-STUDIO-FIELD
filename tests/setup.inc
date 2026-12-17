@@ -45,6 +45,7 @@ static void setupTests() {
     key(39,OP1F_UP); tap(Stop); step(0);
     assert(studio.active==3 && take.count==2 && studio.roll.pair[0]==1);
     turn(1,-1); shifted(16); step(0); assert(test::textIs("REC SETUP"));
+    tap(Right); step(0); assert(test::textIs("MIDI FILES"));
     tap(Right); tap(Click+1); step(0);
     assert(studio.track().route.inLink==1 && test::textIs("MIDI SETUP"));
     expectGuide(); shifted(16); tap(Rec); step(0);

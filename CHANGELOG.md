@@ -248,3 +248,11 @@ tests/objects.inc prüft sechs Dateitypen, falsche Typen, Prüfsummen, Wertebere
 Die Dateischicht liest den gemeinsamen Ordner nach Endungen, prüft Namenskonflikte und bindet Änderungen an den geprüften Dateiinhalt. Vor Ersetzen erzeugt sie eine geprüfte Sicherung. Umbenennen kopiert zuerst und entfernt das unveränderte Original nach dem Rücklesen. Die Anbindung an die Bedienoberfläche ist der nächste Schritt.
 
 tests/named.inc prüft 163 passende MIDI-Dateien, Pfadgrenzen, Doppelnamen, Fehler beim Lesen, Schreiben, Rücklesen und Löschen sowie Zugriff auf eine intakte Sicherung. Geprüft wurde die simulierte Schnittstelle. Das Dateisystem am Gerät ist offen.
+
+## 1.0.0-a8 · Gemeinsamer Dateibrowser
+
+**feat: connect context browsers and named projects to all eight file types**
+
+8 und Shift + 8 öffnen denselben Browser mit passenden Dateien. Namen, Einzelobjekte und Bänke, bestätigte Aktionen, Projektsicherungen, alte A/B-Lesedaten und MIDI-Import mit Verlustanzeige sind angeschlossen. REC speichert eine Aufnahme und exportiert wahlweise alle vier Spuren. Setup trennt MIDI-Dateioptionen von der musikalischen Bedienung.
+
+tests/browser.inc prüft die acht Endungen über simulierte Tasten und Encoder. Hinzu kommen A/B-Rettung, Format 0 und 1, Spurisolation, direkte Wiedergabe und Bearbeitung, Projektvorgänger, Fehlerschutz und Layout. Der Blackfin-Build enthält jetzt den Browser. Kein Gerätetest.

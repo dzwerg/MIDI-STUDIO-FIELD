@@ -251,3 +251,7 @@ tests/objects.inc prüft sechs Dateitypen, falsche Typen, Prüfsummen, Wertebere
 ## 1.0.0-a7 · Sichere Dateioperationen
 
 tests/named.inc prüft 163 passende MIDI-Dateien, Pfadgrenzen, Doppelnamen, Fehler beim Lesen, Schreiben, Rücklesen und Löschen sowie Zugriff auf eine intakte Sicherung. Geprüft wurde die simulierte Schnittstelle. Das Dateisystem am Gerät ist offen. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49938969083) bestanden.
+
+## 1.0.0-a8 · Gemeinsamer Dateibrowser
+
+tests/browser.inc prüft die acht Endungen über simulierte Tasten und Encoder. Hinzu kommen A/B-Rettung, Format 0 und 1, Spurisolation, direkte Wiedergabe und Bearbeitung, Projektvorgänger, Fehlerschutz und Layout. Der Blackfin-Build enthält jetzt den Browser. Kein Gerätetest. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49960026377) bestanden.

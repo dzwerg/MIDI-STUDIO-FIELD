@@ -4,8 +4,12 @@
         static const char* const editors[]={"LIVE EDIT","SEQ EDIT","REC EDIT","EDIT","ARP EDIT","CHORD EDIT","PERFORM EDIT"};
         if (s->setup) return "EDIT TOOLS";
         if (s->page==Editor) return editors[s->mode];
+        if (s->page==Routing && s->router.tab==s->midiSetup()) return "MIDI FILES";
         if (s->page==Routing && s->router.tab>=4) return s->mode==Sequencer?"SEQ SETUP":"REC SETUP";
-        if (s->page==Projects && s->midiFiles.visible) return "MIDI FILES";
+        if (s->page==Projects && s->contextFiles) {
+            static const char* const files[]={"CC FILES","SEQ FILES","REC FILES","","ARP FILES","CHORD FILES","PERFORM FILES"};
+            return files[s->mode];
+        }
         return names[s->page];
     }
     const char* portName(const Track& t) const {
@@ -36,7 +40,7 @@
     }
     void notice() {
         if (!s->message.n || due(s->now,s->toastEnd) || s->confirmClear || s->replacing() ||
-            s->files.confirm || s->midiFiles.confirm) return;
+            s->files.confirm) return;
         // Never obscure the notes being entered or the encoder captions.
         box(234,5,238,24,Bg);
         if (s->message.n<=39) right(470,13,s->message.data,Gold,1);

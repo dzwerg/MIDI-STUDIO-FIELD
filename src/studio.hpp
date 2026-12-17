@@ -16,7 +16,6 @@ struct Studio {
     u8 section,replaceMask;
     bool replacing() const { return replaceMask!=0; }
     FileDesk files;
-    MidiDesk midiFiles;
     Output out;
     Clock clock;
     u32 random;
@@ -47,7 +46,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(song); for (u8& z:takeZoom) z=2; for (u8& g:takeGrid) g=4; midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
+    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(); for (u8& z:takeZoom) z=2; for (u8& g:takeGrid) g=4; random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     u32 audibleMask() const {
         u32 enabled=0,solo=0;
@@ -129,7 +128,7 @@ struct Studio {
         clear(residue);
         router.learn=0;
         help = chords.learning = false;
-        files.confirm=midiFiles.confirm=false; confirmClear=replaceMask=0;
+        files.confirm=false; files.refresh=true; confirmClear=replaceMask=0;
     }
     void select(unsigned i) {
         if (active==i) return;
@@ -137,7 +136,7 @@ struct Studio {
         router.learn=0;
         chords.learning=false; chords.index=0;
         replaceMask=confirmClear=0;
-        files.confirm=midiFiles.confirm=false;
+        files.confirm=false;
         if ((mode==Sequencer || mode==Recorder) && running && !recording) stop();
         if (mode==Arp || mode==Chord) {
             // Held generators belong to the previous focus, including HOLD.
@@ -147,6 +146,7 @@ struct Studio {
         centre();
         steps[active]=edit.cursor;
         active=i;
+        if (page==Projects) files.changeTrack(active,song);
         roll.time=takeTime[i]; roll.zoom=takeZoom[i]; roll.grid=takeGrid[i];
         edit.cursor=limit(steps[i],0,pattern().length-1);
         edit.tone=0;
@@ -213,7 +213,7 @@ struct Studio {
         if (k!=Rec) replaceMask=0;
         if ((k!=Click+3 && confirmClear!=ResetShape && confirmClear!=PasteShape) ||
             (confirmClear==ResetShape && k!=Click) || (confirmClear==PasteShape && k!=Drop)) confirmClear=0;
-        if (k!=Click+3) files.confirm=midiFiles.confirm=false;
+        if (k!=Click+3) files.confirm=false;
         if (k>=T1 && k<=T4) { select(k-T1); return; }
         if (k==Help) { help=!help; cancelConfirm(); message.n=0; return; }
         if (k==Seq || k==Tape || k==Synth || k==Drum) return;

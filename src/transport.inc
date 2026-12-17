@@ -14,7 +14,7 @@
         return mode==Concert ? song.tracks[i].chord.enabled!=0 : mode==Chord && i==active;
     }
     void cancelConfirm() {
-        files.confirm=midiFiles.confirm=false;
+        files.confirm=false;
         replaceMask=confirmClear=0;
     }
     void enter(int target) {
@@ -27,7 +27,7 @@
         if (target==Editor && recording && (mode==Recorder || mode==Sequencer)) {
             toast("FINISH REC FIRST"); return;
         }
-        if (target==Projects) { files.open(song); midiFiles.visible=false; }
+        if (target==Projects) files.open(contextFiles?contextKind(mode):StudioFile,active,song);
         if (target==Routing) router.tab=(mode==Sequencer || mode==Recorder)?4:int(Channels);
         if (target==Editor && musicalRoll() && page!=Editor) openRoll();
         if (main) {
@@ -85,7 +85,7 @@
         return false;
     }
     bool populated(const Pattern& p) const {
-        if (p.length!=16 || p.rate!=4 || p.swing) return true;
+        if (p.length!=16 || p.rate!=4 || p.swing || !p.loop || p.in || p.out) return true;
         for (const Step& st:p.steps)
             if (st.count || st.tie || st.ccOn || st.gate || st.micro ||
                 st.repeat!=1 || st.chance!=100) return true;
