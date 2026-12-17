@@ -9,20 +9,24 @@
         bool main=s->page==Recorder;
         const bool seq=s->mode==Sequencer;
         Pattern& p=s->pattern();
-        const bool cc=!main && r.automation;
+        const bool dj=s->dj.paused;
+        const bool cc=!main && !dj && r.automation;
         u32 pos=s->players[s->active].time(t,positionOf(s->clock));
         if (seq) {
             Lane& lane=s->lanes[s->active];
             unsigned at=lane.head<p.length?lane.head:p.first();
             pos=at*s->cell();
         }
-        const u32 here=main?(s->running?minU(pos,LastTime):s->takeTime[s->active]):r.time;
+        const u32 here=dj?minU(pos,LastTime):main?(s->running?minU(pos,LastTime):s->takeTime[s->active]):r.time;
         const u32 span=r.span();
         const u32 first=here<span/2?0:(here-span/2)-modulo(here-span/2,r.width()),last=first+span;
         int pitch=r.pitch;
-        if (main) {
+        if (dj && seq) {
+            const Step& step=p.steps[quotient(pos,s->cell())];
+            if (step.count) pitch=step.tones[0].pitch;
+        } else if (main || dj) {
             r.link(t);
-            for (int i=t.count-1;i>=0;--i) if (t.points[i].attack() && (!s->running || t.points[i].time<=here)) {
+            for (int i=t.count-1;i>=0;--i) if (t.points[i].attack() && ((!s->running && !dj) || t.points[i].time<=here)) {
                 pitch=t.points[i].a; break;
             }
         }
@@ -37,7 +41,8 @@
                 .num(quotient(loopOut,PerTick));
             label(123,40,b.data,enabled?Mint:Dim,1);
         }
-        if (!main) right(468,40,r.ranging?"RANGE":b.start("SELECTED ").num(r.selected).data,Mint,1);
+        if (dj) right(468,40,"KEYS ADVANCE   PLAY RESUMES",Gold,1);
+        else if (!main) right(468,40,r.ranging?"RANGE":b.start("SELECTED ").num(r.selected).data,Mint,1);
         box(8,53,464,110,Panel);
         for (int i=0;i<18;++i) {
             int p=low+i,y=156-6*i;
@@ -80,7 +85,7 @@
         } else for (int i=0;i<t.count;++i) {
             const Point& pt=t.points[i];
             if (pt.time>=last) break;
-            if (main?!pt.attack():!r.shown(pt)) continue;
+            if (main || dj ? !pt.attack():!r.shown(pt)) continue;
             const bool focus=!main && r.focus==i;
             const Ink c=focus?White:!main && r.marked[i]?Mint:pt.fresh?Red:color(s->active);
             if (!pt.attack()) {
@@ -104,7 +109,7 @@
             box(left,50,rightX-left,2,enabled?Mint:Dim);
         }
         if (!main && r.ranging) box(rollX(r.anchor,first,span),52,1,112,Blue);
-        box(rollX(here,first,span),51,1,115,main && s->running?Mint:Gold);
+        box(rollX(here,first,span),51,dj?3:1,115,main && s->running?Mint:Gold);
         if (main) {
             Track& lane=s->track();
             b.start().num(1+quotient(here,Bar)).ch('.').num(1+modulo(quotient(here,Beat),4))

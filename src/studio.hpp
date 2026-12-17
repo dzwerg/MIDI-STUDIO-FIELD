@@ -2,6 +2,7 @@
 #pragma once
 #include "midi_files.hpp"
 #include "roll.hpp"
+#include "dj.hpp"
 namespace msf {
 struct Studio {
     Project song;
@@ -18,6 +19,7 @@ struct Studio {
     FileDesk files;
     Output out;
     Clock clock;
+    ManualKeys dj;
     u32 random;
     Lane lanes[Tracks];
     PatternEdit edit;
@@ -88,6 +90,7 @@ struct Studio {
         out.origin(NoSource);
     }
     void silenceTrack(int i) {
+        if (i==active && dj.down) dj.releaseAll(out);
         releasePlayback(i,Together);
         router.thru[i].release(out);
         resetGenerators(i);
@@ -115,6 +118,7 @@ struct Studio {
         centre();
         if (panic || out.failed()) out.panic();
     }
+#include "dj.inc"
 #include "transport.inc"
 #include "record.inc"
 #include "routing.inc"
@@ -137,7 +141,7 @@ struct Studio {
         chords.learning=false; chords.index=0;
         replaceMask=confirmClear=0;
         files.confirm=false;
-        if ((mode==Sequencer || mode==Recorder) && running && !recording) stop();
+        if (dj.paused || ((mode==Sequencer || mode==Recorder) && running && !recording)) stop();
         if (mode==Arp || mode==Chord) {
             // Held generators belong to the previous focus, including HOLD.
             silence(false);
@@ -198,6 +202,7 @@ struct Studio {
         }
         const int index=pitchIndex(k);
         if (e.kind==Up) {
+            if (index>=0 && dj.paused) { djUp(index); return; }
             if (index>=0) { bool was=keyDown[index]; note(index,0); if (was) advanceStep(); }
             if (k==Mic) releasePedal();
             if (k==Shift) centre();
@@ -220,13 +225,20 @@ struct Studio {
         if (k==Mixer || k==Tempo) { overlay(k==Mixer?TrackList:Settings); return; }
         if (k==Rec || k==Play) {
             help=false;
-            if (k==Rec) recordButton(e.shift);
+            if (k==Rec) {
+                if (dj.paused) stop();
+                recordButton(e.shift);
+            }
+            else if (dj.paused) start(true);
+            else if (!e.shift && running && !recording && musicalRoll()) pauseDJ();
             else if (!recording && (mode==Recorder || mode==Sequencer || mode==Concert ||
                      song.clockOut || song.transportOut)) start(e.shift);
             return;
         }
         const int sound=soundIndex(k);
         if (sound>=0) { soundButton(sound,e.shift); return; }
+        if (dj.paused && index>=0) { djDown(index); return; }
+        if (dj.paused && k==Mic) return;
         if (help) return;
         if (index>=0) {
             if (page==Editor && mode==Chord && chords.learning) { learnTone(index); return; }

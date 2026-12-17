@@ -1,7 +1,7 @@
 // Only the visible frame dispatches browser input. Never touch card storage
 // while recording, playing, in disk mode or from an audio/input callback.
     void projectView() {
-        if (page!=Projects || !files.refresh || running || recording) return;
+        if (page!=Projects || !files.refresh || running || recording || dj.paused) return;
         DiskWorkspace* w=workspace();
         if (!w) { files.available=files.confirm=false; return; }
         files.scan(active,song,*w);
@@ -212,7 +212,7 @@
         FileDesk& f=files;
         const bool approved=f.confirm;
         f.confirm=false;
-        if (running || recording) { toast("STOP FIRST"); return; }
+        if (running || recording || dj.paused) { toast("STOP FIRST"); return; }
         DiskWorkspace* mem=workspace();
         if (!mem) { toast("FILE MEMORY NOT READY"); return; }
         DiskWorkspace& w=*mem;

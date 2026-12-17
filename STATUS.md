@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a8 · experimentell
+Aktuelle Version: 1.0.0-a9 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Gemeinsamer Dateibrowser
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · DJ und Casio-Modus
 
-Letzter dokumentierter Commit: feat: connect context browsers and named projects to all eight file types (auf b9191e7)
+Letzter dokumentierter Commit: feat: pause transport for polyphonic manual triggering and resume in time (auf 1ebcb67)
 
-Letzter erfolgreicher Build: 1.0.0-a8 · BF707 Pack 21 zweimal bytegleich · 224752 Byte · SHA-256 d2394a33db9e5147245828f7b35578436c5f6a9dae025a21118e7a49796d2c13
+Letzter erfolgreicher Build: 1.0.0-a9 · BF707 Pack 22 zweimal bytegleich · 234656 Byte · SHA-256 f7ec8cafe037b7073e19bbdec0232378c1f606e2c197fedd4ca9ae81fa1b3680
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49960026377) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49961218218) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-8 und Shift + 8 öffnen denselben Browser mit passenden Dateien. Namen, Einzelobjekte und Bänke, bestätigte Aktionen, Projektsicherungen, alte A/B-Lesedaten und MIDI-Import mit Verlustanzeige sind angeschlossen. REC speichert eine Aufnahme und exportiert wahlweise alle vier Spuren. Setup trennt MIDI-Dateioptionen von der musikalischen Bedienung.
+In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
 
 ## Fertiggestellte Funktionen
 
@@ -35,6 +35,8 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 - Sichere Dateioperationen · Die Dateischicht liest den gemeinsamen Ordner nach Endungen, prüft Namenskonflikte und bindet Änderungen an den geprüften Dateiinhalt. Vor Ersetzen erzeugt sie eine geprüfte Sicherung. Umbenennen kopiert zuerst und entfernt das unveränderte Original nach dem Rücklesen. Die Anbindung an die Bedienoberfläche ist der nächste Schritt.
 
 - Gemeinsamer Dateibrowser · 8 und Shift + 8 öffnen denselben Browser mit passenden Dateien. Namen, Einzelobjekte und Bänke, bestätigte Aktionen, Projektsicherungen, alte A/B-Lesedaten und MIDI-Import mit Verlustanzeige sind angeschlossen. REC speichert eine Aufnahme und exportiert wahlweise alle vier Spuren. Setup trennt MIDI-Dateioptionen von der musikalischen Bedienung.
+
+- DJ und Casio-Modus · In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
 
 ## Teilweise implementierte Funktionen
 
@@ -68,4 +70,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-DJ-Pause und manuelles Auslösen in SEQ, REC und ihren Editoren integrieren. Lane.index und TakePlayer.next als nächste noch nicht gespielte Position erhalten. Eigentümer je auslösender Klaviertaste und Tests für Pausen, Loop, überlappende Akkorde und blockierte Ausgabe vorsehen.
+Den gesamten Auftrag mit finalen Bildschirmen und Tests abgleichen. Reale Einschränkungen, Installationsweg, Referenzversionen und die Abgrenzung der Hardwareabnahme in allen aktuellen Dokumenten vereinheitlichen. Erst dann das experimentelle Testpaket aus dem erfolgreichen Actions-Lauf verifizieren.

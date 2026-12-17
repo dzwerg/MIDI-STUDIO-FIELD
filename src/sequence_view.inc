@@ -1,8 +1,9 @@
     void sequence() {
         Track& t=s->track();
         Pattern& p=s->pattern();
-        Step& st=s->step();
-        const int cur=s->edit.cursor;
+        int head=s->lanes[s->active].head;
+        const int cur=s->dj.paused?(head<p.length?head:p.first()):s->edit.cursor;
+        Step& st=p.steps[cur];
         const int rows=(p.length+15)/16, dy=88/rows;
         for (int i=0;i<p.length;++i) {
             const Step& item=p.steps[i];
@@ -20,18 +21,19 @@
             }
             if (item.ccOn) box(x+19,y+3,3,3,Red);
             if (item.tie) box(x-3,y+h/2,9,2,Gold);
-            if (s->running && i==s->lanes[s->active].head) box(x,y+h,25,3,Mint);
+            if ((s->running || s->dj.paused) && i==head) box(x,y+h,25,3,s->dj.paused?Gold:Mint);
         }
         if (p.loop) {
             box(9+(p.first()&15)*29,42+(p.first()>>4)*dy,5,4,Mint);
             int i=p.last()-1;
             box(29+(i&15)*29,42+(i>>4)*dy,5,4,Mint);
         }
-        const Tone* n=s->edit.tone<st.count?&st.tones[s->edit.tone]:0;
+        int voice=s->dj.paused?0:s->edit.tone;
+        const Tone* n=voice<st.count?&st.tones[voice]:0;
         if (!st.count) label(10,146,s->edit.through?"LIVE INPUT":"REST",Dim,2);
         for (int i=0;i<st.count;++i) {
             int x=9+i*29;
-            const bool focus=i==s->edit.tone;
+            const bool focus=i==voice;
             box(x,141,27,22,focus?Gold:Panel);
             label(x+2,148,noteName(st.tones[i].pitch),focus?Bg:White,1);
         }

@@ -12,8 +12,9 @@ MIDI STUDIO FIELD steuert externe Instrumente auf vier Spuren. Du kannst direkt 
 2. **Spielen** · Am externen Empfänger Kanal 1 wählen. Auf **1 LIVE** spielen. T1 bis T4 wählen die Spur mit den voreingestellten Kanälen 1 bis 4. In **Shift + 4** findest du die MIDI-Einstellungen.
 3. **Aufnehmen** · **3 REC** und die gewünschte Spur wählen. REC drücken, spielen, STOP und anschließend PLAY drücken. Die Aufnahme erscheint direkt in der Piano Roll.
 4. **Steps setzen** · **2 SEQ** drücken. Blau bewegt den Cursor. Eine oder mehrere Klaviertasten setzen Noten. Rot wählt das Pattern. PLAY spielt es direkt.
-5. **Kombinieren** · **7 PERFORMANCE** öffnen. Je Spur mit Grau SEQ, TAKE oder BOTH wählen. Mit Rot ARP oder CHORD zuschalten. Der Mixer zeigt die vier Spuren gemeinsam.
-6. **Anhalten** · STOP beendet Aufnahme, Wiedergabe und gehaltene Noten. Shift + STOP löst zusätzlich MIDI-Panic aus. Vor dem Ausschalten mit **8** speichern.
+5. **Rhythmus selbst spielen** · Drücke während PLAY in SEQ oder REC erneut PLAY. Bei **DJ** löst jede Klaviertaste den nächsten Akkord aus. Loslassen gibt den Akkord frei. PLAY setzt die Automatik fort.
+6. **Kombinieren** · **7 PERFORMANCE** öffnen. Je Spur mit Grau SEQ, TAKE oder BOTH wählen. Mit Rot ARP oder CHORD zuschalten. Der Mixer zeigt die vier Spuren gemeinsam.
+7. **Anhalten** · STOP beendet Aufnahme, Wiedergabe und gehaltene Noten. Shift + STOP löst zusätzlich MIDI-Panic aus. Mit **Shift + 8** speicherst du den aktuellen Inhalt einzeln. Mit **8** sicherst du vor dem Ausschalten das vollständige Projekt.
 
 ## Anleitungen und Entwicklung
 

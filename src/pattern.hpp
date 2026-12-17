@@ -164,6 +164,17 @@ struct Lane {
             if (track.mode==Mono) break;
         }
     }
+    // Consume a step once. Both automatic playback and the manual keyboard
+    // use exactly this cursor, including swing, offsets and loop boundaries.
+    void advanceCursor(const Pattern& p) {
+        const u32 at=next;
+        if (index<p.first() || index>=p.last()) index=p.first();
+        head=index; repeats=0; start+=unit(p.rate);
+        if (++index>=p.last()) { finished=!p.loop; index=p.first(); }
+        next=finished ? start : start+p.offset(index);
+        if (due(at,next)) next=at+1;
+        first=false;
+    }
     template<class T> void advance(Output& out,T& track,bool audible,u32 end,u32& random) {
         Pattern& p=track.patterns.current();
         const u32 width=unit(p.rate);
@@ -180,14 +191,8 @@ struct Lane {
                 repeatAt+=gap;
                 continue;
             }
-            if (index<p.first() || index>=p.last()) index=p.first();
-            head=index;
-            const Step& st=p.steps[index];
-            repeats=0;
-            start+=width;
-            if (++index>=p.last()) { finished=!p.loop; index=p.first(); }
-            next=finished ? start : start+p.offset(index);
-            if (due(at,next)) next=at+1;
+            advanceCursor(p);
+            const Step& st=p.steps[head];
             random^=random<<13;
             random^=random>>17;
             random^=random<<5;
@@ -213,7 +218,6 @@ struct Lane {
                     repeatAt=at+gap;
                 }
             }
-            first=false;
         }
         expire(out,end);
         if (finished && due(end,next)) out.lift(pedals);

@@ -14,7 +14,7 @@
             knob(3,"CLICK TO CONFIRM",0,fileOp(f.op));
             return;
         }
-        if (s->running || s->recording) {
+        if (s->running || s->recording || s->dj.paused) {
             label(12,92,"STOP FIRST",Gold);
             return;
         }

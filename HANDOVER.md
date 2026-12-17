@@ -6,11 +6,11 @@ Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.
 
 Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-**Zuletzt** · 1.0.0-a8 · feat: connect context browsers and named projects to all eight file types. 8 und Shift + 8 öffnen denselben Browser mit passenden Dateien. Namen, Einzelobjekte und Bänke, bestätigte Aktionen, Projektsicherungen, alte A/B-Lesedaten und MIDI-Import mit Verlustanzeige sind angeschlossen. REC speichert eine Aufnahme und exportiert wahlweise alle vier Spuren. Setup trennt MIDI-Dateioptionen von der musikalischen Bedienung.
+**Zuletzt** · 1.0.0-a9 · feat: pause transport for polyphonic manual triggering and resume in time. In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49960026377) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49961218218) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
 
-**Weiter** · DJ-Pause und manuelles Auslösen in SEQ, REC und ihren Editoren integrieren. Lane.index und TakePlayer.next als nächste noch nicht gespielte Position erhalten. Eigentümer je auslösender Klaviertaste und Tests für Pausen, Loop, überlappende Akkorde und blockierte Ausgabe vorsehen.
+**Weiter** · Den gesamten Auftrag mit finalen Bildschirmen und Tests abgleichen. Reale Einschränkungen, Installationsweg, Referenzversionen und die Abgrenzung der Hardwareabnahme in allen aktuellen Dokumenten vereinheitlichen. Erst dann das experimentelle Testpaket aus dem erfolgreichen Actions-Lauf verifizieren.
 
 ## Fehlversuche und Abhilfe
 
@@ -23,3 +23,5 @@ Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds 
 - 1.0.0-a3 · Bei der Umstellung des Setup-Tests war ein Drum-Druck irrtümlich durch 4 ersetzt worden. Der echte Test auf inaktives Synth/Drum ist wiederhergestellt. Die erste ARP-Grafik war bei Dreiklängen unnötig schmal. Verfügbare Breite jetzt auf die gespielten Noten verteilen.
 
 - 1.0.0-a8 · Der erste Navigationstest erreichte nach REC SETUP die hinzugekommene Seite MIDI FILES. Der Test prüft nun diese Seite und wechselt anschließend weiter zum unveränderten Kanaltest. Der historische A/B-Schreibtest läuft als Fixture, der neue Browser schreibt ausschließlich benannte Dateien.
+
+- 1.0.0-a9 · Beim ersten Fortsetzungstest entfernte der reguläre Start die ausstehenden Ratchets. PLAY ohne manuellen Anschlag behält sie jetzt. Ein Test für den Moduswechsel musste zunächst 4 zum Schließen des Editors drücken, da 1 dort IN ist. Das natürliche Ende bewahrt schnelle On/Off-Paare desselben Frames.

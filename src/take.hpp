@@ -111,10 +111,20 @@ struct Capture {
 };
 struct TakePlayer {
     Voice voices[128];
-    u16 held[128];
+    u16 held[128],omitted[128];
     u32 pedals,bends;
     unsigned next,base;
-    void rewind(const Take& t) { base=0; next=t.at(t.first()); }
+    void rewind(const Take& t) { base=0; next=t.at(t.first()); clear(omitted); }
+    // Ignore future ends belonging to previously released attacks. An old
+    // off must not shorten a new same-pitch note after a manual passage.
+    void skipPast(const Take& t) {
+        clear(omitted);
+        for (unsigned j=0;j<next && j<t.count;++j) {
+            const Point& e=t.points[j];
+            if (e.attack()) ++omitted[e.a];
+            if (e.release() && omitted[e.a]) --omitted[e.a];
+        }
+    }
     u32 time(const Take& t,u32 position) const {
         return t.first()+(position>=base ? position-base : 0);
     }
@@ -124,7 +134,7 @@ struct TakePlayer {
         for (int c=0;bends && c<Addresses;++c) {
             if (bends & (1u<<c)) out.message(0xe0,c,0,64);
         }
-        pedals=bends=0;
+        pedals=bends=0; clear(omitted);
     }
     void emit(Output& out,Point e,int channel,int transpose,bool mono=false) {
         if (e.attack()) {
@@ -134,6 +144,7 @@ struct TakePlayer {
             if (!held[e.a]) out.on(voices[e.a],channel,int(e.a)+transpose,e.b);
             if (held[e.a]<65535) ++held[e.a];
         } else if (e.release()) {
+            if (omitted[e.a]) { --omitted[e.a]; return; }
             if (held[e.a] && !--held[e.a]) out.off(voices[e.a],e.b);
         } else {
             if (e.pedal()) { out.pedal(pedals,channel,e.b); return; }

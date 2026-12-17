@@ -4,8 +4,8 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 
 ## Software
 
-1. **P0** · DJ für SEQ und REC nach §§22 und 26.6 einschließlich Cursor und Transport.
-2. **P1** · Alle Bedienwege prüfen, Anleitung und Softwareabnahme vervollständigen. Installierbares experimentelles Paket und Hardwareprüfplan bereitstellen.
+1. **P0** · Integration und Bedienwege nach §§23–26 prüfen, Auffälligkeiten beheben.
+2. **P1** · Anleitung, Installationshinweise und Hardwareprüfung abgleichen. Installierbares experimentelles Paket verifizieren.
 
 ## Am Gerät
 

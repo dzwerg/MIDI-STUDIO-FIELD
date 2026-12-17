@@ -1,6 +1,6 @@
 # MIDI STUDIO FIELD · Bedienung des UI-Reworks
 
-**Experimenteller Zwischenstand** · Die manuelle Wiedergabe ist noch in Arbeit. Die [Anleitung zu 0.10.0](https://github.com/dzwerg/MIDI-STUDIO-FIELD/blob/cf244e92eaf2f042bbf4de52ac3521632ca5901d/CONTROLS.md) bleibt für das frühere Pack verfügbar.
+**Experimentelles Pack** · Die Geräteabnahme steht aus. Die [Anleitung zu 0.10.0](https://github.com/dzwerg/MIDI-STUDIO-FIELD/blob/cf244e92eaf2f042bbf4de52ac3521632ca5901d/CONTROLS.md) bleibt für das frühere Pack verfügbar.
 
 ## Öffnen und zurückkehren
 
@@ -42,6 +42,17 @@ LIFT schneidet den Step aus. Shift + LIFT kopiert. DROP setzt ihn am Cursor ein.
 Wähle die Spur und drücke REC. Spiele, drücke STOP und höre mit PLAY ab. Gehaltene Noten wachsen im Bild. Blau bewegt die Zeitposition. Ocker wählt OVERDUB, REPLACE oder LOOP. Grau quantisiert die Aufnahme, FREE erhält das Timing. Rot zoomt.
 
 OVERDUB ergänzt vorhandene Noten. REPLACE fragt bei einer belegten Aufnahme nach einem weiteren REC. Mit Shift + REC kannst du stattdessen ergänzen. Unter **Shift + 4** bestimmt Blau die Anzahl der Takte für LOOP. Rot leert nach Bestätigung die Aufnahme. REC während einer Aufnahme beendet nur die Aufnahme.
+
+## DJ / Casio in SEQ und REC
+
+1. Starte mit PLAY. Drücke PLAY erneut. Der goldene Schriftzug **DJ** mit Pausezeichen erscheint. Die Automatik hält an und laufende Stimmen enden.
+2. Tippe auf eine beliebige Klaviertaste. Du hörst den nächsten belegten Step oder alle gleichzeitig beginnenden Noten der Aufnahme. Das funktioniert auch in SEQ EDIT und REC EDIT. Die Klaviatur löst in der Pause ausschließlich den gespeicherten Inhalt aus.
+3. Halte die Taste für die gewünschte Länge. Wechsle zwischen zwei oder mehr Fingern. Jeder Finger kann seinen eigenen Akkord halten. Gemeinsame Tonhöhen erhalten einen neuen Anschlag und enden erst mit der letzten zugehörigen Taste.
+4. Drücke PLAY für automatische Wiedergabe oder STOP zum Beenden. STOP gibt alle Töne frei und die nächste normale Wiedergabe beginnt wieder am Anfang. Shift + STOP sendet zusätzlich Panic.
+
+Die gedrückte Taste und ihre Anschlagstärke ändern die gespeicherten Tonhöhen und Velocity nicht. Die Transposition der Spur gilt weiterhin. Ein manuell gespielter Step gibt alle Stimmen und seinen CC aus. Finger ersetzen im DJ-Modus Gate, Bindung und Ratchets. Auch Steps mit reduzierter Wahrscheinlichkeit lassen sich gezielt spielen.
+
+Nur Anschläge zählen. Reine CC-Steps, Note-Offs und Pausen kosten keinen Tastendruck. Ein aktiver Loop springt am Ende zum gesetzten Anfang. Ohne Loop endet DJ nach dem letzten Loslassen. PLAY ohne zwischenzeitlichen Tastendruck setzt an der eingefrorenen Position fort. Nach manuellem Spiel läuft die Zeit vom zuletzt ausgelösten Ereignis weiter. Die nächste Note folgt im programmierten Abstand. Beim Fortsetzen werden keine MIDI-Clock-Pulse nachgeholt.
 
 ## 4 · EDIT
 

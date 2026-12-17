@@ -15,7 +15,10 @@
     }
     void help() {
         const int page=s->page,mode=s->mode;
-        if (page==Projects)
+        if (s->dj.paused)
+            guide("TIME / STEP","-","-","-","KEYS ADVANCE ONE CHORD / RELEASE TO END",
+                  "EMPTY STEPS AND RESTS ARE SKIPPED","PLAY RESUMES   STOP LEAVES DJ");
+        else if (page==Projects)
             guide("FILE","ACTION","POSITION","CHARACTER / RUN","RED CLICK TO CONFIRM",
                   "TURN TO CANCEL A PROMPT OR PRESS STOP","8 PROJECT   SHIFT + 8 FILES");
         else if (page==Routing && s->router.tab==s->midiSetup()) {
@@ -51,9 +54,9 @@
             guide("TIME / MARK","PITCH / LISTEN","LENGTH / GRID","VELOCITY / SET","SHIFT + 4 TOOLS    1 IN    2 OUT    3 LOOP","LIFT CUT    SHIFT + LIFT COPY    DROP PASTE    SCISSORS SPLIT","ARROWS MOVE   SHIFT + ARROWS EVENT   4 RETURN");
         else if (page==Sequencer)
             guide("STEP / INPUT","VELOCITY / VOICE","GATE / DEFAULT","PATTERN","KEYS ADD OR REMOVE NOTES   REC STEP ENTRY",
-                  "LIFT CUT   SHIFT + LIFT COPY   DROP PASTE","SHIFT + 4 TIMING AND CC");
+                  "LIFT CUT   SHIFT + LIFT COPY   DROP PASTE","PLAY AGAIN DJ    SHIFT + 4 TIMING AND CC");
         else if (page==Recorder)
-            guide("TIME","MODE","QUANTIZE","ZOOM","REC THEN PLAY THE KEYS","STOP THEN PLAY","4 EDIT   SHIFT + 4 SETUP");
+            guide("TIME","MODE","QUANTIZE","ZOOM","REC THEN PLAY THE KEYS","STOP THEN PLAY   PLAY AGAIN DJ","4 EDIT   SHIFT + 4 SETUP");
         else if (page==Arp)
             guide("ORDER","RATE","OCTAVES","GATE / HOLD","PLAY THE KEYS DIRECTLY","RED CLICK HOLD","4 EDIT");
         else if (page==Chord)

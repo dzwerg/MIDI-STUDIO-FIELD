@@ -255,3 +255,7 @@ tests/named.inc prüft 163 passende MIDI-Dateien, Pfadgrenzen, Doppelnamen, Fehl
 ## 1.0.0-a8 · Gemeinsamer Dateibrowser
 
 tests/browser.inc prüft die acht Endungen über simulierte Tasten und Encoder. Hinzu kommen A/B-Rettung, Format 0 und 1, Spurisolation, direkte Wiedergabe und Bearbeitung, Projektvorgänger, Fehlerschutz und Layout. Der Blackfin-Build enthält jetzt den Browser. Kein Gerätetest. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49960026377) bestanden.
+
+## 1.0.0-a9 · DJ und Casio-Modus
+
+tests/dj.inc prüft Pausen, Ratchets, Notenüberlappungen, Velocity, 24 Tasten mit je 128 Tonhöhen, kurze Tastenfolgen, Bereichsgrenzen, Enden, USB-Stau, FC, FB, F8 und Rückkehr zu normaler Eingabe. Gemessen wurde ausschließlich im Hostmodell. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49961218218) bestanden.

@@ -256,3 +256,11 @@ tests/named.inc prüft 163 passende MIDI-Dateien, Pfadgrenzen, Doppelnamen, Fehl
 8 und Shift + 8 öffnen denselben Browser mit passenden Dateien. Namen, Einzelobjekte und Bänke, bestätigte Aktionen, Projektsicherungen, alte A/B-Lesedaten und MIDI-Import mit Verlustanzeige sind angeschlossen. REC speichert eine Aufnahme und exportiert wahlweise alle vier Spuren. Setup trennt MIDI-Dateioptionen von der musikalischen Bedienung.
 
 tests/browser.inc prüft die acht Endungen über simulierte Tasten und Encoder. Hinzu kommen A/B-Rettung, Format 0 und 1, Spurisolation, direkte Wiedergabe und Bearbeitung, Projektvorgänger, Fehlerschutz und Layout. Der Blackfin-Build enthält jetzt den Browser. Kein Gerätetest.
+
+## 1.0.0-a9 · DJ und Casio-Modus
+
+**feat: pause transport for polyphonic manual triggering and resume in time**
+
+In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
+
+tests/dj.inc prüft Pausen, Ratchets, Notenüberlappungen, Velocity, 24 Tasten mit je 128 Tonhöhen, kurze Tastenfolgen, Bereichsgrenzen, Enden, USB-Stau, FC, FB, F8 und Rückkehr zu normaler Eingabe. Gemessen wurde ausschließlich im Hostmodell.

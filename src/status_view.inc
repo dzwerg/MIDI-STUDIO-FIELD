@@ -27,7 +27,12 @@
             label(257,10,"HELP",Gold);
             right(470,12,Version,Dim,1);
         } else {
-            if (s->recording) right(468,10,"REC",Red);
+            if (s->dj.paused) {
+                box(403,6,69,23,Gold);
+                box(411,11,4,13,Bg); box(419,11,4,13,Bg);
+                label(436,10,"DJ",Bg);
+            }
+            else if (s->recording) right(468,10,"REC",Red);
             else if (s->running) right(468,10,"PLAY",Mint);
             else if (s->page==Sequencer || s->page==Recorder || (s->page==Editor && (s->mode==Sequencer || s->mode==Recorder)) || s->page==Concert)
                 right(468,10,"STOP",Dim);

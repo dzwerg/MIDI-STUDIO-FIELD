@@ -1,4 +1,5 @@
     void reseek(int i) {
+        if (dj.paused) stop();
         TakePlayer& player=players[i];
         releasePlayback(i,TakeOnly);
         out.cancel(TakeOnly,i);
@@ -114,7 +115,7 @@
         if ((key==1 && !end) || in>=limitTime || limitTime>LastTime ||
             (limitTime-in<PerTick && (key!=2 || on))) { toast("CHECK LOOP BOUNDS"); return; }
         roll.log.save(t,active,now);
-        if (running) stop();
+        if (running || dj.paused) stop();
         t.in=in; t.out=end; t.loop=on;
         if (end>t.duration) t.duration=end;
         saved.music=true;

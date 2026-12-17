@@ -19,6 +19,7 @@
     }
     void enter(int target) {
         const bool main=target<=Concert && target!=Editor;
+        if (dj.paused && !main && target!=Editor) stop();
         if (main && mode!=target) {
             stop(); centre();
             hasPosition=false;
@@ -92,6 +93,7 @@
         return false;
     }
     void eraseCurrent(bool take) {
+        if (dj.paused) stop();
         if (recording) { toast("FINISH REC FIRST"); return; }
         const u8 token=1+active*(Banks+1)+(take?int(Banks):int(track().patterns.selected));
         if (!confirmEdit(token,take?"RED AGAIN / CLEAR TAKE":"RED AGAIN / CLEAR PATTERN")) return;
@@ -123,10 +125,14 @@
         generators(position);
     }
     void start(bool resume,bool external=false) {
+        if (dj.paused && resume && dj.done) { stop(); return; }
+        const bool pausedResume=resume && dj.paused;
+        endDJ(resume);
         if (running && resume) return;
         if (recording && !resume) finishRecord();
         for (int i=0;i<Tracks;++i) {
-            lanes[i].release(out); finishPulse(i); performance[i].started=false;
+            if (!pausedResume || i!=active) lanes[i].release(out);
+            finishPulse(i); performance[i].started=false;
         }
         // A first CONTINUE still sends FB, but has no saved phase to resume.
         if (!resume || !hasPosition) {
@@ -143,6 +149,7 @@
         playTo(clock.position);
     }
     void stop(bool external=false,bool panic=false) {
+        endDJ(false);
         replaceMask=0;
         finishRecord();
         if (running && !external && song.transportOut) out.realtime(0xfc);
@@ -227,8 +234,9 @@
             applyTransport(!song.transportIn && enabled);
         } else if (song.transportAuto) followClock();
     }
-    void snapshot() { saved.music=true; edit.save(track().patterns,active); }
+    void snapshot() { if (dj.paused) stop(); saved.music=true; edit.save(track().patterns,active); }
     void restore(bool redo) {
+        if (dj.paused) stop();
         if (!edit.swap(track().patterns,active,redo)) { toast("HISTORY EMPTY"); return; }
         lanes[active].release(out);
         saved.music=true;
@@ -237,6 +245,7 @@
     void chooseBank(int id) {
         int selected=limit(id,0,Banks-1);
         if (selected==track().patterns.selected) return;
+        if (dj.paused) stop();
         track().patterns.selected=selected;
         edit.cursor=limit(edit.cursor,0,pattern().length-1);
         edit.tone=0;
