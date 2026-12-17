@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a11 · experimentell
+Aktuelle Version: 1.0.0-a12 · experimentell
 
-Aktuelle Entwicklungsphase: Feature Freeze 1.0 · Aufnahmeschutz
+Aktuelle Entwicklungsphase: Feature Freeze 1.0 · Transport und Navigation
 
-Letzter dokumentierter Commit: fix: protect armed takes and keep recorder playback on its original track (auf 66a73dd)
+Letzter dokumentierter Commit: fix: preserve note ownership on transport changes and external record start (auf 4feb09b)
 
-Letzter erfolgreicher Build: BF707 · Pack 24 · 235320 Byte · SHA-256 bea827fa124960b00c832ed5d721789e804275f4f3af494c594f907cefdffaa4
+Letzter erfolgreicher Build: BF707 · Pack 25 · 234000 Byte · SHA-256 278fc814e9196942852ce5c73c82c40c10d1b18751bf337f205beac34f31e44d
 
-Letzter automatisierter Test: ASan, UBSan und Mido bestanden. tests/record_session.inc prüft gemischte Aufnahmearten, Abbruch, Loop-Längen 1 und 2, Spurwechsel und Note-Off. Vier simultane Loops über 64 Takte, 96.000 Bedienaktionen und 48.000 Layouts geprüft.
+Letzter automatisierter Test: ASan, UBSan und Mido bestanden. tests/transitions.inc prüft 336 Navigationswege, 1344 unterdrückte Druck-Dreh-Klick-Folgen, 120 Moduswechsel, sechs Wiederholungsfälle und die Aufnahme mit FA, F8 und FC.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-PERFORMANCE prüft Aufnahmeart, Loop-Länge und Ersetzungsbestätigung für jede scharfe Spur vor der ersten Änderung. Beim Spurwechsel in REC bleiben Aufnahme und Wiedergabe an die ursprüngliche Spur gebunden. Die Step-Eingabe folgt der aktiven Spur. Behebt #5.
+Alte Note-Offs verkürzen wiederholte Töne nach einem Wiedereinstieg nicht mehr. Ein empfangenes START unmittelbar nach REC vor dem ersten externen Puls erhält die Aufnahme. T1–T4 beenden bei laufender Step-Eingabe die bisherige automatische Wiedergabe. Behebt #6.
 
 ## Fertiggestellte Funktionen
 
@@ -26,17 +26,17 @@ OS NOTES unterstützt nur Noten. Eine vollständige BLE-Route einschließlich Cl
 
 ## Softwareseitig getestete Funktionen
 
-[Prüfplan](TESTPLAN.md) und [Actions pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+[Prüfplan](TESTPLAN.md) und [Actions pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). [Aufnahmeschutz](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/50052511813) erfolgreich.
 
 ## Auf Hardware getestete Funktionen
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 1.0.0-a11 liegt keine Geräteabnahme vor.
+Für 1.0.0-a12 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **P0** Übergänge, MIDI-Freigaben, Editor- und Dateisicherheit gegen §§1–26 prüfen. Weitere Aufgaben unter [TODO.md](TODO.md).
+1. **P0** Piano Roll, MIDI-Routing und Dateisicherheit abschließen. Weitere Aufgaben unter [TODO.md](TODO.md).
 
 ## Bekannte Fehler
 
@@ -48,8 +48,8 @@ Geräteabnahme offen. USB-Rollen und Zeitverhalten, BLE-Wege, interne Stille, R�
 
 ## Relevante Architekturentscheidungen
 
-Der Recorder bindet die Eingänge beim Aufnahmestart. Erst nach gültiger Vorprüfung werden die Undo-Kopien geschrieben. Keine Formatänderung.
+Der Player ordnet nach einer Unterbrechung noch offene frühere Notenenden in FIFO-Reihenfolge zu. Gerätezeit und USB-Zeitverhalten bleiben separat zu messen.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Moduswechsel, Transport, DJ und Bedienkontexte einschließlich Editoren untereinander prüfen.
+Piano-Roll-Fokus, Mehrfachauswahl, Step-Einstellungen, Undo und Datenintegrität prüfen.

@@ -1,7 +1,7 @@
 # Aufgaben · Feature Freeze 1.0
 
-1. **P0** Übergänge, MIDI-Freigaben, Editor- und Dateisicherheit gegen §§1–26 prüfen.
-2. **P1** Anleitung und Hardwarecheckliste abschließen, Speicherbedarf prüfen und RC1 aus dem geprüften Actions-Build bereitstellen.
+1. **P0** Piano Roll, MIDI-Routing und Dateisicherheit abschließen.
+2. **P1** Anleitung, Hardwarecheckliste, Ressourcenprüfung und RC1 mit reproduzierbarem Actions-Build.
 
 ## Abnahme durch den Auftraggeber
 

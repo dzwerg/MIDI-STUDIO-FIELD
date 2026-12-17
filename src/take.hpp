@@ -114,13 +114,16 @@ struct TakePlayer {
     u16 held[128],omitted[128];
     u32 pedals,bends;
     unsigned next,base;
-    void rewind(const Take& t) { base=0; next=t.at(t.first()); clear(omitted); }
+    bool resync;
+    void rewind(const Take& t) { base=0; next=t.at(t.first()); clear(omitted); resync=true; }
     // Ignore future ends belonging to previously released attacks. An old
     // off must not shorten a new same-pitch note after a manual passage.
     void skipPast(const Take& t) {
+        resync=false;
         clear(omitted);
         for (unsigned j=0;j<next && j<t.count;++j) {
             const Point& e=t.points[j];
+            if (e.fresh) continue;
             if (e.attack()) ++omitted[e.a];
             if (e.release() && omitted[e.a]) --omitted[e.a];
         }
@@ -134,12 +137,15 @@ struct TakePlayer {
         for (int c=0;bends && c<Addresses;++c) {
             if (bends & (1u<<c)) out.message(0xe0,c,0,64);
         }
-        pedals=bends=0; clear(omitted);
+        pedals=bends=0; clear(omitted); resync=true;
     }
     void emit(Output& out,Point e,int channel,int transpose,bool mono=false) {
         if (e.attack()) {
             if (mono) {
-                for (int n=0;n<128;++n) if (held[n]) { held[n]=0; out.off(voices[n]); }
+                for (int n=0;n<128;++n) if (held[n]) {
+                    omitted[n]+=held[n];
+                    held[n]=0; out.off(voices[n]);
+                }
             }
             if (!held[e.a]) out.on(voices[e.a],channel,int(e.a)+transpose,e.b);
             if (held[e.a]<65535) ++held[e.a];
@@ -163,6 +169,10 @@ struct TakePlayer {
         for(int wraps=0;wraps<48;++wraps) {
             if (base>position) { rewind(take); end(out); }
             const u32 elapsed=time(take,position);
+            // After a mute, seek, STOP or a non-zero loop entry, pair old
+            // releases before accepting another attack of the same pitch.
+            if (audible && resync) skipPast(take);
+            if (!audible) resync=true;
             while (next<take.count && take.points[next].time<=elapsed &&
                    (!take.loop || take.points[next].time<take.last() ||
                     (take.points[next].time==take.last() && take.points[next].release()))) {

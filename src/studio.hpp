@@ -141,7 +141,11 @@ struct Studio {
         chords.learning=false; chords.index=0;
         replaceMask=confirmClear=0;
         files.confirm=false;
-        if (dj.paused || ((mode==Sequencer || mode==Recorder) && running && !recording)) stop();
+        if (running && recording && stepRecording) {
+            // Moving step entry to another track cannot start that pattern.
+            stop();
+            recording=stepRecording=true;
+        } else if (dj.paused || (musicalRoll() && running && !recording)) stop();
         if (mode==Arp || mode==Chord) {
             // Held generators belong to the previous focus, including HOLD.
             silence(false);

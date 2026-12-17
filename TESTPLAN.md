@@ -271,3 +271,7 @@ tests/browser.inc und tools/interop.py prüfen den untransponierten Take, den Ei
 ## 1.0.0-a11 · Aufnahmeschutz
 
 ASan, UBSan und Mido bestanden. tests/record_session.inc prüft gemischte Aufnahmearten, Abbruch, Loop-Längen 1 und 2, Spurwechsel und Note-Off. Vier simultane Loops über 64 Takte, 96.000 Bedienaktionen und 48.000 Layouts geprüft. Geprüft im Hostmodell.
+
+## 1.0.0-a12 · Transport und Navigation
+
+ASan, UBSan und Mido bestanden. tests/transitions.inc prüft 336 Navigationswege, 1344 unterdrückte Druck-Dreh-Klick-Folgen, 120 Moduswechsel, sechs Wiederholungsfälle und die Aufnahme mit FA, F8 und FC. Die Wechselmatrix deckt jede Richtung zwischen den sechs musikalischen Modi auf allen vier Spuren ab. Für Note-Off prüft sie CONTINUE, Quellenwechsel, LOOP IN, Mute, DJ und Mono.

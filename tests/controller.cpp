@@ -203,12 +203,13 @@ static void openRouting() { shifted(16); }
 #include "browser.inc"
 #include "dj.inc"
 #include "record_session.inc"
+#include "transitions.inc"
 int main() {
     lifecycle(); audio(); keyboard(); routing(); failures(); sequenceTests(); recorderTests(); routingTests();
     sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests(); smfTests();
     trackIsolation(); fourTrackLoad(); engineTests(); navigationTests(); setupTests(); toolTests(); protectionTests();
     interfaceTests(); sessionTests(); rangeTests(); objectTests(); namedTests(); browserTests(); djTests();
-    mixedArmSession(); recordFocus();
+    mixedArmSession(); recordFocus(); gestureMatrix(); modeMatrix(); repeatedRelease(); syncRecording();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
     return 0;
 }

@@ -126,6 +126,13 @@
         generators(position);
     }
     void start(bool resume,bool external=false) {
+        // REC can precede the master's START. At phase zero keep the armed
+        // take and the first onset instead of closing and retriggering them.
+        if (external && !resume && song.slave && recording && running &&
+            !clock.position && !clock.remainder) {
+            clock.lastPulse=clock.stamp=now;
+            return;
+        }
         if (dj.paused && resume && dj.done) { stop(); return; }
         const bool pausedResume=resume && dj.paused;
         endDJ(resume);

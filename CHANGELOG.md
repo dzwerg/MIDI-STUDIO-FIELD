@@ -286,3 +286,9 @@ tests/browser.inc und tools/interop.py prüfen den untransponierten Take, den Ei
 **fix: protect armed takes and keep recorder playback on its original track**
 
 PERFORMANCE prüft Aufnahmeart, Loop-Länge und Ersetzungsbestätigung für jede scharfe Spur vor der ersten Änderung. Beim Spurwechsel in REC bleiben Aufnahme und Wiedergabe an die ursprüngliche Spur gebunden. Die Step-Eingabe folgt der aktiven Spur. Behebt #5.
+
+## 1.0.0-a12 · Transport und Navigation
+
+**fix: preserve note ownership on transport changes and external record start**
+
+Alte Note-Offs verkürzen wiederholte Töne nach einem Wiedereinstieg nicht mehr. Ein empfangenes START unmittelbar nach REC vor dem ersten externen Puls erhält die Aufnahme. T1–T4 beenden bei laufender Step-Eingabe die bisherige automatische Wiedergabe. Behebt #6.

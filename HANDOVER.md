@@ -4,17 +4,17 @@
 
 ## Stand
 
-1.0.0-a11 · fix: protect armed takes and keep recorder playback on its original track (auf 66a73dd)
+1.0.0-a12 · fix: preserve note ownership on transport changes and external record start (auf 4feb09b)
 
-BF707 · Pack 24 · 235320 Byte · SHA-256 bea827fa124960b00c832ed5d721789e804275f4f3af494c594f907cefdffaa4
+BF707 · Pack 25 · 234000 Byte · SHA-256 278fc814e9196942852ce5c73c82c40c10d1b18751bf337f205beac34f31e44d
 
-PERFORMANCE prüft Aufnahmeart, Loop-Länge und Ersetzungsbestätigung für jede scharfe Spur vor der ersten Änderung. Beim Spurwechsel in REC bleiben Aufnahme und Wiedergabe an die ursprüngliche Spur gebunden. Die Step-Eingabe folgt der aktiven Spur. Behebt #5.
+Alte Note-Offs verkürzen wiederholte Töne nach einem Wiedereinstieg nicht mehr. Ein empfangenes START unmittelbar nach REC vor dem ersten externen Puls erhält die Aufnahme. T1–T4 beenden bei laufender Step-Eingabe die bisherige automatische Wiedergabe. Behebt #6.
 
-ASan, UBSan und Mido bestanden. tests/record_session.inc prüft gemischte Aufnahmearten, Abbruch, Loop-Längen 1 und 2, Spurwechsel und Note-Off. Vier simultane Loops über 64 Takte, 96.000 Bedienaktionen und 48.000 Layouts geprüft.
+ASan, UBSan und Mido bestanden. tests/transitions.inc prüft 336 Navigationswege, 1344 unterdrückte Druck-Dreh-Klick-Folgen, 120 Moduswechsel, sechs Wiederholungsfälle und die Aufnahme mit FA, F8 und FC.
 
 ## Fortsetzung
 
-Moduswechsel, Transport, DJ und Bedienkontexte einschließlich Editoren untereinander prüfen.
+Piano-Roll-Fokus, Mehrfachauswahl, Step-Einstellungen, Undo und Datenintegrität prüfen.
 
 Vor Änderungen main abgleichen, [Arbeitsregeln](AGENTS.md), [Lastenheft](LASTENHEFT.md), [Status](STATUS.md), [Aufgaben](TODO.md), [Prüfplan](TESTPLAN.md), Änderungen und Einschränkungen lesen. Der UI-Auftrag einschließlich §26 hat Vorrang. Tastenmatrix und geteilte IN/OUT/LOOP-Aufdrucke siehe [Architektur](ARCHITECTURE.md).
 
