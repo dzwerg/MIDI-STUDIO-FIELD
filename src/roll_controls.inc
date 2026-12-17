@@ -24,6 +24,7 @@
         toast(redo?"TAKE REDO":"TAKE UNDO");
     }
     void addRoll(int pitch,int vel) {
+        if (mode==Sequencer) { insertTone(pitch,vel); return; }
         if (!roll.insert(track().take,pitch,vel)) { toast("NO ROOM / END OF TAKE"); return; }
         commitRoll();
     }
@@ -35,6 +36,7 @@
         auditionUntil=now+180;
     }
     void moveRoll(int d) {
+        if (mode==Sequencer) { movePatternCursor(d); return; }
         roll.time=limit(int(roll.time)+d*int(roll.increment()),0,LastTime-1);
         roll.locate(track().take);
     }
@@ -46,7 +48,7 @@
             if (k==1) {
                 if (r.automation) r.cc=limit(r.cc+d,0,119);
                 else r.pitch=limit(r.pitch+d,0,127);
-                r.locate(t);
+                if (mode==Sequencer) locatePattern(); else r.locate(t);
             }
             if (k==2 && !r.automation)
                 r.length=limit(int(r.noteLength())+d*int(r.increment()),1,LastTime);
@@ -58,12 +60,17 @@
         }
         int action=k==0?MoveTime:k==1?(r.automation?ChangeLength:Transpose):k==2?ChangeLength:ChangeValue;
         if (r.automation && k==2) return;
+        if (mode==Sequencer) { patternChange(action,d); return; }
         if (!r.change(t,action,d,!r.snap)) { toast("EDIT LIMIT"); return; }
         commitRoll(action+1);
     }
     void rollAction(int k,bool shift) {
         PianoRoll& r=roll;
         Take& t=track().take;
+        if (mode==Sequencer && k!=Click+1 && k!=Click+2 && k!=Click+3) {
+            patternAction(k,shift);
+            return;
+        }
         if (k==Click) {
             if (r.focus>=t.count) { toast("NO EVENT HERE"); return; }
             r.toggle(t);
@@ -115,6 +122,7 @@
     void applyTool() {
         Take& t=track().take;
         PianoRoll& r=roll;
+        if (mode==Sequencer) { patternTool(); return; }
         switch (section) {
         case SelectChord:
             if (r.automation) { toast("CHORD / SWITCH TO NOTES"); return; }

@@ -43,9 +43,9 @@
             guide("SWING","TEMPO / RESTART","TRANSPOSE","VELOCITY","TURN TO EDIT","OCHRE CLICK RESTART","4 RETURN");
         else if (s->setup)
             guide("TOOL","TRANSPOSE","GRID","ZOOM / APPLY","TURN BLUE TO SELECT","CLICK RED TO APPLY","SHIFT + 4 RETURN");
-        else if (page==Editor && mode==Recorder)
+        else if (page==Editor && s->musicalRoll())
             guide("TIME / MARK","PITCH / LISTEN","LENGTH / GRID","VELOCITY / SET","SHIFT + 4 TOOLS    1 IN    2 OUT    3 LOOP","LIFT CUT    SHIFT + LIFT COPY    DROP PASTE    SCISSORS SPLIT","ARROWS MOVE   SHIFT + ARROWS EVENT   4 RETURN");
-        else if (page==Sequencer || (page==Editor && mode==Sequencer))
+        else if (page==Sequencer)
             guide("STEP / INPUT","VELOCITY / VOICE","GATE / DEFAULT","PATTERN","KEYS ADD OR REMOVE NOTES   REC STEP ENTRY",
                   "LIFT CUT   SHIFT + LIFT COPY   DROP PASTE","SHIFT + 4 TIMING AND CC");
         else if (page==Recorder)

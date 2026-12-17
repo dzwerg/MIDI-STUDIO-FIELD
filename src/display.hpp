@@ -85,8 +85,7 @@ struct Display {
         else if (s->page==Routing) routing();
         else if (s->page==Editor) {
             if (s->mode==Live || s->mode==Concert) keyboardEdit();
-            if (s->mode==Recorder) pianoRoll();
-            if (s->mode==Sequencer) sequence();
+            if (s->musicalRoll()) pianoRoll();
             if (s->mode==Arp) arpEdit();
             if (s->mode==Chord) chordMode();
         }

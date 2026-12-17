@@ -4,10 +4,9 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 
 ## Software
 
-1. **P0** · SEQ EDIT an die Piano Roll anschließen, Step-Parameter über alle Aktionen bewahren.
-2. **P0** · Einheitlicher Browser und alle acht benannten Dateiformate, MIDI-Austausch.
-3. **P0** · DJ mit Gruppen, Tastenbesitz, Loop und Fortsetzung.
-4. **P1** · Finale Anleitung, Gesamtregression, CI, reproduzierbares Pack und geprüfter Download.
+1. **P0** · Einheitlicher Browser und alle acht benannten Dateiformate mit Bestätigung und MIDI-Austausch.
+2. **P0** · DJ mit Gruppen, Tastenbesitz, Loop und Fortsetzung.
+3. **P1** · Finale Anleitung, Gesamtregression, CI, reproduzierbares Pack und geprüfter Download.
 
 ## Am Gerät
 

@@ -9,7 +9,7 @@ struct Studio {
     bool dirty() const { return saved.changed(song); }
     u8 mode,returnPage,steps[Tracks],menuAction;
     u32 takeTime[Tracks];
-    u8 takeZoom[Tracks];
+    u8 takeZoom[Tracks],takeGrid[Tracks];
     bool contextFiles,returnTools;
     u8 returnSection,returnIndex;
     bool setup;
@@ -47,7 +47,7 @@ struct Studio {
     Text message;
     Track& track() { return song.tracks[active]; }
     // The loader zeros the static card once. Do not clear the undo buffers again.
-    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(song); for (u8& z:takeZoom) z=2; midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
+    void init() { song.init(); saved.remember(song); out.sync=song.sync; roll.init(); files.init(song); for (u8& z:takeZoom) z=2; for (u8& g:takeGrid) g=4; midiFiles.init(); random=0xf17e8911u; arpRandom=0x6abdd232u; }
     void toast(const char* line) { message.start(line); toastEnd = now + 1300; }
     u32 audibleMask() const {
         u32 enabled=0,solo=0;
@@ -119,6 +119,7 @@ struct Studio {
 #include "transport.inc"
 #include "record.inc"
 #include "routing.inc"
+#include "pattern_roll.inc"
 #include "roll_controls.inc"
 #include "projects.inc"
 #include "midi_files.inc"
@@ -146,10 +147,10 @@ struct Studio {
         centre();
         steps[active]=edit.cursor;
         active=i;
-        roll.time=takeTime[i]; roll.zoom=takeZoom[i];
+        roll.time=takeTime[i]; roll.zoom=takeZoom[i]; roll.grid=takeGrid[i];
         edit.cursor=limit(steps[i],0,pattern().length-1);
         edit.tone=0;
-        if ((page==Editor || returnPage==Editor) && mode==Recorder) roll.open(track().take);
+        if ((page==Editor || returnPage==Editor) && musicalRoll()) openRoll();
         clear(residue);
     }
     void note(int k, int v) {
@@ -229,7 +230,7 @@ struct Studio {
         if (help) return;
         if (index>=0) {
             if (page==Editor && mode==Chord && chords.learning) { learnTone(index); return; }
-            if (page==Editor && mode==Recorder && !setup && !keyDown[index]) {
+            if (page==Editor && musicalRoll() && !setup && !keyDown[index]) {
                 if (roll.automation) { toast("CLICK RED TO INSERT CC"); return; }
                 addRoll((t.mode==Drums?36:53)+index+t.octave*12,t.velocity?t.velocity:e.value);
             }

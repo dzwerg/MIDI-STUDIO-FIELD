@@ -29,13 +29,10 @@
         }
         if (target==Projects) { files.open(song); midiFiles.visible=false; }
         if (target==Routing) router.tab=(mode==Sequencer || mode==Recorder)?4:int(Channels);
-        if (target==Editor && mode==Recorder && page!=Editor) {
-            roll.time=takeTime[active]; roll.zoom=takeZoom[active];
-            roll.automation=false; roll.open(track().take);
-        }
+        if (target==Editor && musicalRoll() && page!=Editor) openRoll();
         if (main) {
             returnPage=mode;
-            roll.time=takeTime[active]; roll.zoom=takeZoom[active];
+            roll.time=takeTime[active]; roll.zoom=takeZoom[active]; roll.grid=takeGrid[active];
         }
         cancelConfirm();
         out.off(auditionVoice);
@@ -310,8 +307,8 @@
             if (target>=Banks) { toast("LAST PATTERN"); return; }
             if (populated(track().patterns.banks[target]) &&
                 !confirmEdit(DuplicatePattern,"RED AGAIN / REPLACE NEXT PATTERN")) return;
-            edit.clip=pattern(); chooseBank(target); snapshot();
-            pattern()=edit.clip; edit.cursor=edit.tone=0;
+            const Pattern& source=pattern(); chooseBank(target); snapshot();
+            pattern()=source; edit.cursor=edit.tone=0;
             toast("COPIED TO NEXT PATTERN");
         }
         if (router.tab==5 && k==Click+3) { snapshot(); step().tie^=1; }

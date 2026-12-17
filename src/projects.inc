@@ -22,7 +22,7 @@
         hasPosition=false; clock.rewind(now); clear(lanes); clear(players); clear(edit);
         clear(capture); clear(router.thru); clear(out.echo);
         router.learn=router.map=0; recordMask=0; confirmClear=0;
-        roll.init(); clear(steps); clear(takeTime); for (u8& z:takeZoom) z=2; clear(chords); preview.rewind(now); active=0;
+        roll.init(); clear(steps); clear(takeTime); for (u8& z:takeZoom) z=2; for (u8& g:takeGrid) g=4; clear(chords); preview.rewind(now); active=0;
         updateProtection();
         copyName(files.draft,song.name);
         return true;

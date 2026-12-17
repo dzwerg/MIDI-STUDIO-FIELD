@@ -1,6 +1,6 @@
 # MIDI STUDIO FIELD · Bedienung des UI-Reworks
 
-**Experimenteller Zwischenstand** · Die neue gemeinsame Bearbeitung und die Dateiverwaltung sind noch in Arbeit. Die [Anleitung zu 0.10.0](https://github.com/dzwerg/MIDI-STUDIO-FIELD/blob/cf244e92eaf2f042bbf4de52ac3521632ca5901d/CONTROLS.md) bleibt für das frühere Pack verfügbar.
+**Experimenteller Zwischenstand** · Die neue Dateiverwaltung und die manuelle Wiedergabe sind noch in Arbeit. Die [Anleitung zu 0.10.0](https://github.com/dzwerg/MIDI-STUDIO-FIELD/blob/cf244e92eaf2f042bbf4de52ac3521632ca5901d/CONTROLS.md) bleibt für das frühere Pack verfügbar.
 
 ## Öffnen und zurückkehren
 
@@ -45,7 +45,7 @@ OVERDUB ergänzt vorhandene Noten. REPLACE fragt bei einer belegten Aufnahme nac
 
 ## 4 · EDIT
 
-EDIT gehört zum aktuellen Modus. Erneutes Drücken von 4 schließt den Editor. In REC EDIT gilt die folgende Bedienung.
+EDIT gehört zum aktuellen Modus. Erneutes Drücken von 4 schließt den Editor. SEQ EDIT arbeitet direkt im aktuellen Pattern. REC EDIT verändert die Aufnahme. Für beide gilt dieselbe Belegung.
 
 | Regler | Drehen | Klicken |
 |---|---|---|
@@ -56,7 +56,9 @@ EDIT gehört zum aktuellen Modus. Erneutes Drücken von 4 schließt den Editor. 
 
 Ohne Markierung verändern die Regler den Cursor und die Vorgaben für eine neue Note. Spiele eine oder mehrere Klaviertasten zum Einfügen. Mit Markierung wirken die Regler auf die ausgewählten Noten. Halte Shift beim Bewegen des Cursors, um weitere Noten zu markieren. Die Pfeile verschieben die Zeitposition. Shift + Pfeile springen zum nächsten oder vorherigen Ereignis.
 
-**Schere** teilt Noten am Cursor. **LIFT** schneidet aus, **Shift + LIFT** kopiert, **DROP** fügt am Cursor ein. Alle drei Operationen berücksichtigen die Auswahl. Die aufgedruckten Tasten **1 IN**, **2 OUT** und **3 LOOP** setzen den Anfang, die erste Position nach dem Bereich und den Loop-Schalter. Schließe EDIT mit 4, um mit 1, 2 oder 3 wieder den Modus zu wechseln.
+**Schere** teilt Noten, die über den Cursor hinausreichen. Im Pattern erfolgt der Schnitt an einer Step-Grenze. Eine einzelne Step-Stimme kann nur einmal pro Tonhöhe beginnen. Bei einer Kollision bleibt die gesamte Gruppe unverändert. Die Zeitposition im Pattern folgt dem Step-Raster. Mit ausgeschaltetem Raster ändert Blau bei einer Auswahl das Microtiming des zugehörigen Steps.
+
+**LIFT** schneidet aus, **Shift + LIFT** kopiert, **DROP** fügt am Cursor ein. Alle drei Operationen berücksichtigen die Auswahl. Die aufgedruckten Tasten **1 IN**, **2 OUT** und **3 LOOP** setzen den Anfang, die erste Position nach dem Bereich und den Loop-Schalter. Schließe EDIT mit 4, um mit 1, 2 oder 3 wieder den Modus zu wechseln.
 
 Mit **Shift + 4** öffnest du die Werkzeuge. Blau wählt Akkord, Bereich, alle Ereignisse, Auswahl aufheben, Quantisierung, CC-Ansicht, Undo oder Redo. Rot klicken führt aus. Für einen Bereich setzt du erst den Anfang, bewegst den Cursor und wählst das Bereichsende. Ocker transponiert die markierte Gruppe, Grau bestimmt die Rasterteilung und Rot den Zoom. Shift + 4 schließt das Menü. In der CC-Ansicht wählt Ocker den Controller und Rot seinen Wert. Rückgängig und Wiederholen bleiben bei der aktuellen Quelle.
 

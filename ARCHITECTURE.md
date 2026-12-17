@@ -114,3 +114,7 @@ Die Hosttests rufen die Kartenfunktionen mit nachgebildeten Geräte-Callbacks au
 | Klick, mechanischer Druck | 54–57, 61–64 |
 
 Es gibt keine drei weiteren Loop-Tasten. Innerhalb von SEQ EDIT und REC EDIT gelten die aufgedruckten Funktionen IN, OUT und LOOP. Mit 4 zurück zur Hauptansicht, dort wählen dieselben drei Tasten LIVE, SEQ und REC. Das vermeidet einen Moduswechsel beim Setzen der Grenzen. Die bisherigen Freigaben im Datenformat begründen keine globale Bedienfunktion mehr.
+
+## UI-Rework · Gemeinsame Piano Roll
+
+Die Ansicht und die Bedienung arbeiten auf einer gemeinsamen Zeitachse. Der Recorder nutzt die sortierten Ereignisse und eine FIFO-Paarung. Der Sequencer adressiert Step und Stimme direkt im aktiven Pattern. Vor der Änderung einer Gruppe prüft pattern_roll.inc die Zielpositionen im vorhandenen Undo-Arbeitsbereich. Eine Kollision, ein voller Step oder eine unzulässige Tonhöhe verwirft den gesamten Entwurf. Die musikalische Quelle bleibt stets die Bank. Die acht Aufnahme- und zwölf Pattern-Zustände verteilen sich auf spur- und bankgebundene Undo-Verläufe. Das Umschalten einer Ansicht verändert keine Zuweisung.

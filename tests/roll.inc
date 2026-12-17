@@ -15,7 +15,64 @@ static void tool(int which) {
     if (studio.section!=which) turn(0,which-studio.section);
     tap(Click+3); step(0);
 }
+static void patternRollTests() {
+    start();
+    tap(46); turn(0,2); tap(39); tap(41); step(0);
+    Pattern& p=studio.pattern();
+    Step& s=p.steps[2];
+    s.micro=-4; s.chance=69; s.repeat=3; s.tie=1; s.gate=84;
+    s.ccOn=1; s.cc=1; s.value=72; p.swing=34;
+    s.tones[0].length=s.tones[1].length=720;
+    tap(16); step(0);
+    assert(studio.page==Editor && studio.mode==Sequencer && test::textIs("SEQ EDIT"));
+    assert(studio.roll.time==60000 && studio.roll.pitch==57 && !studio.track().take.count);
+    tap(Click); turn(1,-4); step(0); // target voice already exists
+    assert(s.tones[0].pitch==53 && s.tones[1].pitch==57 && studio.roll.selected==1);
+    tool(SelectChord); turn(1,2); turn(3,-9); turn(2,1); step(0);
+    for (int i=0;i<2;++i) {
+        assert(s.tones[i].pitch==55+i*4 && s.tones[i].velocity==91 && s.tones[i].length==960);
+    }
+    assert(s.gate==84 && s.chance==69 && s.micro==-4 && s.repeat==3 && s.tie &&
+           s.ccOn && s.cc==1 && s.value==72 && p.swing==34);
+    tap(Right); tap(Cut); step(0);
+    assert(s.count==2 && s.tones[1].length==240 && p.steps[3].count==2 && p.steps[3].tones[1].length==720);
+    tool(Undo); assert(s.tones[1].length==960 && !p.steps[3].count);
+    tool(Redo); assert(s.tones[1].length==240 && p.steps[3].count==2);
+    tap(Left); tool(SelectChord); shifted(Lift); turn(0,6,true); tap(Drop); step(0);
+    Step& b=p.steps[8];
+    assert(b.count==2 && b.tones[0].pitch==55 && b.tones[1].pitch==59 && b.chance==69 && b.repeat==3);
+    turn(0,1); step(0);
+    assert(!b.count && p.steps[9].count==2 && s.ccOn);
+    tap(Lift); step(0); assert(!p.steps[9].count && s.count==2);
+    tap(T2); tap(Drop); step(0);
+    assert(studio.pattern().steps[0].count==2 && !studio.track().take.count);
+    tap(T1); tool(Undo);
+    assert(studio.pattern().steps[9].count==2 && studio.song.tracks[1].patterns.current().steps[0].count==2);
+    tool(SwitchCC); assert(studio.roll.automation && studio.roll.cc==1);
+    tap(Click); turn(1,73); turn(3,12); step(0);
+    assert(s.cc==74 && s.value==84 && s.tones[0].velocity==91);
+    tool(SwitchCC); tool(SelectRange); tap(Right); tool(SelectRange);
+    assert(studio.roll.selected==4);
+    tool(SnapNotes); assert(!s.micro && s.repeat==3 && s.tie && s.ccOn);
+    tool(Deselect); tap(45); turn(0,3); tap(46); tap(47); step(0);
+    assert(p.in==2 && p.out==5 && !p.loop && studio.page==Editor);
+    tap(47); tap(Click+3); step(0);
+    assert(p.loop && p.steps[5].count==1 && !studio.track().take.count);
+    tap(16); step(0); assert(studio.page==Sequencer && studio.edit.cursor==2);
+    turn(3,1); tap(16); tool(Undo);
+    assert(studio.track().patterns.selected==1 && !studio.pattern().steps[2].count && s.count==2);
+    // A real preview on the same pattern, including audition and grid-off.
+    tap(16); turn(3,-1); tap(16); step(0); test::sent.clear();
+    tap(Click+1); step(0); assert(test::sent.size()==1 && (u8(test::sent[0]>>8)&0xf0)==0x90);
+    step(190); tap(Click+2); step(0); assert(!studio.roll.snap);
+    s.chance=100; test::sent.clear(); tap(Play); step(0);
+    assert(sent(packet(0x90,55,91)) && sent(packet(0x90,59,91)) && sent(packet(0xb0,74,84)));
+    tap(Stop); step(0);
+    for (u16 refs:studio.out.refs[0]) assert(!refs);
+    std::puts("PASS pattern roll: original bank, timing and CC, marked edits, split, loops and source history");
+}
 static void rollTests() {
+    patternRollTests();
     start();
     Take& t=studio.track().take;
     PianoRoll& r=studio.roll;

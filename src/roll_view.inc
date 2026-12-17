@@ -7,8 +7,15 @@
         PianoRoll& r=s->roll;
         Take& t=s->track().take;
         bool main=s->page==Recorder;
+        const bool seq=s->mode==Sequencer;
+        Pattern& p=s->pattern();
         const bool cc=!main && r.automation;
         u32 pos=s->players[s->active].time(t,positionOf(s->clock));
+        if (seq) {
+            Lane& lane=s->lanes[s->active];
+            unsigned at=lane.head<p.length?lane.head:p.first();
+            pos=at*s->cell();
+        }
         const u32 here=main?(s->running?minU(pos,LastTime):s->takeTime[s->active]):r.time;
         const u32 span=r.span();
         const u32 first=here<span/2?0:(here-span/2)-modulo(here-span/2,r.width()),last=first+span;
@@ -20,12 +27,15 @@
             }
         }
         const int low=limit(pitch-9,0,110);
-        const Point* e=!main && r.focus<t.count?&t.points[r.focus]:0;
+        const Point* e=!seq && !main && r.focus<t.count?&t.points[r.focus]:0;
         label(9,40,cc?"CC EDIT":"PIANO ROLL",Dim,1);
-        if (t.loop || t.in || t.out) {
-            b.start(t.loop?"LOOP ":"OFF ").num(quotient(t.in,PerTick)).add(" - ")
-                .num(quotient(t.out?t.out:t.duration,PerTick));
-            label(123,40,b.data,t.loop?Mint:Dim,1);
+        u32 loopIn=seq?p.in*s->cell():t.in;
+        u32 loopOut=seq?(p.out?p.out:p.length)*s->cell():(t.out?t.out:t.duration);
+        bool enabled=seq?bool(p.loop):bool(t.loop);
+        if (!main || enabled) {
+            b.start(enabled?"LOOP ":"OFF ").num(quotient(loopIn,PerTick)).add(" - ")
+                .num(quotient(loopOut,PerTick));
+            label(123,40,b.data,enabled?Mint:Dim,1);
         }
         if (!main) right(468,40,r.ranging?"RANGE":b.start("SELECTED ").num(r.selected).data,Mint,1);
         box(8,53,464,110,Panel);
@@ -44,7 +54,30 @@
         }
         for (u32 at=first;at<last;at+=r.width())
             box(rollX(at,first,span),53,1,110,modulo(at,Beat)?Raised:Line);
-        for (int i=0;i<t.count;++i) {
+        if (seq) {
+            for (int i=0;i<p.length;++i) {
+                const Step& st=p.steps[i];
+                u32 time=i*s->cell();
+                if (time>=last) break;
+                int x=rollX(time,first,span);
+                if (cc && st.ccOn && time>=first) {
+                    int h=1+st.value*108/127;
+                    int id=i*Studio::Stride+Voices;
+                    box(x,164-h,3,h,r.focus==id?White:r.marked[id]?Mint:Red);
+                }
+                if (!cc) for (int j=0;j<st.count;++j) {
+                    const Tone& n=st.tones[j];
+                    if (n.pitch<low || n.pitch>=low+18) continue;
+                    u32 end=time+p.ticks(i,j,s->track().gate)*PerTick;
+                    if (end<=first) continue;
+                    int edge=rollX(end,first,span),y=156-(n.pitch-low)*6;
+                    int id=i*Studio::Stride+j;
+                    box(x,y,edge>x+1?edge-x-1:1,5,r.focus==id?White:r.marked[id]?Mint:color(s->active));
+                    if (r.marked[id]) box(x,y,1,5,Red);
+                    if (edge>x+4) box(x+1,y+3,((edge-x-3)*n.velocity)/127,1,Bg);
+                }
+            }
+        } else for (int i=0;i<t.count;++i) {
             const Point& pt=t.points[i];
             if (pt.time>=last) break;
             if (main?!pt.attack():!r.shown(pt)) continue;
@@ -66,10 +99,11 @@
             if (!main && r.marked[i]) box(x,y,1,6,Red);
             if (edge>x+4) box(x+1,y+4,((edge-x-3)*pt.b)/127,1,Bg);
         }
-        if (t.loop || t.in || t.out) {
-            int left=rollX(t.in,first,span),rightX=rollX(t.out?t.out:t.duration,first,span);
-            box(left,50,rightX-left,2,t.loop?Mint:Dim);
+        if (!main || enabled) {
+            int left=rollX(loopIn,first,span),rightX=rollX(loopOut,first,span);
+            box(left,50,rightX-left,2,enabled?Mint:Dim);
         }
+        if (!main && r.ranging) box(rollX(r.anchor,first,span),52,1,112,Blue);
         box(rollX(here,first,span),51,1,115,main && s->running?Mint:Gold);
         if (main) {
             Track& lane=s->track();
@@ -94,6 +128,10 @@
         } else {
             knob(1,"PITCH / LISTEN",0,noteName(r.pitch));
             u32 len=e && r.selected && r.pair[r.focus]<t.count ? t.points[r.pair[r.focus]].time-e->time:r.noteLength();
+            if (seq && r.selected && r.focus<Steps*Studio::Stride) {
+                int i=r.focus/Studio::Stride,j=r.focus%Studio::Stride;
+                if (j<p.steps[i].count) len=p.ticks(i,j,s->track().gate)*PerTick;
+            }
             knob(2,r.snap?"LENGTH / GRID":"LENGTH / FREE",quotient(len,PerTick),len<PerTick?"<1":0);
             knob(3,"VELOCITY / SET",r.velocity);
         }

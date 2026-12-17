@@ -224,3 +224,11 @@ Hostprüfung mit 3.003 Anschlägen in 96.000 Bedienaktionen. tests/interface.inc
 REC EDIT verwendet die Belegung aus §26.4 einschließlich Vorhören, Markierungen, Bereichen, Schere, LIFT, DROP, IN, OUT und LOOP. Die begrenzten Undo-Speicher trennen Spur und Pattern. Die SHIFT-Werkzeuge ändern Raster, Zoom, Transposition und CC.
 
 tests/roll.inc und tests/ranges.inc prüfen unter anderem Split in Note-Off und neuen Anschlag am selben Zeitpunkt, Gruppentransposition, 4.096 Events, Stimmenende nach 180 ms, Spurwechsel, Loop und unveränderte Daten bei unmarkierter Cursorfahrt. 3.016 Anschläge und 320 STOP-Kontrollen im gemischten Bedienversuch.
+
+## 1.0.0-a5 · Piano Roll für Sequencer-Patterns
+
+**feat: edit sequencer voices directly in the shared piano roll**
+
+SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
+
+tests/roll.inc prüft direkte Wiedergabe, atomare Zurückweisung einer Kollision, Akkord und Bereich, Teilen, CC, Loop, Undo je Bank und unveränderte Aufnahme. 3.033 Anschläge im gemischten Bedienversuch. Die Abnahme am Gerät bleibt offen.

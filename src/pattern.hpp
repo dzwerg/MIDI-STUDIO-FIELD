@@ -53,6 +53,12 @@ struct Pattern {
         length=16; rate=4; swing=in=out=0; loop=1;
         for(int i=0;i<Steps;++i) steps[i].init();
     }
+    unsigned ticks(int index,int tone,int gate) const {
+        const Step& s=steps[index];
+        unsigned value=s.tones[tone].length;
+        if (!value) value=unit(rate)*(s.gate?s.gate:gate)/100;
+        return value?value:1;
+    }
     int offset(int index) const {
         const int percent=(index&1 ? swing : 0) + steps[index].micro;
         return (int(unit(rate))*limit(percent,-24,74))/100;
@@ -98,7 +104,7 @@ struct PatternEdit {
     Pattern log[History],scratch,clip;
     Step stepClip;
     u8 cursor,tone;
-    bool stepValid,through;
+    bool stepValid,through,clipValid,clipCC;
     void save(TrackPatterns& p,int t) {
         log[history.push(t*Banks+p.selected)]=p.current();
     }

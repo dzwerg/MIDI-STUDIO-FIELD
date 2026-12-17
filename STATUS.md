@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a4 · experimentell
+Aktuelle Version: 1.0.0-a5 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Piano Roll für Aufnahmen
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Piano Roll für Sequencer-Patterns
 
-Letzter dokumentierter Commit: feat: edit recorder notes with marked groups, split and original loop keys (auf 23bed76)
+Letzter dokumentierter Commit: feat: edit sequencer voices directly in the shared piano roll (auf 23bf985)
 
-Letzter erfolgreicher Build: 1.0.0-a4 · BF707 Pack 17 zweimal bytegleich · 185388 Byte · SHA-256 e2c9c99066069ac8619a5a4e03429df6859331f90cf226f5f880484003538749
+Letzter erfolgreicher Build: 1.0.0-a5 · BF707 Pack 18 zweimal bytegleich · 202516 Byte · SHA-256 6d217216cf18d601d7b8b9c7656113e69e1a458b427e0e0058ed2be93ca93faf
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49936442396) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937102953) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-REC EDIT verwendet die Belegung aus §26.4 einschließlich Vorhören, Markierungen, Bereichen, Schere, LIFT, DROP, IN, OUT und LOOP. Die begrenzten Undo-Speicher trennen Spur und Pattern. Die SHIFT-Werkzeuge ändern Raster, Zoom, Transposition und CC.
+SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
 
 ## Fertiggestellte Funktionen
 
@@ -27,6 +27,8 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 - Hauptansichten und Navigation · LIVE, SEQ, REC, ARP, CHORD und PERFORMANCE haben Einzelansichten. REC zeigt offene und abgeschlossene Noten in der Piano Roll. 4, Shift + 4 und Shift + 8 steuern den Kontext. Nur der Mixer zeigt vier Spuren. Gedrücktes Drehen, Synth und Drum als Menütasten sowie Zeitlimits für Bestätigungen entfallen.
 
 - Piano Roll für Aufnahmen · REC EDIT verwendet die Belegung aus §26.4 einschließlich Vorhören, Markierungen, Bereichen, Schere, LIFT, DROP, IN, OUT und LOOP. Die begrenzten Undo-Speicher trennen Spur und Pattern. Die SHIFT-Werkzeuge ändern Raster, Zoom, Transposition und CC.
+
+- Piano Roll für Sequencer-Patterns · SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
 
 ## Teilweise implementierte Funktionen
 
@@ -60,4 +62,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-SEQ EDIT direkt an Pattern.steps anschließen und dieselbe Zeichnung, Werkzeugauswahl und Tastenbelegung wie für REC EDIT verwenden. Keine getrennte manuell abzugleichende Kopie anlegen. Danach gemeinsame Dateien und DJ.
+Die Dateien über Shift + 8 beziehungsweise 8 vereinheitlichen. In src/files.hpp und storage.hpp MSFP und A/B-Rettung erhalten. Base 79 listet Namen bis 39 Zeichen mit op1f_list, maximal 1 MiB pro Schreibvorgang. Datenzugriffe im Frame außerhalb der Wiedergabe. Danach DJ.
