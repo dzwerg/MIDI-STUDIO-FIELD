@@ -118,3 +118,9 @@ Es gibt keine drei weiteren Loop-Tasten. Innerhalb von SEQ EDIT und REC EDIT gel
 ## UI-Rework · Gemeinsame Piano Roll
 
 Die Ansicht und die Bedienung arbeiten auf einer gemeinsamen Zeitachse. Der Recorder nutzt die sortierten Ereignisse und eine FIFO-Paarung. Der Sequencer adressiert Step und Stimme direkt im aktiven Pattern. Vor der Änderung einer Gruppe prüft pattern_roll.inc die Zielpositionen im vorhandenen Undo-Arbeitsbereich. Eine Kollision, ein voller Step oder eine unzulässige Tonhöhe verwirft den gesamten Entwurf. Die musikalische Quelle bleibt stets die Bank. Die acht Aufnahme- und zwölf Pattern-Zustände verteilen sich auf spur- und bankgebundene Undo-Verläufe. Das Umschalten einer Ansicht verändert keine Zuweisung.
+
+## Benannte Dateien ab UI 1.0
+
+Die Dateischicht in src/named.hpp arbeitet bei geöffnetem Pack in einem einzigen Ordner. Der [Vertrag von Open Field Base 79](https://github.com/LaP0573/open-field/blob/0b68742684577bb3079f52a936a1e540cb945b2f/docs/base.md#files) erlaubt 39 ASCII-Zeichen je Name und 1 MiB je Schreibvorgang. Die USB-Ansicht im Disk-Modus zeigt maximal 64 Dateien je Ordner. Für die eigene Liste erhält op1f_list den 1-MiB-Puffer. Nur die drei sichtbaren Namen verbleiben außerhalb dieses Puffers. Die Liste darf verworfen werden, bevor der Decoder dieselben Bytes verwendet.
+
+Vor Änderungen erneut auflisten und Namen ohne Beachtung der Großschreibung auflösen. Bei Mehrdeutigkeit oder Lesefehlern abbrechen. Die Bestätigung bindet Länge und CRC-32 über alle Bytes einschließlich einer Prüfsumme im Dateikopf. Die Base schreibt atomar. Beim Ersetzen zuerst eine freie Sicherung mit gleichem Dateityp und ~NNN im Namen anlegen und zurücklesen. Das Original beim Umbenennen erst nach überprüfter Kopie und erneuter Prüfung löschen. Projektvorgänger bleiben als eigenständig ladbare Datei erhalten.

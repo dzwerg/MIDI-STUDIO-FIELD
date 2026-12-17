@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "storage.hpp"
+#include "named.hpp"
 namespace msf {
-inline char lower(char c) { return c>='A' && c<='Z'?c+32:c; }
-inline bool sameName(const char* a,const char* b) {
-    while (*a && lower(*a)==lower(*b)) { ++a; ++b; }
-    return !*a && !*b;
-}
-inline bool midiName(const char* name,int n) {
-    for (int j=0;j<n;++j) if (name[j]=='/' || name[j]=='\\') return false;
-    return (n>4 && sameName(name+n-4,".mid")) || (n>5 && sameName(name+n-5,".midi"));
-}
 struct MidiDesk {
     enum { MaxNames=128, ListRoom=10240 };
     char names[MaxNames][40];

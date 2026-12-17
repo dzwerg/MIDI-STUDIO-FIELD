@@ -247,3 +247,7 @@ tests/roll.inc prüft direkte Wiedergabe, atomare Zurückweisung einer Kollision
 ## 1.0.0-a6 · Einzeldateien und MIDI-Konvertierung
 
 tests/objects.inc prüft sechs Dateitypen, falsche Typen, Prüfsummen, Wertebereiche, Spur- und Bankgrenzen sowie SMF mit Akkord und CC in beiden Richtungen. Der Fehlertest deckt auch zu lange und ungenau darstellbare Inhalte ab. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937882755) bestanden.
+
+## 1.0.0-a7 · Sichere Dateioperationen
+
+tests/named.inc prüft 163 passende MIDI-Dateien, Pfadgrenzen, Doppelnamen, Fehler beim Lesen, Schreiben, Rücklesen und Löschen sowie Zugriff auf eine intakte Sicherung. Geprüft wurde die simulierte Schnittstelle. Das Dateisystem am Gerät ist offen. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49938969083) bestanden.

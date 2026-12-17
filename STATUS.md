@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a6 · experimentell
+Aktuelle Version: 1.0.0-a7 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Einzeldateien und MIDI-Konvertierung
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Sichere Dateioperationen
 
-Letzter dokumentierter Commit: feat: serialize native presets and banks and convert individual MIDI patterns (auf b487cc7)
+Letzter dokumentierter Commit: feat: verify named file transactions and preserve recovery copies (auf effb7a9)
 
-Letzter erfolgreicher Build: 1.0.0-a6 · BF707 Pack 19 zweimal bytegleich · 203100 Byte · SHA-256 c0bf17a872547bd5cb702a065d56e69071c70bdc01462113c580122bfd48a579
+Letzter erfolgreicher Build: 1.0.0-a7 · BF707 Pack 20 zweimal bytegleich · 203168 Byte · SHA-256 2eca764baba16864aecbc6c6c5c94d0f2806aef877104d78e0926053c1431871
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937882755) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49938969083) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
+Die Dateischicht liest den gemeinsamen Ordner nach Endungen, prüft Namenskonflikte und bindet Änderungen an den geprüften Dateiinhalt. Vor Ersetzen erzeugt sie eine geprüfte Sicherung. Umbenennen kopiert zuerst und entfernt das unveränderte Original nach dem Rücklesen. Die Anbindung an die Bedienoberfläche ist der nächste Schritt.
 
 ## Fertiggestellte Funktionen
 
@@ -31,6 +31,8 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 - Piano Roll für Sequencer-Patterns · SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
 
 - Einzeldateien und MIDI-Konvertierung · Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
+
+- Sichere Dateioperationen · Die Dateischicht liest den gemeinsamen Ordner nach Endungen, prüft Namenskonflikte und bindet Änderungen an den geprüften Dateiinhalt. Vor Ersetzen erzeugt sie eine geprüfte Sicherung. Umbenennen kopiert zuerst und entfernt das unveränderte Original nach dem Rücklesen. Die Anbindung an die Bedienoberfläche ist der nächste Schritt.
 
 ## Teilweise implementierte Funktionen
 
@@ -64,4 +66,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-In src/storage.hpp, midi_files.hpp und projects.inc Dateinamen mit Typfilter, Rückleseprüfung, Sicherung vor Ersetzen und zeitlich unbegrenzter Bestätigung einbauen. Dann die MIDI-Wege und Warntexte mit dem Browser verbinden.
+Den bisherigen FileDesk und MidiDesk durch einen gemeinsamen Browser für benannte Dateien ersetzen. Directory.select und FileTransaction aus src/named.hpp verwenden. Auflistung und Codecs teilen sich w.data, Directory.next verwendet temporär w.staged.

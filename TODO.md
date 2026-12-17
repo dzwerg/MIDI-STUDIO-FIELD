@@ -4,7 +4,7 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 
 ## Software
 
-1. **P0** · Gemeinsamer Dateibrowser nach §§17–21 und 26.1–3 mit .prj und den sechs MSFO-Typen. MIDI-Import, Warnungen und Export anschließen.
+1. **P0** · Browser mit Namenseingabe, unbefristeter Bestätigung, allen Typen, SMF, Verlusthinweisen und Lesepfad für Altprojekte.
 2. **P0** · DJ für SEQ und REC nach §§22 und 26.6.
 3. **P1** · Gesamte Bedienung, Softwareabnahme, Installationspaket und Hardwareprüfplan abschließen.
 
