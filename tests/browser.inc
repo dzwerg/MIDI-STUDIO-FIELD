@@ -5,7 +5,50 @@ static void contextAction(int op,const char* name=nullptr) {
     if (name) chooseFile(name);
     redAction();
 }
+static void browserExchange() {
+    // Mido checks the bytes actually delivered by the browser to the file API.
+    const char* dir=std::getenv("MSF_INTEROP");
+    if (!dir) return;
+    auto save=[&](const char* mock,const char* path) {
+        const auto& data=test::files.at(mock);
+        std::string target=std::string(dir)+"/"+path;
+        FILE* file=std::fopen(target.c_str(),"wb");
+        assert(file && data.size()>50 && std::fwrite(data.data(),1,data.size(),file)==data.size());
+        assert(std::fclose(file)==0);
+    };
+    start(); test::files.clear();
+    tap(47); tap(T3); step(0);
+    for (int j=0;j<Tracks;++j) {
+        Track& tr=studio.song.tracks[j];
+        tr.channel=15-j; tr.transpose=2*j; tr.source=TakeOnly;
+        Take& a=tr.take;
+        a.duration=2*Beat;
+        a.insert(Point{0,0xb0,1,u8(52+j),0});
+        a.insert(Point{u32(j*30000),0x90,u8(62+j),u8(93-j),0});
+        a.insert(Point{u32(j*30000+60000),0x80,u8(62+j),u8(64+j),0});
+    }
+    contextAction(SaveSong); save("T3-TAKE.mid","raw.mid");
+    contextAction(ExportSong); save("studio001.mid","solo.mid");
+    contextAction(ExportAll); save("studio002.mid","band.mid");
+    tap(46); step(0);
+    Pattern& p=studio.pattern();
+    p.resize(8); p.in=1; p.out=4;
+    p.steps[0].put(51,110,120); p.steps[0].put(55,97,240);
+    p.steps[2].ccOn=1; p.steps[2].cc=74; p.steps[2].value=95;
+    p.steps[6].put(64,92,120);
+    contextAction(ExportSong); save("studio003.mid","pattern.mid");
+    // Open the multitrack export on a cold project, then preserve its channels.
+    start(); fileOpRun(ImportSong,"studio002.mid");
+    assert(studio.dirty() && !studio.running);
+    for (int i=0;i<Tracks;++i) {
+        const Track& t=studio.song.tracks[i];
+        assert(t.channel==15-i && t.take.count==3 && t.take.points[1].a==62+3*i &&
+               t.take.points[1].time==u32(i*30000) && t.take.points[2].b==64+i);
+    }
+    test::files.clear();
+}
 static void browserTests() {
+    browserExchange();
     start(); test::files.clear();
     FileDesk& f=studio.files;
     Track& t=studio.track();

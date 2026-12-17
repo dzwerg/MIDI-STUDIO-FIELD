@@ -2,19 +2,19 @@
 
 Aktuelle Version: 1.0.0-a10 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Anzeigen und Bedienkontext
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · MIDI-Austausch über den Browser
 
-Letzter dokumentierter Commit: fix: follow the visible take and show pattern activity in the mixer (auf 47200dc)
+Letzter dokumentierter Commit: test: cross-read the exported browser files with Mido (auf 63177af)
 
 Letzter erfolgreicher Build: 1.0.0-a10 · BF707 Pack 23 zweimal bytegleich · 234692 Byte · SHA-256 b1b2583cc6f2cc743cd98510f6888eda821e3c8909d1ef5ed6e0d168f5fc1eaf
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49962420216) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49963511911) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
+Mido liest die über SAVE, EXPORT MID und ALL TAKES ausgegebenen Bytes unabhängig vom Studio. Die neue Prüfung ergänzt den direkten Dateiformattest. Das Pack bleibt unverändert bei Version 23.
 
 ## Fertiggestellte Funktionen
 
@@ -39,6 +39,8 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 - DJ und Casio-Modus · In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
 
 - Anzeigen und Bedienkontext · Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
+
+- MIDI-Austausch über den Browser · Mido liest die über SAVE, EXPORT MID und ALL TAKES ausgegebenen Bytes unabhängig vom Studio. Die neue Prüfung ergänzt den direkten Dateiformattest. Das Pack bleibt unverändert bei Version 23.
 
 ## Teilweise implementierte Funktionen
 
@@ -72,4 +74,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Dateisicherheit und Bedienung in Grenzfällen prüfen. Anschließend die Spezifikation und die Anleitung mit den gemessenen Ergebnissen abgleichen und den experimentellen Kandidaten erstellen.
+Die Übergabe und den Prüfplan auf das aktuelle Bedienkonzept umstellen. Den Stand als experimentellen Release-Kandidaten für die reale Geräteabnahme verpacken. Keine stabile Freigabe vor Abnahme.

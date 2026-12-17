@@ -6,11 +6,11 @@ Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.
 
 Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-**Zuletzt** · 1.0.0-a10 · fix: follow the visible take and show pattern activity in the mixer. Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
+**Zuletzt** · 1.0.0-a10 · test: cross-read the exported browser files with Mido. Mido liest die über SAVE, EXPORT MID und ALL TAKES ausgegebenen Bytes unabhängig vom Studio. Die neue Prüfung ergänzt den direkten Dateiformattest. Das Pack bleibt unverändert bei Version 23.
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49962420216) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49963511911) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
 
-**Weiter** · Dateisicherheit und Bedienung in Grenzfällen prüfen. Anschließend die Spezifikation und die Anleitung mit den gemessenen Ergebnissen abgleichen und den experimentellen Kandidaten erstellen.
+**Weiter** · Die Übergabe und den Prüfplan auf das aktuelle Bedienkonzept umstellen. Den Stand als experimentellen Release-Kandidaten für die reale Geräteabnahme verpacken. Keine stabile Freigabe vor Abnahme.
 
 ## Fehlversuche und Abhilfe
 

@@ -4,8 +4,8 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 
 ## Software
 
-1. **P0** · Letzte Integrationsprüfung. Dateiaustausch und Bedienelemente in Grenzfällen kontrollieren.
-2. **P1** · Installationshinweise und Hardwareprüfung abgleichen. Installierbares experimentelles Paket verifizieren.
+1. **P0** · Abgleich der Anleitungen mit den gemessenen Ergebnissen, Grenzfällen und dem tatsächlichen Installationsweg.
+2. **P1** · Experimentellen Kandidaten mit Prüfsumme über GitHub Actions bereitstellen und zurückprüfen.
 
 ## Am Gerät
 

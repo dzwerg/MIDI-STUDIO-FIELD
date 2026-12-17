@@ -272,3 +272,11 @@ tests/dj.inc prüft Pausen, Ratchets, Notenüberlappungen, Velocity, 24 Tasten m
 Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
 
 tests/session.inc prüft bei 96.000 Bedienaktionen auch 48.000 Layouts auf Textüberlappung. 2.996 Anschläge und 320 STOP- und Speicherkontrollen bestanden im Hostmodell. tests/interface.inc und tests/navigation.inc prüfen C2 bis C8, die Mixerbeschriftungen und den Rasterwechsel. Der DJ-Build des Vorgängers bestand beide Actions-Jobs.
+
+## 1.0.0-a10 · MIDI-Austausch über den Browser
+
+**test: cross-read the exported browser files with Mido**
+
+Mido liest die über SAVE, EXPORT MID und ALL TAKES ausgegebenen Bytes unabhängig vom Studio. Die neue Prüfung ergänzt den direkten Dateiformattest. Das Pack bleibt unverändert bei Version 23.
+
+tests/browser.inc und tools/interop.py prüfen den untransponierten Take, den Einzel-Export mit Transposition, vier Spuren mit Tempotrack und einen vollständigen Pattern-Durchlauf trotz engerer Loop-Grenzen. Noten, Note-Off-Velocity, CC, Kanäle, Zeitpunkte und Dateilänge stimmen überein. Nach Neustart liest das Studio den eigenen Mehrspurexport. Host und Mido sind lokal bestanden. Den erfolgreichen Doppelbuild von 63177af ohne Quelländerung weiterverwenden.

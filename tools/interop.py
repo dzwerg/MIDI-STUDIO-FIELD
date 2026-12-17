@@ -39,6 +39,7 @@ def timeline(song):
 
 
 def verify(folder):
+    browser_files(folder)
     original = timeline(MidiFile(folder / "input.mid"))
     assert set(original) == {2, 15}
     for kind in (0, 1):
@@ -48,3 +49,30 @@ def verify(folder):
         assert all(t[-1].type == "end_of_track" for t in output.tracks)
         assert timeline(output) == original
     print("PASS Mido: two tempi, two channels, byte-for-byte events and wall times in SMF 0 and 1")
+
+def browser_files(folder):
+    def imported(name, kind):
+        song = MidiFile(folder / name)
+        assert song.type == kind and song.ticks_per_beat == 960
+        assert len(song.tracks) == (5 if kind else 1)
+        assert all(t[-1].type == "end_of_track" for t in song.tracks)
+        assert abs(song.length - 1.0) < 1e-8
+        return timeline(song)
+
+    def take(j, transpose):
+        channel = 15 - j
+        pitch = 62 + j + transpose
+        return [
+            (0.0, Message("control_change", channel=channel, control=1, value=52 + j).hex()),
+            (j / 8, Message("note_on", channel=channel, note=pitch, velocity=93 - j).hex()),
+            (j / 8 + 0.25, Message("note_off", channel=channel, note=pitch, velocity=64 + j).hex()),
+        ]
+
+    assert imported("raw.mid", 0) == {13: take(2, 0)}
+    assert imported("solo.mid", 0) == {13: take(2, 4)}
+    assert imported("band.mid", 1) == {15 - i: take(i, 2 * i) for i in range(4)}
+    assert imported("pattern.mid", 0) == {13: [
+        (0.0, "9D 37 6E"), (0.0, "9D 3B 61"), (0.0625, "8D 37 40"),
+        (0.125, "8D 3B 40"), (0.25, "BD 4A 5F"), (0.75, "9D 44 5C"), (0.8125, "8D 44 40"),
+    ]}
+    print("PASS Mido browser: raw and transposed takes, 4 parts, entire pattern, channels, CC, velocities and timing")
