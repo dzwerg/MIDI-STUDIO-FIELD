@@ -267,3 +267,7 @@ tests/session.inc prüft bei 96.000 Bedienaktionen auch 48.000 Layouts auf Text�
 ## 1.0.0-a10 · MIDI-Austausch über den Browser
 
 tests/browser.inc und tools/interop.py prüfen den untransponierten Take, den Einzel-Export mit Transposition, vier Spuren mit Tempotrack und einen vollständigen Pattern-Durchlauf trotz engerer Loop-Grenzen. Noten, Note-Off-Velocity, CC, Kanäle, Zeitpunkte und Dateilänge stimmen überein. Nach Neustart liest das Studio den eigenen Mehrspurexport. Host und Mido sind lokal bestanden. Den erfolgreichen Doppelbuild von 63177af ohne Quelländerung weiterverwenden. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49963511911) bestanden.
+
+## 1.0.0-a11 · Aufnahmeschutz
+
+ASan, UBSan und Mido bestanden. tests/record_session.inc prüft gemischte Aufnahmearten, Abbruch, Loop-Längen 1 und 2, Spurwechsel und Note-Off. Vier simultane Loops über 64 Takte, 96.000 Bedienaktionen und 48.000 Layouts geprüft. Geprüft im Hostmodell.

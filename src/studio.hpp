@@ -150,6 +150,7 @@ struct Studio {
         centre();
         steps[active]=edit.cursor;
         active=i;
+        if (recording && stepRecording) recordMask=1u<<i;
         if (page==Projects) files.changeTrack(active,song);
         roll.time=takeTime[i]; roll.zoom=takeZoom[i]; roll.grid=takeGrid[i];
         edit.cursor=limit(steps[i],0,pattern().length-1);

@@ -4,6 +4,7 @@
     // Only the musical mode owns sources. Opening a menu cannot arm a lane.
     unsigned sources(unsigned i) const {
         if (mode==Concert) return song.tracks[i].source;
+        if (mode==Recorder && recording) return armed(i) ? TakeOnly : NoSource;
         if (i!=active) return NoSource;
         return mode==Sequencer?PatternOnly:mode==Recorder?TakeOnly:NoSource;
     }
@@ -33,7 +34,7 @@
         if (target==Editor && musicalRoll() && page!=Editor) openRoll();
         if (main) {
             returnPage=mode;
-            roll.time=takeTime[active]; roll.zoom=takeZoom[active]; roll.grid=takeGrid[active]; roll.grid=takeGrid[active];
+            roll.time=takeTime[active]; roll.zoom=takeZoom[active]; roll.grid=takeGrid[active];
         }
         cancelConfirm();
         out.off(auditionVoice);

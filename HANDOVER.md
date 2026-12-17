@@ -1,29 +1,23 @@
-# Übergabe · UI & USABILITY REWORK 1.0
+# Übergabe · MIDI STUDIO FIELD 1.0
 
-Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.md), [Auftrag §§1–26](LASTENHEFT.md) und die Zuordnung in [ARCHITECTURE.md](ARCHITECTURE.md) sind verbindlich. Keine Installation durch Agenten. Nur 0.3.0-a1 wurde teilweise am OP-1 Field erprobt. Die Probleme #2–4 bleiben bis zur Gerätemessung offen.
+1.0.0-a10 auf [66a73dd](https://github.com/dzwerg/MIDI-STUDIO-FIELD/commit/66a73dda9b55f0290f7d142050dcf11dd0de288e) ist die eingefrorene Basis. [CI](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49963846458) erfolgreich. Kein Ausbau des Funktionsumfangs. Änderungen betreffen Abweichungen vom Lastenheft, Fehler, Tests und Dokumentation.
 
-## Stand und Fortsetzung
+## Stand
 
-Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
+1.0.0-a11 · fix: protect armed takes and keep recorder playback on its original track (auf 66a73dd)
 
-**Zuletzt** · 1.0.0-a10 · test: cross-read the exported browser files with Mido. Mido liest die über SAVE, EXPORT MID und ALL TAKES ausgegebenen Bytes unabhängig vom Studio. Die neue Prüfung ergänzt den direkten Dateiformattest. Das Pack bleibt unverändert bei Version 23.
+BF707 · Pack 24 · 235320 Byte · SHA-256 bea827fa124960b00c832ed5d721789e804275f4f3af494c594f907cefdffaa4
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49963511911) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+PERFORMANCE prüft Aufnahmeart, Loop-Länge und Ersetzungsbestätigung für jede scharfe Spur vor der ersten Änderung. Beim Spurwechsel in REC bleiben Aufnahme und Wiedergabe an die ursprüngliche Spur gebunden. Die Step-Eingabe folgt der aktiven Spur. Behebt #5.
 
-**Weiter** · Die Übergabe und den Prüfplan auf das aktuelle Bedienkonzept umstellen. Den Stand als experimentellen Release-Kandidaten für die reale Geräteabnahme verpacken. Keine stabile Freigabe vor Abnahme.
+ASan, UBSan und Mido bestanden. tests/record_session.inc prüft gemischte Aufnahmearten, Abbruch, Loop-Längen 1 und 2, Spurwechsel und Note-Off. Vier simultane Loops über 64 Takte, 96.000 Bedienaktionen und 48.000 Layouts geprüft.
 
-## Fehlversuche und Abhilfe
+## Fortsetzung
 
-- Unter Windows war direkter Netzzugriff in der Sandbox gesperrt. Der GitHub-Connector konnte Bäume vergleichen und main per Fast-Forward aktualisieren. GitHub-CLI mit genehmigtem Netzwerk funktionierte für Tags und das Aktionsarchiv. Beim Abruf aus einem anderen Besitzkontext war eine auf die Arbeitskopie und den Aufruf begrenzte Git-Freigabe erforderlich.
-- WSL war nicht verfügbar. Lokales Zig C++ setzte NDEBUG. Mit -UNDEBUG laufen die Assertions, tests/controller.cpp verweigert künftig deaktivierte Assertions. GCC beanstandete eine Typmischung im Mixer. Der Fix in 47164f5 erhielt die Warnstufen. Für Dokumentation unter Windows UTF-8 verwenden.
-- In D4 entstand beim Verwerfen einer noch ungesendeten Pedalbetätigung ein überflüssiges CC64=0. Die Queue prüft nun den Treiberzustand. In D5 kollidierten Sustain und negative Oktav- und Transpositionswerte. Der Layouttest deckt die korrigierte Fläche ab. Die Testschrift ersetzt keine Lesbarkeitsprüfung auf dem Gerät.
+Moduswechsel, Transport, DJ und Bedienkontexte einschließlich Editoren untereinander prüfen.
 
-- 1.0.0-a1 · Alte Testgesten hielten Taste 2 ohne Key-Up oder erwarteten einen Start in LIVE. Die entsprechenden Pfade verwenden vollständige Tastendrücke und wählen zum Test des Schreibschutzes REC. Mixer nach gedrücktem Encoder unterdrückte den Folgeklick wie vorgesehen. Der Mutetest benutzt jetzt den Mixerregler.
+Vor Änderungen main abgleichen, [Arbeitsregeln](AGENTS.md), [Lastenheft](LASTENHEFT.md), [Status](STATUS.md), [Aufgaben](TODO.md), [Prüfplan](TESTPLAN.md), Änderungen und Einschränkungen lesen. Der UI-Auftrag einschließlich §26 hat Vorrang. Tastenmatrix und geteilte IN/OUT/LOOP-Aufdrucke siehe [Architektur](ARCHITECTURE.md).
 
-- 1.0.0-a3 · Bei der Umstellung des Setup-Tests war ein Drum-Druck irrtümlich durch 4 ersetzt worden. Der echte Test auf inaktives Synth/Drum ist wiederhergestellt. Die erste ARP-Grafik war bei Dreiklängen unnötig schmal. Verfügbare Breite jetzt auf die gespielten Noten verteilen.
+Die reale Abnahme ist Sache des Auftraggebers. Nur 0.3.0-a1 wurde teilweise am OP-1 Field erprobt. #2–4 bleiben bis zur Gerätemessung offen. #1 betrifft separat die Verfügbarkeit der MIDItracks-Quelle. Keine Installation oder RUN4-Tests durch Agenten. Keine stabile Veröffentlichung ohne ausdrückliche Freigabe.
 
-- 1.0.0-a8 · Der erste Navigationstest erreichte nach REC SETUP die hinzugekommene Seite MIDI FILES. Der Test prüft nun diese Seite und wechselt anschließend weiter zum unveränderten Kanaltest. Der historische A/B-Schreibtest läuft als Fixture, der neue Browser schreibt ausschließlich benannte Dateien.
-
-- 1.0.0-a9 · Beim ersten Fortsetzungstest entfernte der reguläre Start die ausstehenden Ratchets. PLAY ohne manuellen Anschlag behält sie jetzt. Ein Test für den Moduswechsel musste zunächst 4 zum Schließen des Editors drücken, da 1 dort IN ist. Das natürliche Ende bewahrt schnelle On/Off-Paare desselben Frames.
-
-- 1.0.0-a10 · Bei der Sichtprüfung konnte ein weit entfernter letzter Ton den ersten Ton der Aufnahme außerhalb des sichtbaren Bereichs halten. Das Raster war nach dem Wechsel aus SEQ EDIT nicht immer das der REC-Spur. Beide Fälle sind korrigiert und getestet. Bei der Display-Simulation öffnete der vorbereitende Ablauf zunächst zweimal die Werkzeuge. Pro Aufruf nur einmal Shift + 4 senden.
+[Build](BUILD.md) · [Anleitung](CONTROLS.md) · [Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). Die CI prüft Assertions mit ASan/UBSan und Mido unter Ubuntu. Windows erzeugt das Pack zweimal für Base 79. Der Firmwarestand ist OS 1.7.3+0. Keine Herstellerfirmware im Paket.

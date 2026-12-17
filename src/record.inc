@@ -28,22 +28,33 @@
         toast("TAKE CLOSED");
     }
     void recordButton(bool dub) {
-        if (recording) { finishRecord(); return; }
+        if (recording) {
+            // A view change cannot transfer a running take to another lane.
+            if (mode==Recorder && !armed(active)) stop();
+            else finishRecord();
+            return;
+        }
         if (mode==Live) enter(Recorder);
         stepRecording=mode==Sequencer;
         u32 mask=0;
-        for (int i=0;i<Tracks;++i) if (armed(i)) mask|=1u<<i;
-        if (!mask) { toast("ARM A TRACK / MIXER"); return; }
-        if (dub && mode!=Sequencer) { track().recMode=Overdub; stepRecording=false; }
-        if (!stepRecording && track().recMode==Replace) {
-            u8 occupied=0;
-            for (int i=0;i<Tracks;++i)
-                if ((mask&(1u<<i)) && song.tracks[i].take.count) occupied|=1u<<i;
-            if (occupied && (!replacing() || occupied!=replaceMask)) {
-                replaceMask=occupied;
-                message.n=0;
-                return;
+        u8 occupied=0;
+        for (int i=0;i<Tracks;++i) if (armed(i)) {
+            mask|=1u<<i;
+            if (stepRecording || dub) continue;
+            const Track& t=song.tracks[i];
+            const Take& take=t.take;
+            if (t.recMode==Replace && take.count) occupied|=1u<<i;
+            if (t.recMode==Loop && !take.out && !take.in && take.count &&
+                take.points[take.count-1].time>u32(t.bars)*Bar) {
+                cancelConfirm();
+                toast("LOOP TOO SHORT"); return;
             }
+        }
+        if (!mask) { toast("ARM A TRACK / MIXER"); return; }
+        if (occupied && occupied!=replaceMask) {
+            replaceMask=occupied;
+            message.n=0;
+            return;
         }
         replaceMask=0;
         if (page==Editor) enter(mode);
@@ -51,24 +62,19 @@
             enter(Sequencer);
             edit.through=false;
         } else {
-            const unsigned length=track().bars*Bar;
-            if (track().recMode==Loop) {
-                for (int i=0;i<Tracks;++i) if (mask & (1u<<i)) {
-                    const Take& take=song.tracks[i].take;
-                    if (!take.out && !take.in && take.count && take.points[take.count-1].time>length) {
-                        toast("LOOP TOO SHORT"); return;
-                    }
-                }
-            }
+            // Shift+REC bypasses replacement on every armed track. Only the
+            // selected, armed track adopts the OVERDUB setting in its UI.
+            if (dub && (mask&(1u<<active))) track().recMode=Overdub;
             saved.music=true;
             for (int i=0;i<Tracks;++i) if (mask & (1u<<i)) {
-                Take& take=song.tracks[i].take;
+                Track& t=song.tracks[i];
+                Take& take=t.take;
                 roll.log.save(take,i,now);
                 players[i].end(out);
                 capture[i].begin();
-                if (track().recMode==Replace) take.reset();
-                if (track().recMode==Loop) {
-                    if (!take.out && !take.in) take.duration=length;
+                if (!dub && t.recMode==Replace) take.reset();
+                if (!dub && t.recMode==Loop) {
+                    if (!take.out && !take.in) take.duration=t.bars*Bar;
                     take.loop=1;
                 }
                 players[i].rewind(take);

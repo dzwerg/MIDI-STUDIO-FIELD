@@ -56,10 +56,9 @@ static void fourTrackLoad() {
     studio.song.bpm=300;
     studio.clockOption(1,true);
     studio.song.manualArm=1;
-    studio.track().recMode=Loop; studio.track().bars=1;
     for (int i=0;i<Tracks;++i) {
         Track& t=studio.song.tracks[i];
-        t.arm=1;
+        t.arm=1; t.recMode=Loop; t.bars=1;
         Pattern& p=t.patterns.current();
         p.length=Steps; p.rate=Rates-1;
         for (Step& st:p.steps) for (int j=0;j<Voices;++j) st.put(40+j,100);
@@ -94,6 +93,7 @@ static void fourTrackLoad() {
     }
     for (int i=0;i<Tracks;++i) {
         assert(studio.song.tracks[i].take.count==2+bars*2);
+        assert(studio.players[i].base==bars*Bar);
         assert(attacks[i]==(bars*Steps+1)*Voices);
         for (int p=0;p<128;++p) assert(!gates[i][p] && !studio.out.refs[i][p]);
     }

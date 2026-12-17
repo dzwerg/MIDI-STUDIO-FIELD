@@ -32,7 +32,12 @@
                 box(411,11,4,13,Bg); box(419,11,4,13,Bg);
                 label(436,10,"DJ",Bg);
             }
-            else if (s->recording) right(468,10,"REC",Red);
+            else if (s->recording) {
+                if (s->mode==Recorder && !s->armed(s->active)) {
+                    for (int i=0;i<Tracks;++i) if (s->armed(i))
+                        right(468,10,b.start("REC T").num(i+1).data,Red);
+                } else right(468,10,"REC",Red);
+            }
             else if (s->running) right(468,10,"PLAY",Mint);
             else if (s->page==Sequencer || s->page==Recorder || (s->page==Editor && (s->mode==Sequencer || s->mode==Recorder)) || s->page==Concert)
                 right(468,10,"STOP",Dim);

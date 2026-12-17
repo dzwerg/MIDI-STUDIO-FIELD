@@ -41,7 +41,7 @@ LIFT schneidet den Step aus. Shift + LIFT kopiert. DROP setzt ihn am Cursor ein.
 
 Wähle die Spur und drücke REC. Spiele, drücke STOP und höre mit PLAY ab. Gehaltene Noten wachsen im Bild. Blau bewegt die Zeitposition. Ocker wählt OVERDUB, REPLACE oder LOOP. Grau quantisiert die Aufnahme, FREE erhält das Timing. Rot zoomt.
 
-OVERDUB ergänzt vorhandene Noten. REPLACE fragt bei einer belegten Aufnahme nach einem weiteren REC. Mit Shift + REC kannst du stattdessen ergänzen. Unter **Shift + 4** bestimmt Blau die Anzahl der Takte für LOOP. Rot leert nach Bestätigung die Aufnahme. REC während einer Aufnahme beendet nur die Aufnahme.
+OVERDUB ergänzt vorhandene Noten. REPLACE fragt bei einer belegten Aufnahme nach einem weiteren REC. Mit Shift + REC kannst du stattdessen ergänzen. Unter **Shift + 4** bestimmt Blau die Anzahl der Takte für LOOP. Rot leert nach Bestätigung die Aufnahme. Bei derselben Spur beendet ein zweites REC nur die Aufnahme. T1–T4 wechseln während einer Echtzeitaufnahme die Ansicht. Die Aufnahme bleibt auf dem ursprünglichen Ziel. Bei abweichender Anzeige nennt der Kopf die aufnehmende Spur. Ein zweites REC auf einer anderen Spur stoppt auch die Wiedergabe. Bei der Step-Eingabe folgt REC der angezeigten Spur.
 
 ## DJ / Casio in SEQ und REC
 
@@ -87,7 +87,7 @@ Ocker wählt eine Stimme, Grau ändert ihr Intervall und Rot transponiert den Ak
 
 Kombiniere nur hier mehrere Quellen. Mit Grau wählst du pro Spur OFF, SEQ, TAKE oder BOTH. Rot wählt die Generatoren OFF, ARP, CHORD oder BOTH. Ein Beispiel ist T1 mit SEQ, T2 mit TAKE, T3 mit ARP und T4 als freies Keyboard. Spiele die aktive Spur oder richte Layer in SETUP ein. Mit **4** bearbeitest du die Tastatur der aktuellen Spur.
 
-Blau schaltet Mute, Ocker Solo. Ein Klick auf Grau legt manuell fest, welche Spuren REC in PERFORMANCE aufnimmt. Ein Klick auf Rot lässt REC wieder der aktiven Spur folgen. Die Mixer-Taste zeigt die vollständige Zuordnung. Das kleine Raster neben der Pattern-Nummer zeigt belegte Steps und die laufende Position. Kanal und Port findest du in SETUP. In den Einzelmodi bleiben die Kombinationen inaktiv.
+Blau schaltet Mute, Ocker Solo. Ein Klick auf Grau legt manuell fest, welche Spuren REC in PERFORMANCE aufnimmt. Ein Klick auf Rot lässt REC wieder der aktiven Spur folgen. Jede scharfe Spur verwendet die eigene Aufnahmeart, Taktzahl und Quantisierung. Die REPLACE-Rückfrage nennt nur die betroffenen belegten Spuren. Eine zu kurze Loop-Länge bricht den gesamten Start ab. Shift + REC ergänzt alle scharfen Spuren und stellt die angezeigte scharfe Spur auf OVERDUB. Die Mixer-Taste zeigt die vollständige Zuordnung. Das kleine Raster neben der Pattern-Nummer zeigt belegte Steps und die laufende Position. Kanal und Port findest du in SETUP. In den Einzelmodi bleiben die Kombinationen inaktiv.
 
 ## 8 · PROJECT und Dateien
 

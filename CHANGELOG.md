@@ -280,3 +280,9 @@ tests/session.inc prüft bei 96.000 Bedienaktionen auch 48.000 Layouts auf Text�
 Mido liest die über SAVE, EXPORT MID und ALL TAKES ausgegebenen Bytes unabhängig vom Studio. Die neue Prüfung ergänzt den direkten Dateiformattest. Das Pack bleibt unverändert bei Version 23.
 
 tests/browser.inc und tools/interop.py prüfen den untransponierten Take, den Einzel-Export mit Transposition, vier Spuren mit Tempotrack und einen vollständigen Pattern-Durchlauf trotz engerer Loop-Grenzen. Noten, Note-Off-Velocity, CC, Kanäle, Zeitpunkte und Dateilänge stimmen überein. Nach Neustart liest das Studio den eigenen Mehrspurexport. Host und Mido sind lokal bestanden. Den erfolgreichen Doppelbuild von 63177af ohne Quelländerung weiterverwenden.
+
+## 1.0.0-a11 · Aufnahmeschutz
+
+**fix: protect armed takes and keep recorder playback on its original track**
+
+PERFORMANCE prüft Aufnahmeart, Loop-Länge und Ersetzungsbestätigung für jede scharfe Spur vor der ersten Änderung. Beim Spurwechsel in REC bleiben Aufnahme und Wiedergabe an die ursprüngliche Spur gebunden. Die Step-Eingabe folgt der aktiven Spur. Behebt #5.
