@@ -6,11 +6,11 @@ Vor jedem Abschnitt main, neue Berichte und Actions prüfen. [AGENTS.md](AGENTS.
 
 Basis cf244e9, Pack 13 für Base 79 und OS 1.7.3+0. Der letzte [CI-Lauf](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49853499560) bestand nach einem HTTP-504-Downloadfehler im ersten Anlauf. Builddaten siehe STATUS.md. Die historischen Tests mit anderen Gesten anpassen und ihre musikalischen Aussagen erhalten. Altdaten nur über vorhandene Leser und Testdaten prüfen. Der Auftraggeber besitzt keine alten Projekte.
 
-**Zuletzt** · 1.0.0-a5 · feat: edit sequencer voices directly in the shared piano roll. SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
+**Zuletzt** · 1.0.0-a6 · feat: serialize native presets and banks and convert individual MIDI patterns. Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
 
-Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937102953) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
+Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937882755) bestanden. Den zugehörigen Lauf für main prüfen. SHA-256 und Größe in STATUS.md.
 
-**Weiter** · Die Dateien über Shift + 8 beziehungsweise 8 vereinheitlichen. In src/files.hpp und storage.hpp MSFP und A/B-Rettung erhalten. Base 79 listet Namen bis 39 Zeichen mit op1f_list, maximal 1 MiB pro Schreibvorgang. Datenzugriffe im Frame außerhalb der Wiedergabe. Danach DJ.
+**Weiter** · In src/storage.hpp, midi_files.hpp und projects.inc Dateinamen mit Typfilter, Rückleseprüfung, Sicherung vor Ersetzen und zeitlich unbegrenzter Bestätigung einbauen. Dann die MIDI-Wege und Warntexte mit dem Browser verbinden.
 
 ## Fehlversuche und Abhilfe
 

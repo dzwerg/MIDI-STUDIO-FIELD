@@ -106,30 +106,40 @@ struct ProjectStream {
         Route& r=t.route;
         byte(r.thru,1); byte(r.local,1); byte(r.layer,1);
         byte(r.low,Keys-1); byte(r.high,Keys-1,r.low);
+        controls(t);
+        byte(t.patterns.selected,Banks-1);
+        for (int j=0;j<Banks && ok;++j) pattern(t.patterns.banks[j]);
+        if (ok) take(t.take,version);
+    }
+    void controls(Track& t) {
+        Route& r=t.route;
         for (int j=0;j<4;++j) {
             byte(t.cc[j],119); byte(t.value[j]); byte(r.source[j],128);
             if (r.source[j]>=120 && r.source[j]!=128) ok=false;
             if (r.source[j]!=128) for(int k=0;k<j;++k)
                 if (r.source[j]==r.source[k]) ok=false;
         }
-        byte(t.patterns.selected,Banks-1);
-        for (int j=0;j<Banks && ok;++j) pattern(t.patterns.banks[j]);
-        if (ok) take(t.take,version);
+    }
+    void arp(ArpConfig& a) {
+        byte(a.order,Played); byte(a.octaves,4,1);
+        byte(a.rate,Rates-1); byte(a.gate,100,1); byte(a.swing,50); byte(a.hold,1);
+    }
+    void shape(Shape& s) {
+        byte(s.count,Voices,1);
+        for (int j=0;j<s.count && ok;++j) {
+            sign(s.offset[j],-48,48);
+            if (!j && s.offset[j]) ok=false;
+            for (int k=0;k<j;++k) if (s.offset[k]==s.offset[j]) ok=false;
+        }
     }
     void harmony(Track& t) {
         ArpConfig& a=t.arp;
-        byte(a.enabled,1); byte(a.order,Played); byte(a.octaves,4,1);
-        byte(a.rate,Rates-1); byte(a.gate,100,1); byte(a.swing,50); byte(a.hold,1);
+        byte(a.enabled,1); arp(a);
         ChordConfig& chord=t.chord;
         byte(chord.enabled,1); byte(chord.selected,Banks-1);
         for (int i=0;i<Banks && ok;++i) {
             Shape& s=chord.shapes[i];
-            byte(s.count,Voices,1);
-            for (int j=0;j<s.count && ok;++j) {
-                sign(s.offset[j],-48,48);
-                if (!j && s.offset[j]) ok=false;
-                for (int k=0;k<j;++k) if (s.offset[k]==s.offset[j]) ok=false;
-            }
+            shape(s);
         }
     }
     void patternOptions(Pattern& p) {

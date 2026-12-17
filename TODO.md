@@ -4,9 +4,9 @@ Verbindlich ist der [UI-Auftrag mit Ergänzung](LASTENHEFT.md). Die Hardwareabna
 
 ## Software
 
-1. **P0** · Einheitlicher Browser und alle acht benannten Dateiformate mit Bestätigung und MIDI-Austausch.
-2. **P0** · DJ mit Gruppen, Tastenbesitz, Loop und Fortsetzung.
-3. **P1** · Finale Anleitung, Gesamtregression, CI, reproduzierbares Pack und geprüfter Download.
+1. **P0** · Gemeinsamer Dateibrowser nach §§17–21 und 26.1–3 mit .prj und den sechs MSFO-Typen. MIDI-Import, Warnungen und Export anschließen.
+2. **P0** · DJ für SEQ und REC nach §§22 und 26.6.
+3. **P1** · Gesamte Bedienung, Softwareabnahme, Installationspaket und Hardwareprüfplan abschließen.
 
 ## Am Gerät
 

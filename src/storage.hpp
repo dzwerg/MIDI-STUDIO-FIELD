@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "files.hpp"
+#include "objects.hpp"
 namespace msf {
 inline DiskWorkspace* workspace() {
     return static_cast<DiskWorkspace*>(op1f_memory(&op1f_card_midi_studio,1));

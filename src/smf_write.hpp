@@ -36,7 +36,7 @@ struct MidiRender {
         if (t.loop || player.pedals || player.bends) return player.base+t.span();
         return ~0u;
     }
-    SmfResult render(Project& song,Project& mix,int mode,unsigned bars) {
+    SmfResult render(Project& song,Project& mix,int mode,unsigned bars,int only=-1) {
         if (mode<ExportTakes || mode>ExportMix || bars<1 || bars>128) return BadData;
         bool solo=false,any=false;
         for (Track& t:song.tracks) if (t.solo) solo=true;
@@ -47,6 +47,7 @@ struct MidiRender {
             Take& take=mix.tracks[i].take;
             mix.tracks[i].channel=t.channel;
             take.reset();
+            if (only>=0 && only!=i) continue;
             if (mode==ExportTakes) {
                 take.duration=t.take.duration;
                 for (int j=0;j<t.take.count;++j) {
@@ -62,12 +63,24 @@ struct MidiRender {
                 if (mode==ExportMix && (!t.enabled || t.mute || (solo && !t.solo) || !t.source)) continue;
                 bool sequence=mode==ExportSequence || (t.source&PatternOnly);
                 bool events=mode==ExportMix && (t.source&TakeOnly) && t.take.count;
+                Track* source=&t;
                 u32 length=bars*Bar;
+                if (only==i && mode==ExportSequence) {
+                    // Render exactly one whole pattern, even when its playback
+                    // loop covers a smaller range. Never modify the live bank.
+                    Track& temp=mix.tracks[i];
+                    static_cast<TrackOptions&>(temp)=t;
+                    temp.patterns.selected=0;
+                    Pattern& p=temp.patterns.current();
+                    p=t.patterns.current(); p.loop=0;
+                    length=p.length*unit(p.rate)*PerTick;
+                    source=&temp;
+                }
                 take.duration=length;
                 clear(lane); clear(player); clear(sink);
                 Port& port=sink.bus(t.address());
                 port.online=true;
-                lane.rewind(t.patterns.current());
+                lane.rewind(source->patterns.current());
                 player.rewind(t.take);
                 u32 random=0xf17e8911u+unsigned(i);
                 for (int hops=0;hops<100000;++hops) {
@@ -75,7 +88,7 @@ struct MidiRender {
                     u32 rec=events?nextTake(t.take):~0u;
                     u32 when=minU(seq,rec);
                     if (when>=length) break;
-                    if (when==seq) lane.advance(sink,t,true,quotient(when,PerTick),random);
+                    if (when==seq) lane.advance(sink,*source,true,quotient(when,PerTick),random);
                     if (when==rec) player.play(sink,t,true,when,0);
                     if (!collect(port,take,when) || hops==99999) return TooFull;
                 }

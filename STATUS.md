@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a5 · experimentell
+Aktuelle Version: 1.0.0-a6 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Piano Roll für Sequencer-Patterns
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Einzeldateien und MIDI-Konvertierung
 
-Letzter dokumentierter Commit: feat: edit sequencer voices directly in the shared piano roll (auf 23bf985)
+Letzter dokumentierter Commit: feat: serialize native presets and banks and convert individual MIDI patterns (auf b487cc7)
 
-Letzter erfolgreicher Build: 1.0.0-a5 · BF707 Pack 18 zweimal bytegleich · 202516 Byte · SHA-256 6d217216cf18d601d7b8b9c7656113e69e1a458b427e0e0058ed2be93ca93faf
+Letzter erfolgreicher Build: 1.0.0-a6 · BF707 Pack 19 zweimal bytegleich · 203100 Byte · SHA-256 c0bf17a872547bd5cb702a065d56e69071c70bdc01462113c580122bfd48a579
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937102953) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937882755) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
+Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
 
 ## Fertiggestellte Funktionen
 
@@ -29,6 +29,8 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 - Piano Roll für Aufnahmen · REC EDIT verwendet die Belegung aus §26.4 einschließlich Vorhören, Markierungen, Bereichen, Schere, LIFT, DROP, IN, OUT und LOOP. Die begrenzten Undo-Speicher trennen Spur und Pattern. Die SHIFT-Werkzeuge ändern Raster, Zoom, Transposition und CC.
 
 - Piano Roll für Sequencer-Patterns · SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
+
+- Einzeldateien und MIDI-Konvertierung · Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
 
 ## Teilweise implementierte Funktionen
 
@@ -62,4 +64,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Die Dateien über Shift + 8 beziehungsweise 8 vereinheitlichen. In src/files.hpp und storage.hpp MSFP und A/B-Rettung erhalten. Base 79 listet Namen bis 39 Zeichen mit op1f_list, maximal 1 MiB pro Schreibvorgang. Datenzugriffe im Frame außerhalb der Wiedergabe. Danach DJ.
+In src/storage.hpp, midi_files.hpp und projects.inc Dateinamen mit Typfilter, Rückleseprüfung, Sicherung vor Ersetzen und zeitlich unbegrenzter Bestätigung einbauen. Dann die MIDI-Wege und Warntexte mit dem Browser verbinden.

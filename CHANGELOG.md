@@ -232,3 +232,11 @@ tests/roll.inc und tests/ranges.inc prüfen unter anderem Split in Note-Off und 
 SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
 
 tests/roll.inc prüft direkte Wiedergabe, atomare Zurückweisung einer Kollision, Akkord und Bereich, Teilen, CC, Loop, Undo je Bank und unveränderte Aufnahme. 3.033 Anschläge im gemischten Bedienversuch. Die Abnahme am Gerät bleibt offen.
+
+## 1.0.0-a6 · Einzeldateien und MIDI-Konvertierung
+
+**feat: serialize native presets and banks and convert individual MIDI patterns**
+
+Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
+
+tests/objects.inc prüft sechs Dateitypen, falsche Typen, Prüfsummen, Wertebereiche, Spur- und Bankgrenzen sowie SMF mit Akkord und CC in beiden Richtungen. Der Fehlertest deckt auch zu lange und ungenau darstellbare Inhalte ab.

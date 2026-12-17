@@ -243,3 +243,7 @@ tests/roll.inc und tests/ranges.inc prüfen unter anderem Split in Note-Off und 
 ## 1.0.0-a5 · Piano Roll für Sequencer-Patterns
 
 tests/roll.inc prüft direkte Wiedergabe, atomare Zurückweisung einer Kollision, Akkord und Bereich, Teilen, CC, Loop, Undo je Bank und unveränderte Aufnahme. 3.033 Anschläge im gemischten Bedienversuch. Die Abnahme am Gerät bleibt offen. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937102953) bestanden.
+
+## 1.0.0-a6 · Einzeldateien und MIDI-Konvertierung
+
+tests/objects.inc prüft sechs Dateitypen, falsche Typen, Prüfsummen, Wertebereiche, Spur- und Bankgrenzen sowie SMF mit Akkord und CC in beiden Richtungen. Der Fehlertest deckt auch zu lange und ungenau darstellbare Inhalte ab. Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49937882755) bestanden.

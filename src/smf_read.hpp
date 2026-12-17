@@ -84,6 +84,7 @@ struct MidiReader {
     Capture rec[Tracks];
     TempoMap tempo;
     unsigned parts,repaired;
+    bool ignored;
     SmfResult error;
     bool fail(SmfResult code) { error=code; return false; }
     bool vlq(u32& value) {
@@ -144,6 +145,8 @@ struct MidiReader {
                         ended=true;
                         break;
                     }
+                    if (tag!=0x51 && tag!=0x03 && tag!=0x58) ignored=true;
+                    if (tag==0x58 && (n<2 || bytes[at]!=4 || bytes[at+1]!=2)) ignored=true;
                     if (tag==0x51 && !music) {
                         if (n!=3) return fail(BadData);
                         u32 us=(big16(bytes+at)<<8)|bytes[at+2];
@@ -191,7 +194,7 @@ struct MidiReader {
         if (!tracks || tracks>256 || (!format && tracks!=1) || filter<0 || filter>16) return BadHeader;
         tempo.init(big16(file+12));
         if (!tempo.divider) return BadHeader;
-        bytes=file; size=n; first=8+head; channel=filter; parts=repaired=0; error=MidiOk;
+        bytes=file; size=n; first=8+head; channel=filter; parts=repaired=0; ignored=false; error=MidiOk;
         if (!scan(p,false)) return error;
         p.init();
         p.engines=TakeOnly;
