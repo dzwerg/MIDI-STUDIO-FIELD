@@ -97,8 +97,14 @@ struct PianoRoll {
             bool match=e.time==time;
             if (e.attack() && pair[i]<t.count && t.points[pair[i]].time>time) match=true;
             if (!match) continue;
-            if (e.a==(automation?cc:pitch)) { focus=i; return; }
-            if (nearby && e.time==time && focus==Events) focus=i;
+            // The first data byte is a pitch only on a note. Controllers
+            // and other events remain reachable via the event list.
+            if (automation ? e.a==cc : e.attack() && e.a==pitch) {
+                focus=i;
+                return;
+            }
+            if (nearby && e.time==time &&
+                (focus==Events || (e.attack() && !t.points[focus].attack()))) focus=i;
         }
         if (nearby && focus<t.count) follow(t);
     }
@@ -246,9 +252,16 @@ struct PianoRoll {
         if (!selected && focus>=t.count) return false;
         const int cap=t.loop?int(t.duration):int(LastTime);
         prepare(t);
+        // A time range may include CC, pressure, program and bend events.
+        // On a mixed selection, length and velocity belong to notes only.
+        bool notesOnly=false;
+        if (selected && (action==ChangeLength || action==ChangeValue))
+            for (int i=0;i<t.count;++i) if (marked[i] && t.points[i].attack()) {
+                notesOnly=true; break;
+            }
         bool any=false;
         for (int i=0;i<t.count;++i) {
-            if (!chosen(i) || t.points[i].release()) continue;
+            if (!chosen(i) || t.points[i].release() || (notesOnly && !t.points[i].attack())) continue;
             Point& e=work.points[i];
             Point* end=e.attack() && pair[i]<t.count ? &work.points[pair[i]] : 0;
             if (e.attack() && !end) return false;

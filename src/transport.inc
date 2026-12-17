@@ -102,6 +102,7 @@
             players[active].end(out);
             roll.log.save(track().take,active,now);
             track().take.reset(); players[active].rewind(track().take); saved.music=true;
+            if (mode==Recorder && returnPage==Editor) roll.open(track().take);
             toast("TAKE CLEARED");
         } else {
             snapshot();

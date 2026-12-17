@@ -292,3 +292,9 @@ PERFORMANCE prüft Aufnahmeart, Loop-Länge und Ersetzungsbestätigung für jede
 **fix: preserve note ownership on transport changes and external record start**
 
 Alte Note-Offs verkürzen wiederholte Töne nach einem Wiedereinstieg nicht mehr. Ein empfangenes START unmittelbar nach REC vor dem ersten externen Puls erhält die Aufnahme. T1–T4 beenden bei laufender Step-Eingabe die bisherige automatische Wiedergabe. Behebt #6.
+
+## 1.0.0-a13 · REC EDIT und Mehrfachauswahl
+
+**fix: preserve note selection and MIDI data in recorder edits**
+
+Bei gleichem Zeitpunkt erhält die passende Note Vorrang vor anderen Ereignissen. Die Änderung von Notenlänge oder Velocity lässt Controller und Program Change in gemischten Auswahlen unverändert. Nach einer Aufnahme hinter Mixer, Clock oder Dateibrowser wird die Auswahl verworfen und die Zuordnung von Anschlag und Ende erneuert. Korrektur zu #7.

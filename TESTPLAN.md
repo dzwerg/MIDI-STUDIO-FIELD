@@ -275,3 +275,7 @@ ASan, UBSan und Mido bestanden. tests/record_session.inc prüft gemischte Aufnah
 ## 1.0.0-a12 · Transport und Navigation
 
 ASan, UBSan und Mido bestanden. tests/transitions.inc prüft 336 Navigationswege, 1344 unterdrückte Druck-Dreh-Klick-Folgen, 120 Moduswechsel, sechs Wiederholungsfälle und die Aufnahme mit FA, F8 und FC. Die Wechselmatrix deckt jede Richtung zwischen den sechs musikalischen Modi auf allen vier Spuren ab. Für Note-Off prüft sie CONTINUE, Quellenwechsel, LOOP IN, Mute, DJ und Mono.
+
+## 1.0.0-a13 · REC EDIT und Mehrfachauswahl
+
+ASan, UBSan und Mido bestanden. tests/roll.inc prüft CC 60 und Note 60, gemischte Auswahl, drei Rückwege nach Aufnahme, LIFT, Undo und erneute MSFP-Kodierung. BF707 gegen Base 79 kompiliert. Keine Geräteprüfung.

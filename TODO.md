@@ -1,7 +1,7 @@
 # Aufgaben · Feature Freeze 1.0
 
-1. **P0** Piano Roll, MIDI-Routing und Dateisicherheit abschließen.
-2. **P1** Anleitung, Hardwarecheckliste, Ressourcenprüfung und RC1 mit reproduzierbarem Actions-Build.
+1. **P0** Nach der Pause CI für 1.0.0-a13 und #7 prüfen. Undo bei vollem Speicher über mehrere Spuren, Wechsel zwischen Noten- und CC-Zwischenablage, ausstehende USB-Ereignisse und Schutz der Browserdateien abschließend prüfen.
+2. **P1** Vollständige Anleitung, Anforderungsabgleich, Hardware-Checkliste und Ressourcenprüfung fertigstellen. Reproduzierbaren Actions-Build als 1.0.0-rc1 bereitstellen, Prüfsummen vergleichen. Keine stabile Freigabe vor Abnahme.
 
 ## Abnahme durch den Auftraggeber
 

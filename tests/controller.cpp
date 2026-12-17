@@ -209,7 +209,7 @@ int main() {
     sourceTests(); transportTests(); rollTests(); projectTests(); hostTests(); dispatchTests(); harmonyTests(); smfTests();
     trackIsolation(); fourTrackLoad(); engineTests(); navigationTests(); setupTests(); toolTests(); protectionTests();
     interfaceTests(); sessionTests(); rangeTests(); objectTests(); namedTests(); browserTests(); djTests();
-    mixedArmSession(); recordFocus(); gestureMatrix(); modeMatrix(); repeatedRelease(); syncRecording();
+    mixedArmSession(); recordFocus(); gestureMatrix(); modeMatrix(); repeatedRelease(); syncRecording(); editorIsolation();
     std::puts("PASS controller: lifecycle, audio gate, 24 keys, routing, failure recovery");
     return 0;
 }

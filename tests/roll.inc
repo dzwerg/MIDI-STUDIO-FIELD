@@ -153,3 +153,42 @@ static void rollTests() {
     assert(sent(packet(0xb0,64,0)) && sent(packet(0xe0,0,64)));
     std::puts("PASS editor: notes, chords, CC, paired edits, paste, undo/redo, playback, 4096 events");
 }
+
+static void editorIsolation() {
+    start();
+    Take& t=studio.track().take;
+    PianoRoll& r=studio.roll;
+    // A controller with the same number as a note must not steal pitch focus.
+    t.insert(Point{0,0xb0,60,101,0});
+    t.insert(Point{0,0x90,60,88,0});
+    t.insert(Point{0,0xc0,10,0,0});
+    t.insert(Point{Beat,0x80,60,45,0}); t.duration=Beat;
+    tap(47); tap(16); step(0);
+    assert(r.focus==1 && t.points[r.focus].attack());
+    tool(SelectAll); assert(r.selected==3);
+    turn(2,1); turn(3,5); step(0);
+    assert(t.points[1].b==93 && t.points[3].time==Beat+30000);
+    assert(t.points[0].a==60 && t.points[0].b==101 && t.points[2].a==10);
+    tool(Undo); tool(Undo);
+    assert(t.points[1].b==88 && t.points[3].time==Beat);
+    tool(SwitchCC); tap(Click); turn(3,-1); step(0);
+    assert(t.points[0].b==100 && t.points[1].b==88);
+
+    // A recording started from an overlay can reorder the take. Returning
+    // must rebuild FIFO pairs before LIFT and forget the stale selection.
+    for (unsigned overlay:{unsigned(Mixer),unsigned(Tempo),20u}) {
+        start();
+        t.insert(Point{0,0x90,60,90,0}); t.insert(Point{Beat,0x80,60,67,0}); t.duration=Beat;
+        tap(47); tap(16); tap(Click); tap(overlay); tap(Rec); key(39); step(0);
+        assert(studio.recording && r.selected==1);
+        step(45); key(39,OP1F_UP); tap(Stop); tap(overlay); step(0);
+        assert(studio.page==Editor && !r.selected && t.count==4);
+        validPairs(t,r);
+        tap(Lift); step(0);
+        assert(t.count==2 && t.points[0].a==53 && t.points[1].a==53);
+        validPairs(t,r);
+        assert(workspace()->encode(studio.song,studio.song.name,0,1));
+        tool(Undo); assert(t.count==4); validPairs(t,r);
+    }
+    std::puts("PASS REC EDIT: same-time CC and note, mixed selection, record behind overlays, cut and undo");
+}

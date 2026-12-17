@@ -4,17 +4,17 @@
 
 ## Stand
 
-1.0.0-a12 · fix: preserve note ownership on transport changes and external record start (auf 4feb09b)
+1.0.0-a13 · fix: preserve note selection and MIDI data in recorder edits (auf 645b922)
 
-BF707 · Pack 25 · 234000 Byte · SHA-256 278fc814e9196942852ce5c73c82c40c10d1b18751bf337f205beac34f31e44d
+BF707 · Pack 26 · 235048 Byte · SHA-256 278568735c60c5aee37bcea6f950b245f25a223fb0c39a23f52982143811a370
 
-Alte Note-Offs verkürzen wiederholte Töne nach einem Wiedereinstieg nicht mehr. Ein empfangenes START unmittelbar nach REC vor dem ersten externen Puls erhält die Aufnahme. T1–T4 beenden bei laufender Step-Eingabe die bisherige automatische Wiedergabe. Behebt #6.
+Bei gleichem Zeitpunkt erhält die passende Note Vorrang vor anderen Ereignissen. Die Änderung von Notenlänge oder Velocity lässt Controller und Program Change in gemischten Auswahlen unverändert. Nach einer Aufnahme hinter Mixer, Clock oder Dateibrowser wird die Auswahl verworfen und die Zuordnung von Anschlag und Ende erneuert. Korrektur zu #7.
 
-ASan, UBSan und Mido bestanden. tests/transitions.inc prüft 336 Navigationswege, 1344 unterdrückte Druck-Dreh-Klick-Folgen, 120 Moduswechsel, sechs Wiederholungsfälle und die Aufnahme mit FA, F8 und FC.
+ASan, UBSan und Mido bestanden. tests/roll.inc prüft CC 60 und Note 60, gemischte Auswahl, drei Rückwege nach Aufnahme, LIFT, Undo und erneute MSFP-Kodierung.
 
 ## Fortsetzung
 
-Piano-Roll-Fokus, Mehrfachauswahl, Step-Einstellungen, Undo und Datenintegrität prüfen.
+Auf Wunsch des Auftraggebers nach diesem Commit pausiert. Bei Fortsetzung zuerst den zugehörigen CI-Lauf und #7 prüfen, dann die ausstehenden Regressionen und den RC1-Abschluss bearbeiten.
 
 Vor Änderungen main abgleichen, [Arbeitsregeln](AGENTS.md), [Lastenheft](LASTENHEFT.md), [Status](STATUS.md), [Aufgaben](TODO.md), [Prüfplan](TESTPLAN.md), Änderungen und Einschränkungen lesen. Der UI-Auftrag einschließlich §26 hat Vorrang. Tastenmatrix und geteilte IN/OUT/LOOP-Aufdrucke siehe [Architektur](ARCHITECTURE.md).
 

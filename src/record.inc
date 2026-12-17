@@ -22,6 +22,10 @@
                     ++players[i].next;
             }
         }
+        // REC can run while a mixer, clock or browser covers the editor.
+        // Inserting events invalidates both selection indices and FIFO pairs.
+        if (mode==Recorder && returnPage==Editor && armed(active))
+            roll.open(track().take);
         stepRecording=false;
         recordMask=0;
         recording=false;

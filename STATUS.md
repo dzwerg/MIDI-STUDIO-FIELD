@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a12 · experimentell
+Aktuelle Version: 1.0.0-a13 · experimentell
 
-Aktuelle Entwicklungsphase: Feature Freeze 1.0 · Transport und Navigation
+Aktuelle Entwicklungsphase: Feature Freeze 1.0 · REC EDIT und Mehrfachauswahl
 
-Letzter dokumentierter Commit: fix: preserve note ownership on transport changes and external record start (auf 4feb09b)
+Letzter dokumentierter Commit: fix: preserve note selection and MIDI data in recorder edits (auf 645b922)
 
-Letzter erfolgreicher Build: BF707 · Pack 25 · 234000 Byte · SHA-256 278fc814e9196942852ce5c73c82c40c10d1b18751bf337f205beac34f31e44d
+Letzter erfolgreicher Build: BF707 · Pack 26 · 235048 Byte · SHA-256 278568735c60c5aee37bcea6f950b245f25a223fb0c39a23f52982143811a370
 
-Letzter automatisierter Test: ASan, UBSan und Mido bestanden. tests/transitions.inc prüft 336 Navigationswege, 1344 unterdrückte Druck-Dreh-Klick-Folgen, 120 Moduswechsel, sechs Wiederholungsfälle und die Aufnahme mit FA, F8 und FC.
+Letzter automatisierter Test: ASan, UBSan und Mido bestanden. tests/roll.inc prüft CC 60 und Note 60, gemischte Auswahl, drei Rückwege nach Aufnahme, LIFT, Undo und erneute MSFP-Kodierung.
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-Alte Note-Offs verkürzen wiederholte Töne nach einem Wiedereinstieg nicht mehr. Ein empfangenes START unmittelbar nach REC vor dem ersten externen Puls erhält die Aufnahme. T1–T4 beenden bei laufender Step-Eingabe die bisherige automatische Wiedergabe. Behebt #6.
+Bei gleichem Zeitpunkt erhält die passende Note Vorrang vor anderen Ereignissen. Die Änderung von Notenlänge oder Velocity lässt Controller und Program Change in gemischten Auswahlen unverändert. Nach einer Aufnahme hinter Mixer, Clock oder Dateibrowser wird die Auswahl verworfen und die Zuordnung von Anschlag und Ende erneuert. Korrektur zu #7.
 
 ## Fertiggestellte Funktionen
 
@@ -26,17 +26,17 @@ OS NOTES unterstützt nur Noten. Eine vollständige BLE-Route einschließlich Cl
 
 ## Softwareseitig getestete Funktionen
 
-[Prüfplan](TESTPLAN.md) und [Actions pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). [Aufnahmeschutz](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/50052511813) erfolgreich.
+[Prüfplan](TESTPLAN.md) und [Actions pro Commit](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml). [Vorgänger 645b922](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/50053584448) bestanden. Den Actions-Lauf des Pausenstands bei Fortsetzung prüfen.
 
 ## Auf Hardware getestete Funktionen
 
 **0.3.0-a1 · Rückmeldung des Auftraggebers am 16.12.2026** · Installation, Start, Öffnen der eigenen Oberfläche, Live Play, MIDI-Ausgabe auf Kanal 1 und 4, Kanalwechsel, Polyphonie, CC, individuelle Velocity, polyphoner Step-Sequencer, Pattern-Loop bei 120 BPM, Note-Off, Panic, alle drei Ansichten und Recorder-Ereigniserfassung erfolgreich. Isolierte Take-Wiedergabe und vier Spuren parallel sind noch offen. Clock lief, START/STOP wurden beim getesteten Transport nicht beobachtet. CONTINUE ist separat zu prüfen.
 
-Für 1.0.0-a12 liegt keine Geräteabnahme vor.
+Für 1.0.0-a13 liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-1. **P0** Piano Roll, MIDI-Routing und Dateisicherheit abschließen. Weitere Aufgaben unter [TODO.md](TODO.md).
+1. **P0** Nach der Pause CI für 1.0.0-a13 und #7 prüfen. Undo bei vollem Speicher über mehrere Spuren, Wechsel zwischen Noten- und CC-Zwischenablage, ausstehende USB-Ereignisse und Schutz der Browserdateien abschließend prüfen. Weitere Aufgaben unter [TODO.md](TODO.md).
 
 ## Bekannte Fehler
 
@@ -48,8 +48,8 @@ Geräteabnahme offen. USB-Rollen und Zeitverhalten, BLE-Wege, interne Stille, R�
 
 ## Relevante Architekturentscheidungen
 
-Der Player ordnet nach einer Unterbrechung noch offene frühere Notenenden in FIFO-Reihenfolge zu. Gerätezeit und USB-Zeitverhalten bleiben separat zu messen.
+Der Editor behält die FIFO-Zuordnung für wiederholte Tonhöhen bei und erneuert sie bei Änderungen im Hintergrund. Das Projektformat bleibt MSFP 7.
 
 ## Nächster konkreter Entwicklungsschritt
 
-Piano-Roll-Fokus, Mehrfachauswahl, Step-Einstellungen, Undo und Datenintegrität prüfen.
+Auf Wunsch des Auftraggebers nach diesem Commit pausiert. Bei Fortsetzung zuerst den zugehörigen CI-Lauf und #7 prüfen, dann die ausstehenden Regressionen und den RC1-Abschluss bearbeiten.
