@@ -87,7 +87,7 @@ Ocker wählt eine Stimme, Grau ändert ihr Intervall und Rot transponiert den Ak
 
 Kombiniere nur hier mehrere Quellen. Mit Grau wählst du pro Spur OFF, SEQ, TAKE oder BOTH. Rot wählt die Generatoren OFF, ARP, CHORD oder BOTH. Ein Beispiel ist T1 mit SEQ, T2 mit TAKE, T3 mit ARP und T4 als freies Keyboard. Spiele die aktive Spur oder richte Layer in SETUP ein. Mit **4** bearbeitest du die Tastatur der aktuellen Spur.
 
-Blau schaltet Mute, Ocker Solo. Ein Klick auf Grau legt manuell fest, welche Spuren REC in PERFORMANCE aufnimmt. Ein Klick auf Rot lässt REC wieder der aktiven Spur folgen. Die Mixer-Taste zeigt die vollständige Zuordnung. In den Einzelmodi bleiben die Kombinationen inaktiv.
+Blau schaltet Mute, Ocker Solo. Ein Klick auf Grau legt manuell fest, welche Spuren REC in PERFORMANCE aufnimmt. Ein Klick auf Rot lässt REC wieder der aktiven Spur folgen. Die Mixer-Taste zeigt die vollständige Zuordnung. Das kleine Raster neben der Pattern-Nummer zeigt belegte Steps und die laufende Position. Kanal und Port findest du in SETUP. In den Einzelmodi bleiben die Kombinationen inaktiv.
 
 ## 8 · PROJECT und Dateien
 

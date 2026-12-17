@@ -6,6 +6,7 @@ static void sessionTests() {
         T1,T2,T3,T4,Seq,Tape,Play,Stop,Rec,Left,Right,Lift,Drop,Cut,
         Click,Click+1,Click+2,Click+3};
     const int keys[]={39,40,41,42,28,32,29,22,30,31,23,48,24,49,25,50,51,26,52,27,53,13,14,15,Mic};
+    test::checkLayout=true;
     unsigned hits=0,stops=0;
     for (unsigned run=1;run<=16;++run) {
         u32 seed=run*27449;
@@ -77,6 +78,8 @@ static void sessionTests() {
         }
     }
     test::files.clear();
+    test::checkLayout=false;
+    test::visibleText.clear();
     assert(hits>=1000 && stops==320);
-    std::printf("PASS 96000 panel actions, 48000 frames, %u attacks, %u STOP and save checkpoints\n",hits,stops);
+    std::printf("PASS 96000 panel actions, 48000 layout checks, %u attacks, %u STOP and save checkpoints\n",hits,stops);
 }

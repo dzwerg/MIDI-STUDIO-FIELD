@@ -65,11 +65,30 @@
         right(470,148,s->armed(s->active)?"ARMED":"NOT ARMED",s->armed(s->active)?Red:Dim,1);
         trackControls();
     }
+    void trackPattern(const Track& t,int i,int y) {
+        const Pattern& p=t.patterns.banks[t.patterns.selected];
+        label(49,y+3,b.start("P").num(t.patterns.selected+1).data,color(i));
+        // Sixteen columns cover the whole pattern, including long banks.
+        int head=s->lanes[i].head;
+        bool play=s->running && (s->sources(i)&PatternOnly) && s->audible(i);
+        for (int j=0;j<16;++j) {
+            unsigned start=(j*p.length+15)/16,end=((j+1)*p.length+15)/16;
+            if (start==end) continue;
+            bool notes=false,cc=false;
+            for (unsigned k=start;k<end;++k) {
+                if (p.steps[k].count) notes=true;
+                if (p.steps[k].ccOn) cc=true;
+            }
+            int x=81+4*j;
+            box(x,y+(notes?5:12),3,notes?10:3,notes?color(i):cc?Gold:Line);
+            if (play && int(start)<=head && head<int(end)) box(x,y+1,3,3,Mint);
+        }
+    }
     void tracks() {
         label(10,44,s->mode==Concert?"PERFORMANCE SOURCES":"PERFORMANCE SOURCES IN GRAY",Dim,1);
-        static const int x[]={9,47,85,134,181,228,275,322,369,416};
-        static const char* const titles[]={"TRK","CH","PORT","MUTE","SOLO","ARM","SEQ","TAKE","ARP","CHORD"};
-        for (int j=0;j<10;++j) label(x[j]+3,66,titles[j],Dim,1);
+        static const int x[]={9,47,154,199,244,289,334,379,424};
+        static const char* const titles[]={"TRK","PATTERN","MUTE","SOLO","ARM","SEQ","TAKE","ARP","CHORD"};
+        for (int j=0;j<9;++j) label(x[j]+3,66,titles[j],Dim,1);
         for (int i=0;i<Tracks;++i) {
             const Track& t=s->song.tracks[i];
             int y=77+i*22;
@@ -77,15 +96,13 @@
             box(8,y,464,20,selected?Raised:Panel);
             box(8,y,32,20,selected?color(i):Panel);
             label(12,y+3,b.start("T").num(i+1).data,selected?Bg:color(i));
-            label(x[1],y+3,b.start().num(t.channel+1,2).data,White);
-            label(x[2],y+3,t.bus?"B":"A",s->out.bus(t.address()).online?Mint:Red);
-            label(x[2]+15,y+7,portName(t),Dim,1);
+            trackPattern(t,i,y);
             const bool flags[]={bool(t.mute),bool(t.solo),s->armed(i),bool(t.source&PatternOnly),
                 bool(t.source&TakeOnly),bool(t.arp.enabled),bool(t.chord.enabled)};
             for (int j=0;j<7;++j) {
                 Ink ink=j==0 || j==2?Red:j==1?Gold:Mint;
                 if (j>=3 && s->mode!=Concert) ink=Gray;
-                label(x[j+3]+4,y+3,flags[j]?"ON":"--",flags[j]?ink:Line);
+                label(x[j+2]+4,y+3,flags[j]?"ON":"--",flags[j]?ink:Line);
             }
         }
         trackControls();

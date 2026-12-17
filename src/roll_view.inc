@@ -26,8 +26,14 @@
             if (step.count) pitch=step.tones[0].pitch;
         } else if (main || dj) {
             r.link(t);
-            for (int i=t.count-1;i>=0;--i) if (t.points[i].attack() && ((!s->running && !dj) || t.points[i].time<=here)) {
-                pitch=t.points[i].a; break;
+            // Follow the latest sounding or visible onset at the playhead.
+            // If it is outside this window, centre the next visible note.
+            for (int i=0;i<t.count;++i) {
+                const Point& pt=t.points[i];
+                if (pt.time>=last) break;
+                if (!pt.attack() || (r.pair[i]<t.count && t.points[r.pair[i]].time<=first)) continue;
+                pitch=pt.a;
+                if (pt.time>=here) break;
             }
         }
         const int low=limit(pitch-9,0,110);

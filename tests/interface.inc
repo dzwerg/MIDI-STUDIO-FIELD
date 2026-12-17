@@ -77,6 +77,8 @@ static void interfaceTests() {
         shifted(16); checkView();
     }
     tap(Tempo); checkView(); tap(Mixer); checkView();
+    assert(test::textIs("P1") && test::textIs("PATTERN") && !test::textIs("CH") &&
+           !test::textIs("PORT") && !test::textIs("USB"));
     tap(47); shifted(20); checkView();
     chooseAction(LoadSong); checkView(); assert(studio.files.count==1);
     chooseAction(NameSong); checkView(); turn(2,34); expectControls();
@@ -100,6 +102,14 @@ static void interfaceTests() {
     tap(47); tap(16); tap(39); tool(SwitchCC); tool(SelectChord); step(0);
     assert(studio.roll.automation && !studio.roll.selected && test::textIs("CHORD / SWITCH TO NOTES"));
     tap(Cut); step(0); assert(studio.track().take.count==2);
+    // A distant high last event must not hide a low note at the playhead.
+    start(); tap(47); step(0);
+    Take& a=studio.track().take;
+    a.duration=6*Bar;
+    a.insert(Point{0,0x90,36,81,0}); a.insert(Point{Beat,0x80,36,64,0});
+    a.insert(Point{5*Bar,0x90,108,97,0}); a.insert(Point{5*Bar+Beat,0x80,108,64,0});
+    step(0); assert(test::textIs("C2") && !test::textIs("C8"));
+    turn(0,80); step(0); assert(test::textIs("C8") && !test::textIs("C2"));
     test::checkLayout=false;
     test::visibleText.clear();
     test::files.clear();

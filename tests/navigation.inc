@@ -1,4 +1,10 @@
 static void navigationTests() {
+    // Switching out of SEQ EDIT restores the recorder's own time scale.
+    start(); tap(47); tap(16); shifted(16); turn(2,2); shifted(16); tap(16); step(0);
+    assert(studio.takeGrid[0]==6);
+    tap(46); tap(16); step(0); assert(studio.roll.grid==4);
+    tap(16); tap(47); turn(0,1); step(0);
+    assert(studio.roll.grid==6 && studio.takeTime[0]==unit(6)*PerTick);
     start(); test::files.clear();
     assert(!studio.dirty() && test::textIs("T1"));
     for (unsigned k:{45u,46u,47u,16u,17u,18u,19u,20u,unsigned(Tempo),unsigned(Mixer)}) {

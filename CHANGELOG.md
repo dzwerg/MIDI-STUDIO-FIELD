@@ -264,3 +264,11 @@ tests/browser.inc prüft die acht Endungen über simulierte Tasten und Encoder. 
 In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
 
 tests/dj.inc prüft Pausen, Ratchets, Notenüberlappungen, Velocity, 24 Tasten mit je 128 Tonhöhen, kurze Tastenfolgen, Bereichsgrenzen, Enden, USB-Stau, FC, FB, F8 und Rückkehr zu normaler Eingabe. Gemessen wurde ausschließlich im Hostmodell.
+
+## 1.0.0-a10 · Anzeigen und Bedienkontext
+
+**fix: follow the visible take and show pattern activity in the mixer**
+
+Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
+
+tests/session.inc prüft bei 96.000 Bedienaktionen auch 48.000 Layouts auf Textüberlappung. 2.996 Anschläge und 320 STOP- und Speicherkontrollen bestanden im Hostmodell. tests/interface.inc und tests/navigation.inc prüfen C2 bis C8, die Mixerbeschriftungen und den Rasterwechsel. Der DJ-Build des Vorgängers bestand beide Actions-Jobs.

@@ -1,20 +1,20 @@
 # MIDI STUDIO FIELD
 
-Aktuelle Version: 1.0.0-a9 · experimentell
+Aktuelle Version: 1.0.0-a10 · experimentell
 
-Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · DJ und Casio-Modus
+Aktuelle Entwicklungsphase: UI & USABILITY REWORK 1.0 · Anzeigen und Bedienkontext
 
-Letzter dokumentierter Commit: feat: pause transport for polyphonic manual triggering and resume in time (auf 1ebcb67)
+Letzter dokumentierter Commit: fix: follow the visible take and show pattern activity in the mixer (auf 47200dc)
 
-Letzter erfolgreicher Build: 1.0.0-a9 · BF707 Pack 22 zweimal bytegleich · 234656 Byte · SHA-256 f7ec8cafe037b7073e19bbdec0232378c1f606e2c197fedd4ca9ae81fa1b3680
+Letzter erfolgreicher Build: 1.0.0-a10 · BF707 Pack 23 zweimal bytegleich · 234692 Byte · SHA-256 b1b2583cc6f2cc743cd98510f6888eda821e3c8909d1ef5ed6e0d168f5fc1eaf
 
-Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49961218218) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
+Letzter automatisierter Test: Lokale Hosttests mit Assertions und Mido sowie zwei bytegleiche Blackfin-Builds gegen Base 79 bestanden. [Actions des Vorgängers](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/runs/49962420216) bestanden. [Aktuelle Actions](https://github.com/dzwerg/MIDI-STUDIO-FIELD/actions/workflows/build.yml).
 
 Letzter tatsächlicher Hardwaretest: 0.3.0-a1, OP-1 Field, vom Auftraggeber berichtet.
 
 ## Zusammenfassung
 
-In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
+Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
 
 ## Fertiggestellte Funktionen
 
@@ -30,13 +30,15 @@ Die musikalischen Engines für Live Play, Step, Recorder, Piano Roll, Arpeggiato
 
 - Piano Roll für Sequencer-Patterns · SEQ EDIT und REC EDIT nutzen dieselbe Ansicht, Tasten und Werkzeuge. Die Pattern-Bearbeitung in src/pattern_roll.inc schreibt direkt in den aktiven Speicher. Stimmenreihenfolge und Step-Einstellungen bleiben bei Tonhöhen-, Längen- und Velocity-Änderungen erhalten.
 
-- Einzeldateien und MIDI-Konvertierung · Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten. Der Anschluss an die Bedienoberfläche ist noch offen.
+- Einzeldateien und MIDI-Konvertierung · Die neue Dateischicht für .seq, .sqb, .chd, .chb, .arp und .ctl verwendet die bestehenden Projektfelder, Typprüfung und CRC. Sie lädt zunächst in den Arbeitsspeicher für Dateien und übernimmt nur die angeforderten Daten. Der MIDI-Renderer kann ein vollständiges Pattern exportieren. Der Import erfasst Einschränkungen bei Zeit, Länge, Stimmen, CC und anderen Daten.
 
-- Sichere Dateioperationen · Die Dateischicht liest den gemeinsamen Ordner nach Endungen, prüft Namenskonflikte und bindet Änderungen an den geprüften Dateiinhalt. Vor Ersetzen erzeugt sie eine geprüfte Sicherung. Umbenennen kopiert zuerst und entfernt das unveränderte Original nach dem Rücklesen. Die Anbindung an die Bedienoberfläche ist der nächste Schritt.
+- Sichere Dateioperationen · Die Dateischicht liest den gemeinsamen Ordner nach Endungen, prüft Namenskonflikte und bindet Änderungen an den geprüften Dateiinhalt. Vor Ersetzen erzeugt sie eine geprüfte Sicherung. Umbenennen kopiert zuerst und entfernt das unveränderte Original nach dem Rücklesen.
 
 - Gemeinsamer Dateibrowser · 8 und Shift + 8 öffnen denselben Browser mit passenden Dateien. Namen, Einzelobjekte und Bänke, bestätigte Aktionen, Projektsicherungen, alte A/B-Lesedaten und MIDI-Import mit Verlustanzeige sind angeschlossen. REC speichert eine Aufnahme und exportiert wahlweise alle vier Spuren. Setup trennt MIDI-Dateioptionen von der musikalischen Bedienung.
 
 - DJ und Casio-Modus · In SEQ und REC einschließlich EDIT schaltet ein zweites PLAY in DJ. Jede Taste erhält einen eigenen Akkord mit gespeicherter Velocity. Der Cursor folgt den Anschlägen und überspringt reine Pausen. PLAY setzt phasenrichtig fort. STOP gibt die Stimmen frei und verlässt DJ. Automatik und DJ teilen sich den Positionszeiger.
+
+- Anzeigen und Bedienkontext · Das kleine Raster im Mixer zeigt das aktive Pattern und die Wiedergabeposition. Kanal und Port bleiben in SETUP. Im Recorder folgt die Tonlage dem sichtbaren Zeitbereich. Ein Wechsel aus SEQ EDIT stellt das richtige Zeitraster der Aufnahmespur wieder her.
 
 ## Teilweise implementierte Funktionen
 
@@ -54,7 +56,7 @@ Für 0.10.0 und das Rework liegt keine Geräteabnahme vor.
 
 ## Offene Aufgaben
 
-Ansichten, Werkzeuge, Speicher und DJ gemäß [TODO.md](TODO.md). Anschließend Bedienversuch und Geräteabnahme #2–4.
+Softwareabnahme und Testpaket gemäß [TODO.md](TODO.md). Anschließend Bedienversuch und Geräteabnahme #2–4.
 
 ## Bekannte Fehler
 
@@ -70,4 +72,4 @@ Sustain wird pro Quelle und MIDI-Ziel gezählt. Thru durchsucht bei Freigabe nur
 
 ## Nächster konkreter Entwicklungsschritt
 
-Den gesamten Auftrag mit finalen Bildschirmen und Tests abgleichen. Reale Einschränkungen, Installationsweg, Referenzversionen und die Abgrenzung der Hardwareabnahme in allen aktuellen Dokumenten vereinheitlichen. Erst dann das experimentelle Testpaket aus dem erfolgreichen Actions-Lauf verifizieren.
+Dateisicherheit und Bedienung in Grenzfällen prüfen. Anschließend die Spezifikation und die Anleitung mit den gemessenen Ergebnissen abgleichen und den experimentellen Kandidaten erstellen.

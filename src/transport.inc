@@ -33,7 +33,7 @@
         if (target==Editor && musicalRoll() && page!=Editor) openRoll();
         if (main) {
             returnPage=mode;
-            roll.time=takeTime[active]; roll.zoom=takeZoom[active]; roll.grid=takeGrid[active];
+            roll.time=takeTime[active]; roll.zoom=takeZoom[active]; roll.grid=takeGrid[active]; roll.grid=takeGrid[active];
         }
         cancelConfirm();
         out.off(auditionVoice);
